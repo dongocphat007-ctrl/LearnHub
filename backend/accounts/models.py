@@ -25,13 +25,12 @@ class UserManager(BaseUserManager):
 
 class User(AbstractUser):
     class Role(models.TextChoices):
-        ADMIN = "admin", "Quản trị viên"
-        INSTRUCTOR = "instructor", "Giảng viên"
-        STUDENT = "student", "Học viên"
+        ADMIN = "admin", "Quản trị viên tối cao"
+        STAFF = "staff", "Cán bộ nhân viên"
 
     username = None
     email = models.EmailField("email", unique=True)
-    role = models.CharField("vai trò", max_length=20, choices=Role.choices, default=Role.STUDENT)
+    role = models.CharField("vai trò", max_length=20, choices=Role.choices, default=Role.STAFF)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

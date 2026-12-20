@@ -5,13 +5,13 @@ Các issue dưới đây được chuẩn bị theo phạm vi 8 chức năng c�
 ## 1. AUTH core: đăng ký, đăng nhập, reset và role
 - **Labels:** `module:accounts`, `priority:P1`, `type:feature`
 - **Tuần:** T1–T2
-- **Workflow:** khách nhập email/mật khẩu → validate email unique và password → tạo user role student → đăng nhập/session → phân quyền theo role; reset link 30 phút, chỉ dùng một lần; sai login hiện lỗi chung; tài khoản inactive bị chặn.
+- **Workflow:** khách nhập email/mật khẩu → validate email unique và password → tạo user role staff → đăng nhập/session → phân quyền theo role admin/staff; reset link 30 phút, chỉ dùng một lần; sai login hiện lỗi chung; tài khoản inactive bị chặn.
 - **Acceptance:** mapping REQ-AUTH-01–04 trong SRS.
 
 ## 2. Google OAuth
 - **Labels:** `module:accounts`, `priority:P2`, `type:feature`
 - **Tuần:** T3
-- **Workflow:** user bắt đầu OAuth → provider xác thực → liên kết email trùng hoặc tạo student mặc định → chặn user inactive → chuyển về trang theo role.
+- **Workflow:** user bắt đầu OAuth → provider xác thực → liên kết email trùng hoặc tạo staff mặc định → chặn user inactive → chuyển về trang theo role.
 - **Acceptance:** REQ-AUTH-05.
 
 ## 3. Hồ sơ và quản lý người dùng

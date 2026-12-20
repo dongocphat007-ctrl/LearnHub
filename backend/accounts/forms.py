@@ -12,7 +12,7 @@ class RegisterForm(UserCreationForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         user.email = User.objects.normalize_email(user.email).lower()
-        user.role = User.Role.STUDENT
+        user.role = User.Role.STAFF
         if commit:
             user.save()
         return user
