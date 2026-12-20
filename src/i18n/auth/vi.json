@@ -1,0 +1,99 @@
+{
+  "pages": {
+    "login": {
+      "title": "Trang Đăng Nhập Hệ Thống (2 trường hợp: CBNV & Quản trị viên)",
+      "module": "Module 1.1: Layout & Đăng nhập",
+      "assignedTeam": "Nhóm 1 (Phân hệ Đăng nhập & Xác thực)",
+      "codeRef": "Mục 1.1 · Độ khó: 0.60",
+      "isGroup1": true,
+      "desc": "Xác thực tài khoản cán bộ nhân viên và tài khoản quản trị hệ thống với 2 giao diện riêng biệt."
+    }
+  },
+  "auth": {
+    "backToDashboard": "Vào Bàn Làm Việc (Dashboard)",
+    "brandTitle": "Quản lý văn bản & Tài liệu Bảo Long",
+    "brandSubtitle": "Chuyển đổi số",
+    "welcomeBack": "Đăng nhập",
+    "usernameLabel": "Tên đăng nhập hoặc Email",
+    "usernamePlaceholder": "Nhập tên đăng nhập hoặc email...",
+    "passwordLabel": "Mật khẩu",
+    "passwordPlaceholder": "Nhập mật khẩu...",
+    "hidePassword": "Ẩn mật khẩu",
+    "showPassword": "Hiện mật khẩu",
+    "rememberMe": "Ghi nhớ phiên (30 ngày)",
+    "forgotPassword": "Quên mật khẩu?",
+    "forgotPasswordAlert": "Vui lòng liên hệ Quản trị viên hệ thống để cấp lại mật khẩu!",
+    "loginBtn": "Đăng nhập",
+    "previewBtn": "Xem giao diện thử (không cần backend)",
+    "loggingIn": "Đang xác thực...",
+    "loginSuccess": "Đăng nhập thành công!",
+    "invalidCredentials": "Tên đăng nhập hoặc mật khẩu không chính xác!",
+    "networkError": "Không thể kết nối đến máy chủ xác thực. Vui lòng kiểm tra lại dịch vụ Backend!",
+    "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!",
+    "enterpriseTagline": "Bảo hiểm Bảo Long",
+    "securityBadge": "Bảo hiểm Bảo Long",
+    "characters": {
+      "purple": "Click để tớ nhảy!",
+      "black": "Click để tớ nhún nhảy!",
+      "orange": "Click để tớ cười to hơn!",
+      "yellow": "Click để tớ lắc lư!"
+    },
+    "twofa": {
+      "title": "Xác thực 2 bước",
+      "subtitleOtp": "Tài khoản: {username}",
+      "otpLabel": "Mã OTP (6 chữ số)",
+      "otpPlaceholder": "Nhập 6 chữ số...",
+      "backupLabel": "Mã dự phòng",
+      "backupPlaceholder": "Ví dụ: ABCD-EFGH",
+      "trustDevice": "Tin cậy thiết bị này trong 30 ngày",
+      "sendCode": "Gửi mã",
+      "sendingCode": "Đang gửi...",
+      "resendCode": "Gửi lại ({seconds}s)",
+      "sentTo": "Đã gửi mã tới {target}.",
+      "channels": {
+        "totp": "Authenticator",
+        "email": "Email",
+        "sms": "SĐT",
+        "backup": "Mã dự phòng"
+      },
+      "verifyBtn": "Xác nhận",
+      "verifying": "Đang kiểm tra...",
+      "verifiedSuccess": "Xác thực thành công!",
+      "useBackupCode": "Dùng mã dự phòng",
+      "useAuthenticatorCode": "Dùng Authenticator",
+      "backToLogin": "Quay lại đăng nhập",
+      "errors": {
+        "otpRequired": "Vui lòng nhập mã xác thực.",
+        "otpInvalid": "Mã xác thực không chính xác. Còn {attempts} lần thử.",
+        "otpInvalidNoCount": "Mã xác thực không chính xác.",
+        "otpReused": "Mã OTP vừa được sử dụng. Chờ mã mới sau 30 giây.",
+        "locked": "Nhập sai quá nhiều lần. Thử lại sau {seconds} giây.",
+        "cooldown": "Chờ {seconds} giây trước khi gửi lại mã.",
+        "sessionExpired": "Phiên xác thực 2FA đã hết hạn. Vui lòng đăng nhập lại.",
+        "sessionInvalid": "Phiên xác thực 2FA không hợp lệ. Vui lòng đăng nhập lại.",
+        "otpTokenExpired": "Mã OTP đã hết hạn. Vui lòng gửi mã mới.",
+        "sendFailed": "Không gửi được mã xác thực. Vui lòng thử lại."
+      }
+    },
+    "forgot": {
+      "title": "Đặt lại mật khẩu",
+      "identifierLabel": "Tên đăng nhập hoặc Email",
+      "identifierPlaceholder": "Nhập tên đăng nhập hoặc email...",
+      "continueBtn": "Tiếp tục",
+      "checking": "Đang kiểm tra...",
+      "channelLabel": "Nhận mã qua",
+      "otpLabel": "Mã OTP (6 chữ số)",
+      "otpPlaceholder": "Nhập 6 chữ số...",
+      "newPasswordLabel": "Mật khẩu mới",
+      "newPasswordPlaceholder": "Tối thiểu 8 ký tự...",
+      "confirmPasswordLabel": "Xác nhận mật khẩu mới",
+      "confirmPasswordPlaceholder": "Nhập lại mật khẩu mới...",
+      "submitBtn": "Cập nhật mật khẩu",
+      "submitting": "Đang cập nhật...",
+      "successMsg": "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.",
+      "backToLogin": "Quay lại đăng nhập",
+      "passwordMismatch": "Mật khẩu xác nhận không khớp.",
+      "passwordTooShort": "Mật khẩu mới phải có tối thiểu 8 ký tự."
+    }
+  }
+}
