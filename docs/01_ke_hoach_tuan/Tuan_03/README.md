@@ -18,7 +18,7 @@ Giảng viên tạo khóa; học viên tìm khóa và thêm vào giỏ.
 
 | REQ | EPIC | Ưu tiên | Owner | SRS | Workflow/tiêu chí |
 |---|---|---|---|---|---|
-| REQ-AUTH-05 | EPIC-AUTH | Should / P2 | Phát | T3 | Là người dùng, tôi muốn đăng nhập bằng Google để không phải nhớ thêm mật khẩu. Dùng django-allauth; email Google trùng với User có sẵn thì liên kết vào cùng một tài khoản; người mới mặc định là học viên; tài khoản đang bị khóa vẫn không vào được. |
+| REQ-AUTH-05 | EPIC-AUTH | Should / P2 | Phát | T3 | Là người dùng, tôi muốn đăng nhập bằng Google để không phải nhớ thêm mật khẩu. Dùng django-allauth; email Google trùng với User có sẵn thì liên kết vào cùng một tài khoản; người mới mặc định là `staff`; tài khoản đang bị khóa vẫn không vào được. |
 | REQ-AUTH-06 | EPIC-AUTH | Must / P1 | Phát | T3 | Là người dùng, tôi muốn xem và sửa hồ sơ, đổi ảnh đại diện. Sửa được họ tên, số điện thoại, ảnh đại diện; ảnh chỉ nhận JPG hoặc PNG, tối đa 2 MB; không sửa được email và vai trò ở màn hình này. |
 | REQ-AUTH-07 | EPIC-AUTH | Must / P1 | Phát | T3 | Là Admin, tôi muốn quản lý người dùng để kiểm soát hệ thống. Tìm user theo tên hoặc email; khóa và mở khóa tài khoản; đổi vai trò; Admin không thể tự khóa hoặc tự hạ quyền chính mình. |
 | REQ-COURSE-01 | EPIC-COURSE | Must / P1 | Nhi | T2–4 | Là Giảng viên, tôi muốn tạo và sửa khóa học (tên, mô tả, ảnh bìa, giá, danh mục) để mở bán. Chỉ chủ khóa mới sửa được; trạng thái mặc định là nháp; giá không âm; mỗi khóa thuộc đúng một danh mục. |

@@ -9,7 +9,7 @@ Cả nhóm chạy PostgreSQL 16; trang chủ dùng layout.
 
 ## Phân công tuần
 
-- Phát: repo/private, branch protection, CODEOWNERS, env, Docker DB, khung Django, README, ERD User, auth skeleton.
+- Phát: repo public theo quyết định của chủ repo, branch protection, CODEOWNERS, env, Docker DB, khung Django, README, ERD User, auth skeleton.
 - Hiếu: Projects, issue, ERD Cart/Order/Payment, khung model, khảo sát sandbox payment.
 - Nhi: milestones/labels, issue, ERD Course/Lesson/Quiz, model và Django Admin.
 - Trang: issue, ERD Enrollment/Progress, base template, home/list/detail.
@@ -18,7 +18,7 @@ Cả nhóm chạy PostgreSQL 16; trang chủ dùng layout.
 
 | REQ | EPIC | Ưu tiên | Owner | SRS | Workflow/tiêu chí |
 |---|---|---|---|---|---|
-| REQ-AUTH-01 | EPIC-AUTH | Must / P1 | Phát | T1–2 | Là Khách, tôi muốn đăng ký tài khoản bằng email và mật khẩu để học và mua khóa học. Email không trùng; mật khẩu được băm, không lưu rõ; vai trò mặc định là học viên; lỗi nhập liệu hiện thông báo tiếng Việt ngay tại ô nhập. |
+| REQ-AUTH-01 | EPIC-AUTH | Must / P1 | Phát | T1–2 | Là Khách, tôi muốn đăng ký tài khoản bằng email và mật khẩu. Email không trùng; mật khẩu được băm; lỗi nhập liệu hiện bằng tiếng Việt. Theo quyết định tích hợp với layout, role công khai mặc định là `staff` (Cán bộ nhân viên). |
 | REQ-AUTH-02 | EPIC-AUTH | Must / P1 | Phát | T1–2 | Là người dùng, tôi muốn đăng nhập và đăng xuất để dùng đúng chức năng theo vai trò. Sai thông tin chỉ hiện thông báo chung, không tiết lộ email có tồn tại hay không; tài khoản bị khóa không đăng nhập được; đăng nhập đúng thì chuyển về trang theo vai trò. |
 | REQ-AUTH-03 | EPIC-AUTH | Must / P1 | Phát | T1–2 | Là người dùng, tôi muốn đặt lại mật khẩu qua email khi quên. Gửi liên kết đặt lại có thời hạn (cấu hình 30 phút); dùng xong liên kết hết hiệu lực ngay; mật khẩu mới tối thiểu 8 ký tự. |
 | REQ-UI-01 | EPIC-UI | Must / P1 | Trang | T1–3 | Là người dùng, tôi muốn trang chủ, danh sách và chi tiết khóa học rõ ràng để dễ tìm và chọn khóa. Layout có sẵn được chuyển thành base.html và các template kế thừa; có trang chủ, danh sách và chi tiết khóa học; phân trang danh sách. |
