@@ -1,0 +1,51 @@
+# Draft GitHub issues — Đỗ Ngọc Phát
+
+Các issue dưới đây được chuẩn bị theo phạm vi 8 chức năng của Phát. Chưa tạo trên GitHub; cần đăng issue vào repository `dongocphat007-ctrl/LearnHub` bằng tài khoản có quyền Write.
+
+## 1. AUTH core: đăng ký, đăng nhập, reset và role
+- **Labels:** `module:accounts`, `priority:P1`, `type:feature`
+- **Tuần:** T1–T2
+- **Workflow:** khách nhập email/mật khẩu → validate email unique và password → tạo user role student → đăng nhập/session → phân quyền theo role; reset link 30 phút, chỉ dùng một lần; sai login hiện lỗi chung; tài khoản inactive bị chặn.
+- **Acceptance:** mapping REQ-AUTH-01–04 trong SRS.
+
+## 2. Google OAuth
+- **Labels:** `module:accounts`, `priority:P2`, `type:feature`
+- **Tuần:** T3
+- **Workflow:** user bắt đầu OAuth → provider xác thực → liên kết email trùng hoặc tạo student mặc định → chặn user inactive → chuyển về trang theo role.
+- **Acceptance:** REQ-AUTH-05.
+
+## 3. Hồ sơ và quản lý người dùng
+- **Labels:** `module:accounts`, `priority:P1`, `type:feature`
+- **Tuần:** T3
+- **Workflow:** user sửa họ tên/sđt/avatar, admin tìm và đổi role/lock → kiểm role/ownership → validate JPG/PNG <=2MB và cấm admin tự khóa/hạ quyền → lưu → trả kết quả.
+- **Acceptance:** REQ-AUTH-06–07.
+
+## 4. Chatbot tư vấn khóa và hỗ trợ đơn
+- **Labels:** `module:chatbot`, `priority:P1`, `type:feature`
+- **Tuần:** T4–T5
+- **Workflow:** học viên gửi câu hỏi → kiểm đăng nhập/quota → nạp danh mục khóa từ DB hoặc tra đơn theo chính user → gọi `ask_ai` → lưu lịch sử/fallback → trả câu trả lời.
+- **Acceptance:** REQ-AI-02–03; chatbot chỉ nêu khóa thật và không trả đơn của người khác.
+
+## 5. Lộ trình học cá nhân hóa
+- **Labels:** `module:chatbot`, `priority:P2`, `type:feature`
+- **Tuần:** T5–T6
+- **Workflow:** học viên trả lời 4–5 câu → kiểm input → AI xếp thứ tự khóa tồn tại → user xem và chọn thêm tất cả vào giỏ.
+- **Acceptance:** REQ-AI-04.
+
+## 6. Thông báo trong app và email
+- **Labels:** `module:notifications`, `priority:P2`, `type:feature`
+- **Tuần:** T4–T6
+- **Workflow:** event payment/approval/comment/badge → resolve recipient → tạo notification duy nhất → email best-effort/log → user mở chuông và đánh dấu read.
+- **Acceptance:** REQ-NOTI-01–02; lỗi email không rollback nghiệp vụ chính.
+
+## 7. Gia sư AI trong bài học
+- **Labels:** `module:chatbot`, `priority:P2`, `type:feature`
+- **Tuần:** T7–T8
+- **Workflow:** học viên đang xem lesson gửi câu hỏi → kiểm enrollment/lesson access/quota → prompt chỉ gồm context lesson → `ask_ai` → trả lời trong phạm vi hoặc báo ngoài phạm vi.
+- **Acceptance:** REQ-AI-05.
+
+## 8. Gợi ý khóa liên quan và khóa hot
+- **Labels:** `module:chatbot`, `priority:P3`, `type:feature`
+- **Tuần:** T9
+- **Workflow:** đọc danh mục/tag và enrollment của user → loại khóa đã sở hữu → gợi ý liên quan và xếp hot theo enrollment mới 30 ngày → hiển thị kết quả.
+- **Acceptance:** REQ-AI-08; chỉ làm sau P1/P2.

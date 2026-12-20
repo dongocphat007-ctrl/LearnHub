@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tạo tài khoản LearnHub</title></head>
+<body>
+  <main>
+    <h1>Tạo tài khoản học viên</h1>
+    <p>Nhập email và mật khẩu để bắt đầu học trên LearnHub.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</p>{% endfor %}
+      <button type="submit">Đăng ký</button>
+    </form>
+  </main>
+</body>
+</html>
