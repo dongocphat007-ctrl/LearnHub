@@ -2,7 +2,7 @@
 
 > **Người phụ trách:** Nguyễn Phan Minh Hiếu (`orders`, `payments`)
 > **Mục tiêu:** Thiết lập GitHub Project (v2), Labels, Milestones và quy trình liên kết issue ↔ PR cho toàn nhóm 4 người trong 10 tuần.
-> **Lưu ý môi trường:** Máy local hiện chưa cài `gh` CLI nên chưa tự đẩy Project/Issues lên `github.com/dongocphat007-ctrl/LearnHub`. Tài liệu này cung cấp cấu hình chuẩn để tạo trực tiếp trên GitHub Web UI hoặc chạy bằng `gh` CLI sau khi đăng nhập.
+> **Trạng thái:** Đã tạo GitHub Project (v2) tại **https://github.com/users/sidehieu03-collab/projects/4** với 5 cột Board (`Backlog`, `Ready`, `In Progress`, `In Review`, `Done`) và gắn đủ 11 issues `#11`–`#21` từ `dongocphat007-ctrl/LearnHub`. *(Project hiện để chế độ private mặc định dưới tài khoản `sidehieu03-collab`; có thể chia sẻ cho Phát, Nhi, Trang trong mục Settings → Manage access.)*
 
 ---
 
