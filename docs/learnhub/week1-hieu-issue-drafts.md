@@ -2,23 +2,23 @@
 
 Các issue dưới đây bao phủ toàn bộ phạm vi phụ trách của **Nguyễn Phan Minh Hiếu** (`EPIC-ORDER`: `REQ-ORDER-01`–`07`; `EPIC-PAY`: `REQ-PAY-01`–`06`, `08`–`10`, cùng đầu mối contract `refund_to_wallet(order)` cho `REQ-PAY-07` của Trang), tuân thủ mẫu bắt buộc trong `AGENTS.md`.
 
-> **Trạng thái đăng GitHub:** Chưa đẩy lên `dongocphat007-ctrl/LearnHub` do môi trường local chưa có `gh` CLI / token. Sau khi đăng, cập nhật cột số issue `#...` vào bảng tổng hợp bên dưới.
+> **Trạng thái đăng GitHub:** Đã tạo đầy đủ **11 issues (`#11`–`#21`)** trên `dongocphat007-ctrl/LearnHub` và gán cho `@sidehieu03-collab`.
 
 ## Bảng tổng hợp
 
-| # | Tiêu đề | REQ | Ưu tiên | Tuần | Trạng thái |
-|---|---|---|---|---|---|
-| 1 | Khởi tạo Project, ERD Cart/Order/Payment, khung model & khảo sát sandbox | Foundation / `DEC-001` | P1 | T1 | Đang thực hiện |
-| 2 | Giỏ hàng: thêm, xóa, cập nhật và chặn trùng/đã sở hữu | `REQ-ORDER-01` | P1 | T2–T4 | Draft |
-| 3 | Đặt hàng, snapshot giá, mã đơn `LH...`, hết hạn 30 phút & lịch sử đơn | `REQ-ORDER-02` | P1 | T2–T4 | Draft |
-| 4 | Thanh toán chuyển khoản VietQR & Webhook SePay xác nhận tự động | `REQ-PAY-01`, `REQ-PAY-02` | P1 | T4–T5 | Draft |
-| 5 | Mã giảm giá (Voucher) atomic lock & học bổng email `.edu.vn` | `REQ-ORDER-03`, `REQ-ORDER-04` | P1 | T5 | Draft |
-| 6 | Đối soát giao dịch lệch (`needs_reconciliation`) & giả lập webhook `DEBUG=True` | `REQ-PAY-03`, `REQ-PAY-04` | P1/P2 | T5 | Draft |
-| 7 | Combo khóa học, Flash Sale & hàm tính giá chung `get_effective_price(course)` | `REQ-ORDER-05` | P2 | T5–T6 | Draft |
-| 8 | Ví LearnHub: nạp tiền `NAP...`, thanh toán bằng ví & `refund_to_wallet(order)` | `REQ-PAY-05`, `REQ-PAY-06` (+ contract `PAY-07`) | P2 | T6–T7 | Draft |
-| 9 | Giới thiệu bạn bè nhận voucher (Referral) | `REQ-ORDER-06` | P2 | T7–T8 | Draft |
-| 10 | Hóa đơn PDF, lịch sử giao dịch xuất Excel & biểu đồ doanh thu | `REQ-PAY-08`, `REQ-PAY-09`, `REQ-PAY-10` | P2 | T8–T9 | Draft |
-| 11 | Tặng khóa học cho bạn qua email (Gift Code) | `REQ-ORDER-07` | P3 | T9 | Draft |
+| # | GitHub Issue | Tiêu đề | REQ | Ưu tiên | Tuần | Trạng thái |
+|---|---|---|---|---|---|---|
+| 1 | [#11](https://github.com/dongocphat007-ctrl/LearnHub/issues/11) | Khởi tạo Project, ERD Cart/Order/Payment, khung model & khảo sát sandbox | Foundation / `DEC-001` | P1 | T1 | Đang thực hiện |
+| 2 | [#12](https://github.com/dongocphat007-ctrl/LearnHub/issues/12) | Giỏ hàng: thêm, xóa, cập nhật và chặn trùng/đã sở hữu | `REQ-ORDER-01` | P1 | T2–T4 | Open |
+| 3 | [#13](https://github.com/dongocphat007-ctrl/LearnHub/issues/13) | Đặt hàng, snapshot giá, mã đơn `LH...`, hết hạn 30 phút & lịch sử đơn | `REQ-ORDER-02` | P1 | T2–T4 | Open |
+| 4 | [#14](https://github.com/dongocphat007-ctrl/LearnHub/issues/14) | Thanh toán chuyển khoản VietQR & Webhook SePay xác nhận tự động | `REQ-PAY-01`, `REQ-PAY-02` | P1 | T4–T5 | Open |
+| 5 | [#15](https://github.com/dongocphat007-ctrl/LearnHub/issues/15) | Mã giảm giá (Voucher) atomic lock & học bổng email `.edu.vn` | `REQ-ORDER-03`, `REQ-ORDER-04` | P1 | T5 | Open |
+| 6 | [#16](https://github.com/dongocphat007-ctrl/LearnHub/issues/16) | Đối soát giao dịch lệch (`needs_reconciliation`) & giả lập webhook `DEBUG=True` | `REQ-PAY-03`, `REQ-PAY-04` | P1/P2 | T5 | Open |
+| 7 | [#17](https://github.com/dongocphat007-ctrl/LearnHub/issues/17) | Combo khóa học, Flash Sale & hàm tính giá chung `get_effective_price(course)` | `REQ-ORDER-05` | P2 | T5–T6 | Open |
+| 8 | [#18](https://github.com/dongocphat007-ctrl/LearnHub/issues/18) | Ví LearnHub: nạp tiền `NAP...`, thanh toán bằng ví & `refund_to_wallet(order)` | `REQ-PAY-05`, `REQ-PAY-06` (+ contract `PAY-07`) | P2 | T6–T7 | Open |
+| 9 | [#19](https://github.com/dongocphat007-ctrl/LearnHub/issues/19) | Giới thiệu bạn bè nhận voucher (Referral) | `REQ-ORDER-06` | P2 | T7–T8 | Open |
+| 10 | [#20](https://github.com/dongocphat007-ctrl/LearnHub/issues/20) | Hóa đơn PDF, lịch sử giao dịch xuất Excel & biểu đồ doanh thu | `REQ-PAY-08`, `REQ-PAY-09`, `REQ-PAY-10` | P2 | T8–T9 | Open |
+| 11 | [#21](https://github.com/dongocphat007-ctrl/LearnHub/issues/21) | Tặng khóa học cho bạn qua email (Gift Code) | `REQ-ORDER-07` | P3 | T9 | Open |
 
 ---
 
