@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f4f9">
+  <title>{% block title %}LearnHub — Học điều mới, mở lối tương lai{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/learnhub.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'ui:home' %}" aria-label="LearnHub — Trang chủ">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span>learn<span class="brand-accent">hub</span><small>HỌC ĐỂ TIẾN XA</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="{% url 'ui:home' %}" class="{% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">Trang chủ</a>
+        <a href="{% url 'ui:course_list' %}" class="{% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' %}is-active{% endif %}">Khóa học</a>
+        <a href="{% url 'ui:course_list' %}#categories">Danh mục</a>
+      </nav>
+      <div class="header-actions">
+        <a class="text-link header-login" href="{% url 'ui:course_list' %}">Đăng nhập</a>
+        <a class="button button-primary button-small" href="{% url 'ui:course_list' %}">Khám phá ngay <span aria-hidden="true">↗</span></a>
+      </div>
+      <a class="mobile-menu" href="{% url 'ui:course_list' %}" aria-label="Mở danh sách khóa học">☰</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand-block">
+        <a class="brand footer-brand" href="{% url 'ui:home' %}">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <span>learn<span class="brand-accent">hub</span><small>HỌC ĐỂ TIẾN XA</small></span>
+        </a>
+        <p>Nền tảng học trực tuyến giúp bạn phát triển kỹ năng và tự tin bước tới mục tiêu mới.</p>
+      </div>
+      <div class="footer-column"><h2>Khám phá</h2><a href="{% url 'ui:course_list' %}">Tất cả khóa học</a><a href="{% url 'ui:course_list' %}?category=Lập%20trình">Lập trình</a><a href="{% url 'ui:course_list' %}?category=Thiết%20kế">Thiết kế</a></div>
+      <div class="footer-column"><h2>LearnHub</h2><a href="{% url 'ui:home' %}#about">Về chúng tôi</a><a href="{% url 'ui:home' %}#instructors">Trở thành giảng viên</a><a href="{% url 'ui:home' %}#help">Trung tâm trợ giúp</a></div>
+      <div class="footer-column footer-contact"><h2>Kết nối</h2><a href="mailto:hello@learnhub.vn">hello@learnhub.vn</a><span>Học tập linh hoạt, mỗi ngày</span><div class="social-links" aria-label="Mạng xã hội"><a href="{% url 'ui:home' %}" aria-label="Facebook">f</a><a href="{% url 'ui:home' %}" aria-label="LinkedIn">in</a><a href="{% url 'ui:home' %}" aria-label="YouTube">▶</a></div></div>
+    </div>
+    <div class="container footer-bottom"><span>© {% now "Y" %} LearnHub. Học điều mới, mở lối tương lai.</span><div><a href="{% url 'ui:home' %}">Điều khoản</a><a href="{% url 'ui:home' %}">Quyền riêng tư</a></div></div>
+  </footer>
+</body>
+</html>
