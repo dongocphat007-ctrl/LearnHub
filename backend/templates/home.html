@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}LearnHub — Học điều mới, mở lối tương lai{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> HỌC THEO CÁCH CỦA BẠN</span>
+      <h1>Đầu tư cho bản thân.<br><span>Mở rộng tương lai.</span></h1>
+      <p class="hero-description">Khám phá những khóa học thực tiễn, học cùng chuyên gia và tiến gần hơn tới mục tiêu của bạn mỗi ngày.</p>
+      <form class="hero-search" action="{% url 'ui:course_list' %}" method="get">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <label class="sr-only" for="hero-query">Tìm khóa học</label>
+        <input id="hero-query" name="q" type="search" placeholder="Bạn muốn học điều gì hôm nay?">
+        <button class="button button-primary" type="submit">Tìm khóa học <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><span>MA</span><span>HY</span><span>QB</span><span>+</span></div><p><strong>8.000+</strong> học viên đang phát triển cùng LearnHub</p></div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+      <div class="hero-photo"><img src="{{ learning_course.image }}" alt="Học viên đang tập trung học tập" fetchpriority="high"><div class="hero-photo-shade"></div><div class="hero-photo-caption"><span class="caption-play">▶</span><div><strong>Học điều mới mỗi ngày</strong><small>Tiến bộ bắt đầu từ hôm nay</small></div></div></div>
+      <div class="floating-note note-top"><span class="note-icon note-blue">✦</span><div><strong>Học theo lộ trình</strong><small>Tiến bộ từng bước</small></div></div>
+      <div class="floating-note note-bottom"><span class="note-icon note-green">✓</span><div><strong>Chứng chỉ hoàn thành</strong><small>Ghi nhận nỗ lực của bạn</small></div></div>
+      <span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✦</span>
+    </div>
+  </div>
+</section>
+
+<section class="trust-strip"><div class="container trust-inner"><span>HỌC KỸ NĂNG ĐƯỢC TIN DÙNG BỞI</span><strong>learn<span>hub</span></strong><strong class="trust-word">CREATIVE</strong><strong class="trust-word trust-serif">future forward</strong><strong class="trust-word trust-wide">TECH / PEOPLE</strong><strong class="trust-word">MAKE IT MATTER</strong></div></section>
+
+<section class="section section-courses" id="categories">
+  <div class="container">
+    <div class="section-heading"><div><span class="eyebrow">BẮT ĐẦU TỪ ĐÂY</span><h2>Khóa học nổi bật</h2><p>Những lựa chọn được học viên yêu thích trong tuần này.</p></div><a class="arrow-link" href="{% url 'ui:course_list' %}">Xem tất cả khóa học <span>→</span></a></div>
+    <div class="course-grid">
+      {% for course in featured_courses %}
+      <article class="course-card">
+        <a class="course-cover cover-{{ course.accent }}" href="{% url 'ui:course_detail' course.id %}"><img src="{{ course.image }}" alt="Ảnh minh họa khóa {{ course.name }}" loading="lazy"><span class="course-category">{{ course.category }}</span><span class="cover-arrow" aria-hidden="true">↗</span></a>
+        <div class="course-card-body"><div class="course-rating"><span>★</span> {{ course.rating }} <span class="rating-count">({{ course.students }} học viên)</span></div><h3><a href="{% url 'ui:course_detail' course.id %}">{{ course.name }}</a></h3><p class="course-instructor">{{ course.instructor }}</p><div class="course-meta"><span>▤ {{ course.lessons }} bài học</span><span>◷ {{ course.hours }} giờ</span></div><div class="course-card-bottom"><strong>{{ course.price_display }} ₫</strong><a href="{% url 'ui:course_detail' course.id %}" aria-label="Xem khóa {{ course.name }}">Chi tiết <span>→</span></a></div></div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section learning-section" id="about"><div class="container learning-banner"><div class="learning-copy"><span class="eyebrow">HỌC ĐỀU, TIẾN XA</span><h2>Mỗi bước nhỏ<br>đều đáng tự hào.</h2><p>Theo dõi hành trình học tập và quay lại bài học bất cứ lúc nào.</p><a class="button button-primary" href="{% url 'ui:course_detail' learning_course.id %}">Tiếp tục học <span>→</span></a></div><div class="learning-progress-card"><div class="progress-card-top"><div class="progress-course-avatar"><img src="{{ learning_course.image }}" alt=""></div><div><small>ĐANG HỌC</small><strong>{{ learning_course.name }}</strong></div><span class="progress-percent">{{ learning_course.progress }}%</span></div><div class="progress-track"><span style="width: {{ learning_course.progress }}%"></span></div><div class="progress-card-foot"><span>Đã hoàn thành {{ learning_course.progress }}%</span><span>{{ learning_course.lessons }} bài học</span></div><div class="progress-next"><span class="next-play">▶</span><div><small>BÀI TIẾP THEO</small><strong>Xây dựng dự án đầu tiên với Python</strong></div><span class="next-time">12 phút</span></div></div></div></section>
+
+<section class="section benefits-section" id="instructors"><div class="container"><div class="section-heading centered-heading"><div><span class="eyebrow">VÌ SAO CHỌN LEARNHUB</span><h2>Học tập hiệu quả hơn</h2><p>Mọi thứ bạn cần để biến mục tiêu thành kỹ năng thực tế.</p></div></div><div class="benefit-grid"><article><span class="benefit-icon icon-blue">✦</span><h3>Nội dung thực tiễn</h3><p>Bài học được xây dựng quanh kỹ năng có thể áp dụng ngay vào công việc.</p></article><article><span class="benefit-icon icon-purple">◎</span><h3>Học theo nhịp riêng</h3><p>Chủ động sắp xếp thời gian và quay lại bài học khi bạn cần.</p></article><article><span class="benefit-icon icon-green">↗</span><h3>Tiến bộ rõ ràng</h3><p>Theo dõi hành trình học và ghi nhận từng cột mốc bạn hoàn thành.</p></article></div></div></section>
+{% endblock %}
