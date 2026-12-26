@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "accounts.apps.AccountsConfig",
+    "courses.apps.CoursesConfig",
     "orders.apps.OrdersConfig",
     "payments.apps.PaymentsConfig",
 ]
