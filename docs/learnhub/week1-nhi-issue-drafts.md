@@ -1,5 +1,7 @@
 # Draft GitHub Issues — Nguyễn Thị Yến Nhi (`courses`, `quiz`, `lecturer`)
 
+
+> **Đồng bộ lịch rút gọn (DEC-006 — 27/12/2026):** Toàn bộ 13 issues (`#26`–`#30`, `#33`–`#40`) đã cập nhật Milestone trên GitHub: `Week 1` (`#26`), `Week 2` (`#27`–`#30`, `#33`), `Week 3` (`#34`–`#37`), `Week 4` (`#38`–`#40`).
 Các issue dưới đây bao phủ toàn bộ phạm vi phụ trách của **Nguyễn Thị Yến Nhi** (`EPIC-COURSE`: `REQ-COURSE-01`–`08`; `EPIC-INSTR`: `REQ-INSTR-01`–`03`; `EPIC-AI`: `REQ-AI-06`–`07`; `EPIC-RADAR`: `REQ-RADAR-01`, `REQ-RADAR-06` cùng đầu mối contract `get_published_courses()`), tuân thủ mẫu bắt buộc trong `AGENTS.md`.
 
 > **Trạng thái đăng GitHub:** Đã tạo đầy đủ **13 issues (`#26`–`#30`, `#33`–`#40`)** trên `dongocphat007-ctrl/LearnHub`, gắn nhãn `module:courses` và gán cho `@nhi150807-blip`.
@@ -11,16 +13,16 @@ Các issue dưới đây bao phủ toàn bộ phạm vi phụ trách của **Ngu
 | 1 | [#26](https://github.com/dongocphat007-ctrl/LearnHub/issues/26) | `[T1][Foundation] Milestones/Labels, ERD Course/Lesson/Quiz, model nền & Django Admin` | Foundation T1 | P1 | `Week 1` |
 | 2 | [#27](https://github.com/dongocphat007-ctrl/LearnHub/issues/27) | `[COURSE-01] Tạo và sửa khóa học` | `REQ-COURSE-01` | P1 | `Week 2` |
 | 3 | [#28](https://github.com/dongocphat007-ctrl/LearnHub/issues/28) | `[COURSE-02] Tổ chức chương, bài học, thứ tự & tài liệu/link` | `REQ-COURSE-02` | P1 | `Week 2` |
-| 4 | [#29](https://github.com/dongocphat007-ctrl/LearnHub/issues/29) | `[COURSE-03] Giảng viên gửi khóa học đi duyệt` | `REQ-COURSE-03` | P1 | `Week 4` |
-| 5 | [#30](https://github.com/dongocphat007-ctrl/LearnHub/issues/30) | `[COURSE-04] Admin duyệt hoặc từ chối khóa học` | `REQ-COURSE-04` | P1 | `Week 4` |
-| 6 | [#33](https://github.com/dongocphat007-ctrl/LearnHub/issues/33) | `[COURSE-05] Học thử bài miễn phí (is_preview) & hàm get_published_courses()` | `REQ-COURSE-05` | P1 | `Week 4` |
-| 7 | [#34](https://github.com/dongocphat007-ctrl/LearnHub/issues/34) | `[AI-06][RADAR-01] AI sinh quiz, tóm tắt bài học & gắn chủ đề (Topic) cho câu hỏi` | `REQ-AI-06`, `REQ-RADAR-01` | P1 | `Week 5` |
-| 8 | [#35](https://github.com/dongocphat007-ctrl/LearnHub/issues/35) | `[COURSE-06] Hỏi đáp (Q&A) dưới mỗi bài học và đánh dấu đã giải quyết` | `REQ-COURSE-06` | P2 | `Week 6` |
-| 9 | [#36](https://github.com/dongocphat007-ctrl/LearnHub/issues/36) | `[AI-07] Flashcard AI từ bài học và ôn tập lặp lại ngắt quãng` | `REQ-AI-07` | P2 | `Week 6` |
-| 10 | [#37](https://github.com/dongocphat007-ctrl/LearnHub/issues/37) | `[INSTR-01][INSTR-02][INSTR-03] Dashboard giảng viên, thu nhập 70% & yêu cầu rút tiền` | `REQ-INSTR-01`–`03` | P2 | `Week 8` |
-| 11 | [#38](https://github.com/dongocphat007-ctrl/LearnHub/issues/38) | `[RADAR-06] Sinh quiz ôn tập đúng chủ đề yếu (generate_review_quiz)` | `REQ-RADAR-06` | P2 | `Week 9` |
-| 12 | [#40](https://github.com/dongocphat007-ctrl/LearnHub/issues/40) | `[COURSE-07] Bài tập theo chương, giảng viên chấm điểm & AI nhận xét sơ bộ` | `REQ-COURSE-07` | P3 | `Week 9` |
-| 13 | [#39](https://github.com/dongocphat007-ctrl/LearnHub/issues/39) | `[COURSE-08] Lớp học live & lệnh nhắc lịch qua email (send_live_reminders)` | `REQ-COURSE-08` | P3 | `Week 9` |
+| 4 | [#29](https://github.com/dongocphat007-ctrl/LearnHub/issues/29) | `[COURSE-03] Giảng viên gửi khóa học đi duyệt` | `REQ-COURSE-03` | P1 | `Week 2` |
+| 5 | [#30](https://github.com/dongocphat007-ctrl/LearnHub/issues/30) | `[COURSE-04] Admin duyệt hoặc từ chối khóa học` | `REQ-COURSE-04` | P1 | `Week 2` |
+| 6 | [#33](https://github.com/dongocphat007-ctrl/LearnHub/issues/33) | `[COURSE-05] Học thử bài miễn phí (is_preview) & hàm get_published_courses()` | `REQ-COURSE-05` | P1 | `Week 2` |
+| 7 | [#34](https://github.com/dongocphat007-ctrl/LearnHub/issues/34) | `[AI-06][RADAR-01] AI sinh quiz, tóm tắt bài học & gắn chủ đề (Topic) cho câu hỏi` | `REQ-AI-06`, `REQ-RADAR-01` | P1 | `Week 3` |
+| 8 | [#35](https://github.com/dongocphat007-ctrl/LearnHub/issues/35) | `[COURSE-06] Hỏi đáp (Q&A) dưới mỗi bài học và đánh dấu đã giải quyết` | `REQ-COURSE-06` | P2 | `Week 3` |
+| 9 | [#36](https://github.com/dongocphat007-ctrl/LearnHub/issues/36) | `[AI-07] Flashcard AI từ bài học và ôn tập lặp lại ngắt quãng` | `REQ-AI-07` | P2 | `Week 3` |
+| 10 | [#37](https://github.com/dongocphat007-ctrl/LearnHub/issues/37) | `[INSTR-01][INSTR-02][INSTR-03] Dashboard giảng viên, thu nhập 70% & yêu cầu rút tiền` | `REQ-INSTR-01`–`03` | P2 | `Week 3` |
+| 11 | [#38](https://github.com/dongocphat007-ctrl/LearnHub/issues/38) | `[RADAR-06] Sinh quiz ôn tập đúng chủ đề yếu (generate_review_quiz)` | `REQ-RADAR-06` | P2 | `Week 4` |
+| 12 | [#40](https://github.com/dongocphat007-ctrl/LearnHub/issues/40) | `[COURSE-07] Bài tập theo chương, giảng viên chấm điểm & AI nhận xét sơ bộ` | `REQ-COURSE-07` | P3 | `Week 4` |
+| 13 | [#39](https://github.com/dongocphat007-ctrl/LearnHub/issues/39) | `[COURSE-08] Lớp học live & lệnh nhắc lịch qua email (send_live_reminders)` | `REQ-COURSE-08` | P3 | `Week 4` |
 
 ---
 

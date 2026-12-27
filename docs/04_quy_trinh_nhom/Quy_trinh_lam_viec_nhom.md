@@ -15,7 +15,7 @@ Issue cần REQ/EPIC, user story, owner duy nhất, tuần, workflow, preconditi
 
 ## Họp và tiến độ
 
-Đầu tuần chốt ưu tiên, owner, dependencies và demo; cập nhật mỗi ngày: hôm qua/hôm nay/blocker. Báo kẹt quá một ngày. Demo nội bộ mỗi tuần; review/cắt P3 ở T5; T9 đóng băng tính năng; T10 chỉ regression và sửa lỗi.
+Đầu tuần chốt ưu tiên, owner, dependencies và demo; cập nhật mỗi ngày: hôm qua/hôm nay/blocker. Báo kẹt quá một ngày. Theo lộ trình rút gọn `DEC-006` (còn 3 tuần: `Week 2`–`Week 4`, kết thúc `17/01/2027`), demo nội bộ mỗi cuối tuần; rà soát phạm vi P3 vào cuối `Week 3` (`10/01`); đóng băng tính năng cuối ngày `14/01/2027`; `15–17/01/2027` chỉ regression, sửa lỗi, báo cáo và tổng duyệt demo.
 
 ## Django, dữ liệu và API
 
