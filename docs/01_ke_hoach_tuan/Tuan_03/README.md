@@ -24,6 +24,13 @@ Chatbot tư vấn khóa thật & tra đơn của chính user; khung chat UI mư�
 | **Nguyễn Phan Minh Hiếu** (`@sidehieu03-collab`) | `#15` Voucher (atomic lock) & học bổng `.edu.vn`; `#16` Đối soát giao dịch lệch & giả lập webhook `DEBUG=True`; `#17` Combo, Flash Sale & `get_effective_price(course)`; `#18` Ví LearnHub (nạp `NAP...`, trả ví & `refund_to_wallet`); `#19` Giới thiệu bạn bè (Referral) | `REQ-ORDER-03`–`06`, `REQ-PAY-03`–`06` | P1 (`#15`, `#16`) → P2 (`#17`–`#19`) |
 | **Huỳnh Thị Kim Trang** (`@tranghuynhitwork-prog`) | `#46` Khung giao diện Chatbot AI trên mọi trang; `#47` Ghi chú theo mốc thời gian video; `#48` XP, cấp độ, huy hiệu, streak/heatmap & bảng xếp hạng tuần; `#49` Chứng chỉ PDF kèm mã QR `/certificates/verify/<mã>/` | `REQ-UI-04`, `REQ-LEARN-06`, `REQ-GAMI-01`–`04` | P1 (`#46`) → P2 (`#47`–`#49`) |
 
+## Phiếu nhiệm vụ chi tiết theo thành viên (Tuần 3)
+
+- **Đỗ Ngọc Phát:** [Nhiem_vu_Tuan3_Phat.md](./Nhiem_vu_Tuan3_Phat.md) — `#5`, `#6`, `#7`, `#8` (bàn giao `/chatbot/ask/` **06/01**, hệ thống thông báo **08/01**)
+- **Nguyễn Phan Minh Hiếu:** [Nhiem_vu_Tuan3_Hieu.md](./Nhiem_vu_Tuan3_Hieu.md) — `#15`, `#16`, `#17`, `#18`, `#19` (bàn giao `get_effective_price()` **07/01**, `refund_to_wallet()` **10/01**)
+- **Nguyễn Thị Yến Nhi:** [Nhiem_vu_Tuan3_Nhi.md](./Nhiem_vu_Tuan3_Nhi.md) — `#34`, `#35`, `#36`, `#37` (AI Quiz + Topic **06/01**, Flashcard **08/01**, Dashboard/Payout **10/01**)
+- **Huỳnh Thị Kim Trang:** [Nhiem_vu_Tuan3_Trang.md](./Nhiem_vu_Tuan3_Trang.md) — `#46`, `#47`, `#48`, `#49` (Chat UI **06/01**, `get_topic_mastery()` **09/01**, Gamification & Chứng chỉ QR **10/01**)
+
 ## Gate cuối tuần
 
 - **100% tính năng Must/P1** phải được merge vào `develop` và chạy ổn định trước tối `10/01/2027`.

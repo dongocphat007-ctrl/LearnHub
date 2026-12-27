@@ -47,7 +47,7 @@
 
 ## 3. Milestones (đã cập nhật theo `DEC-002` & `DEC-006`)
 
-Áp dụng **4 milestones mở** `Week 1` → `Week 4` khớp với lộ trình rút gọn tại `docs/01_ke_hoach_tuan/Ke_hoach_10_tuan.md` (`Week 5` → `Week 10` cũ đã được đóng và gộp toàn bộ 44 issues vào `Week 1`–`Week 4`):
+Áp dụng đúng **4 milestones** `Week 1` → `Week 4` khớp với lộ trình rút gọn tại `docs/01_ke_hoach_tuan/Ke_hoach_3_tuan_con_lai.md` (`Week 5` → `Week 10` cũ đã được xóa sạch sau khi gộp đủ 44 issues vào `Week 1`–`Week 4`):
 
 - `Week 1` (21/12/2026–27/12/2026): Khởi động repo, môi trường, layout, ERD *(đã hoàn tất)*
 - `Week 2` (28/12/2026–03/01/2027): Lõi P1 & bàn giao contract nền (`role_required`, `Enrollment`, `get_published_courses`, `ask_ai`, `order_paid`, `get_progress_percent`)

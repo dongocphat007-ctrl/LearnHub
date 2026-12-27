@@ -22,6 +22,13 @@
 | **Nguyễn Phan Minh Hiếu** (`@sidehieu03-collab`) | `#20` Hóa đơn PDF, lịch sử giao dịch xuất Excel & biểu đồ doanh thu Chart.js; `#21` Tặng khóa học qua email (Gift Code) | `REQ-PAY-08`–`10`, `REQ-ORDER-07` | P2 (`#20`) → P3 (`#21`) |
 | **Huỳnh Thị Kim Trang** (`@tranghuynhitwork-prog`) | `#50` Radar kiến thức (`get_topic_mastery`, Chart.js, AI nhận xét + fallback); `#51` Kế hoạch học cá nhân & Hoàn tiền thông minh (`<7 ngày, <20%`, gọi `refund_to_wallet`); `#52` Kiểm thử toàn hệ thống, bộ câu hỏi mẫu chatbot, báo cáo & kịch bản demo | `REQ-RADAR-03`–`05`, `REQ-LEARN-07`, `REQ-PAY-07`, `REQ-UI-05` | P1 (`#52`) + P2 (`#50`, `#51`) |
 
+## Phiếu nhiệm vụ chi tiết theo thành viên (Tuần 4)
+
+- **Đỗ Ngọc Phát:** [Nhiem_vu_Tuan4_Phat.md](./Nhiem_vu_Tuan4_Phat.md) — `#9`, `REQ-RADAR-07`, `seed_demo` (**13/01**), báo cáo module (**14/01**), deploy & release `v1.0` (**15–17/01**)
+- **Nguyễn Phan Minh Hiếu:** [Nhiem_vu_Tuan4_Hieu.md](./Nhiem_vu_Tuan4_Hieu.md) — `#20` (**12/01**), `#21` (**13–14/01**), báo cáo module (**14/01**), regression & demo (**15–17/01**)
+- **Nguyễn Thị Yến Nhi:** [Nhiem_vu_Tuan4_Nhi.md](./Nhiem_vu_Tuan4_Nhi.md) — `#38` (**12/01**), `#40`, `#39` (**13–14/01**), báo cáo module (**14/01**), regression & demo (**15–17/01**)
+- **Huỳnh Thị Kim Trang:** [Nhiem_vu_Tuan4_Trang.md](./Nhiem_vu_Tuan4_Trang.md) — `#50` (**12/01**), `#51` (**14/01**), `#52` ma trận test, bộ câu hỏi chatbot, hợp nhất báo cáo, slide & tổng duyệt demo (**15–17/01**)
+
 ## Gate bàn giao cuối cùng (17/01/2027)
 
 - Nhánh `main` chạy sạch `manage.py check`, `migrate`, `seed_demo` (chạy lặp không tạo trùng) và toàn bộ test suite trên PostgreSQL 16.
