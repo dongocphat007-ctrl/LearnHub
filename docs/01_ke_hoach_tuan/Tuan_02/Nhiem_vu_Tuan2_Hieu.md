@@ -14,7 +14,8 @@
 
 ## 2. Kế hoạch chi tiết theo ngày
 
-- **Thứ Hai 28/12 — Thứ Ba 29/12 (`#12` — `REQ-ORDER-01`):**
+- **Thứ Hai 28/12 — Thứ Ba 29/12 (`#12` — `REQ-ORDER-01`, lưu ý `DEC-007`):**
+  - Lưu ý quy ước `DEC-007`: giao diện giỏ hàng/đơn hàng/thanh toán dùng trang riêng LearnHub kế thừa layout & design tokens chuẩn (không bê widget quản lý văn bản); người mua là **Học viên (nhân viên công ty có phòng ban, chức vụ)**, còn **Giảng viên thỉnh giảng** là chuyên gia bên ngoài dạy khóa học.
   - Tạo migration `orders.0002_*` nối FK trực tiếp tới `courses.Course` (đã có trên `develop`).
   - Viết `orders/services/cart_service.py` và views giỏ hàng: thêm, xóa, cập nhật; chặn khóa chưa `published`, chặn thêm trùng khóa, chặn khóa đã có `Enrollment` (chờ Trang bàn giao `Enrollment` 30/12 hoặc dùng helper interface dễ nối).
   - Mở PR `feature/orders-cart` vào `develop` kèm unit tests kiểm tra ownership giỏ hàng và chặn trùng/đã sở hữu.
