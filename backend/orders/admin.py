@@ -35,7 +35,7 @@ class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
     readonly_fields = (
-        "course_id",
+        "course",
         "course_title_snapshot",
         "original_price_snapshot",
         "unit_price_snapshot",

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Giỏ hàng — LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <h1>Giỏ hàng của bạn</h1>
+
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if item_rows %}
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start;">
+      <div>
+        {% for row in item_rows %}
+          <article style="padding: 1rem; margin-bottom: 1rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+            <div>
+              <h2 style="margin: 0 0 0.5rem 0; font-size: 1.1rem;">{{ row.course.title }}</h2>
+              <p style="margin: 0; color: #475569;"><strong>{{ row.unit_price }} VND</strong></p>
+            </div>
+            <form method="post" action="{% url 'orders:cart_remove' course_id=row.course.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="button button-small" style="background: #fee2e2; color: #b91c1c;">Xóa</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+
+      <aside style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+        <h2 style="margin-top: 0;">Tóm tắt thanh toán</h2>
+        <p style="font-size: 1.15rem; font-weight: 700;">Tổng thanh toán: {{ total_amount }} VND</p>
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="action" value="checkout" class="button button-primary" style="width: 100%;">Đặt hàng ngay</button>
+        </form>
+      </aside>
+    </div>
+  {% else %}
+    <div style="padding: 2rem; text-align: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <p>Giỏ hàng của bạn đang trống.</p>
+      <a class="button button-primary" href="{% url 'ui:course_list' %}">Khám phá khóa học</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

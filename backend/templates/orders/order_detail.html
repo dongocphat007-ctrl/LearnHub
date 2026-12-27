@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Đơn hàng {{ order.order_code }} — LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <h1>Đơn hàng <code>{{ order.order_code }}</code></h1>
+  <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+    <p><strong>Trạng thái:</strong> {{ order.get_status_display }}</p>
+    <p><strong>Hạn thanh toán:</strong> {{ order.expires_at|date:"d/m/Y H:i" }}</p>
+    <h2>Khóa học trong đơn</h2>
+    <ul>
+      {% for item in order.items.all %}
+        <li>{{ item.course_title_snapshot }} — {{ item.unit_price_snapshot }} VND</li>
+      {% endfor %}
+    </ul>
+    <p style="font-size: 1.2rem; font-weight: 700;">Tổng thanh toán: {{ order.total_amount }} VND</p>
+    {% if order.status == "pending" %}
+      <a class="button button-primary" href="{% url 'payments:order_payment' order_code=order.order_code %}">Đi tới trang thanh toán QR</a>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

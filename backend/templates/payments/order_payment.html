@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Thanh toán đơn {{ order.order_code }} — LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <h1>Thanh toán đơn hàng <code>{{ order.order_code }}</code></h1>
+
+  <article style="padding: 1.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 640px;">
+    <h2 style="margin-top: 0;">Chuyển khoản ngân hàng (VietQR)</h2>
+    <p>
+      Trạng thái hiện tại:
+      <strong id="payment-status-label" data-status="{{ order.status }}">{{ order.get_status_display }}</strong>
+    </p>
+
+    {% if order.status == "pending" %}
+      <div style="text-align: center; margin: 1rem 0;">
+        <img src="{{ qr_url }}" alt="Mã VietQR thanh toán {{ order.order_code }}" style="max-width: 260px; width: 100%; border-radius: 12px; border: 1px solid #e2e8f0;">
+      </div>
+      <dl style="line-height: 1.8;">
+        <div><strong>Ngân hàng:</strong> {{ bank_name }}</div>
+        <div><strong>Số tài khoản:</strong> <code>{{ account_number }}</code></div>
+        <div><strong>Chủ tài khoản:</strong> {{ account_name }}</div>
+        <div><strong>Số tiền chính xác:</strong> <strong style="color: #dc2626;">{{ order.total_amount }} VND</strong></div>
+        <div><strong>Nội dung chuyển khoản:</strong> <code style="font-size: 1.05rem;">{{ order.order_code }}</code></div>
+        <div><strong>Hết hạn lúc:</strong> {{ order.expires_at|date:"d/m/Y H:i" }}</div>
+      </dl>
+      <p style="color: #64748b; font-size: 0.9rem;">Hệ thống đang tự động kiểm tra trạng thái thanh toán...</p>
+    {% elif order.status == "paid" %}
+      <div style="padding: 1rem; background: #dcfce7; border-radius: 8px; color: #166534;">
+        Đơn hàng đã được thanh toán thành công lúc {{ order.paid_at|date:"d/m/Y H:i" }}.
+      </div>
+    {% else %}
+      <div style="padding: 1rem; background: #fee2e2; border-radius: 8px; color: #991b1b;">
+        Đơn hàng đang ở trạng thái <strong>{{ order.get_status_display }}</strong>.
+      </div>
+    {% endif %}
+  </article>
+</section>
+
+{% if order.status == "pending" %}
+<script>
+  (function () {
+    const statusUrl = "{% url 'payments:order_payment_status' order_code=order.order_code %}";
+    const statusLabel = document.getElementById("payment-status-label");
+    async function pollStatus() {
+      try {
+        const res = await fetch(statusUrl, { credentials: "same-origin" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (statusLabel && data.status_display) {
+          statusLabel.textContent = data.status_display;
+          statusLabel.dataset.status = data.status;
+        }
+        if (data.status !== "pending") {
+          window.location.reload();
+        }
+      } catch (_err) {}
+    }
+    setInterval(pollStatus, 5000);
+  })();
+</script>
+{% endif %}
+{% endblock %}

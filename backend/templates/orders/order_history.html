@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Lịch sử đơn hàng — LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <h1>Lịch sử đơn hàng của bạn</h1>
+
+  {% if orders %}
+    <div style="display: grid; gap: 1rem;">
+      {% for order in orders %}
+        <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+            <div>
+              <strong>Mã đơn: <code>{{ order.order_code }}</code></strong>
+              <span style="margin-left: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: #f1f5f9; font-size: 0.85rem;">
+                {{ order.get_status_display }}
+              </span>
+            </div>
+            <span style="color: #64748b; font-size: 0.9rem;">Tạo lúc: {{ order.created_at|date:"d/m/Y H:i" }}</span>
+          </div>
+          <ul style="margin: 0.75rem 0; padding-left: 1.25rem;">
+            {% for item in order.items.all %}
+              <li>{{ item.course_title_snapshot }} — {{ item.unit_price_snapshot }} VND</li>
+            {% endfor %}
+          </ul>
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+            <strong>Tổng thanh toán: {{ order.total_amount }} VND</strong>
+            <div style="display: flex; gap: 0.5rem;">
+              <a class="button button-small" href="{% url 'orders:order_detail' order_code=order.order_code %}">Chi tiết</a>
+              {% if order.status == "pending" %}
+                <a class="button button-primary button-small" href="{% url 'payments:order_payment' order_code=order.order_code %}">Thanh toán QR</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="padding: 2rem; text-align: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <p>Bạn chưa có đơn hàng nào.</p>
+      <a class="button button-primary" href="{% url 'orders:cart' %}">Xem giỏ hàng</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
