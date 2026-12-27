@@ -27,6 +27,13 @@ Luồng E2E hoàn chỉnh trên PostgreSQL 16: Đăng ký/đăng nhập/phân qu
 | **Nguyễn Phan Minh Hiếu** (`@sidehieu03-collab`) | `#12` Giỏ hàng (chuyển FK `courses.Course`); `#13` Đặt hàng, snapshot giá, mã `LH...`, hết hạn 30p; `#14` VietQR & Webhook SePay xác nhận tự động + `order_paid` | `REQ-ORDER-01`–`02`, `REQ-PAY-01`–`02` | P1 |
 | **Huỳnh Thị Kim Trang** (`@tranghuynhitwork-prog`) | `#43` Model `Enrollment`/`LessonProgress`, trang học bài & `get_progress_percent()`; `#42` Nối dữ liệu thật `Course` + `SearchVector` + responsive; `#44` Làm quiz + `QuizAttempt`/`AttemptAnswer`; `#45` Đánh giá sao, bình luận & Wishlist | `REQ-LEARN-01`–`05`, `REQ-RADAR-02`, `REQ-UI-01`–`03` | P1 |
 
+## Phiếu nhiệm vụ chi tiết theo thành viên (Tuần 2)
+
+- **Đỗ Ngọc Phát:** [Nhiem_vu_Tuan2_Phat.md](./Nhiem_vu_Tuan2_Phat.md) — `#2`, `#4`, `#3` + bàn giao `role_required` (29/12), `ask_ai()` (01/01), `create_notification()` (03/01)
+- **Nguyễn Phan Minh Hiếu:** [Nhiem_vu_Tuan2_Hieu.md](./Nhiem_vu_Tuan2_Hieu.md) — `#12`, `#13`, `#14` + FK `courses.Course` (30/12), bàn giao `order_paid` (03/01)
+- **Nguyễn Thị Yến Nhi:** [Nhiem_vu_Tuan2_Nhi.md](./Nhiem_vu_Tuan2_Nhi.md) — `#27`, `#28`, `#29`, `#30`, `#33` + bàn giao `get_published_courses()` (31/12)
+- **Huỳnh Thị Kim Trang:** [Nhiem_vu_Tuan2_Trang.md](./Nhiem_vu_Tuan2_Trang.md) — `#43`, `#42`, `#44`, `#45` + bàn giao `Enrollment`/`QuizAttempt` (30/12), `get_progress_percent()` (03/01)
+
 ## Gate cuối tuần
 
 - PR nhỏ theo từng issue vào `develop`, review bởi thành viên khác, có bằng chứng test happy path + nhánh quyền/lỗi (403, ownership, idempotency webhook).
