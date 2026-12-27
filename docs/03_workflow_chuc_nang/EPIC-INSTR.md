@@ -12,7 +12,7 @@
 ### REQ-INSTR-01 — Should/P2
 
 - **Actor/mục tiêu:** Là Giảng viên, tôi muốn xem thống kê theo từng khóa để biết hiệu quả giảng dạy.
-- **Owner / lịch:** Nhi / T7–8
+- **Owner / lịch:** Nhi / T3 (04/01–10/01)
 - **Điều kiện nghiệm thu:** Hiện số học viên, doanh thu và điểm đánh giá trung bình của từng khóa; chỉ thấy khóa của mình.
 - **Trình tự:** Actor bắt đầu hành động → validate tiền điều kiện/quyền → xử lý đúng rule trong tiêu chí → ghi dữ liệu/event một lần khi cần → trả kết quả hoặc nhánh lỗi phù hợp.
 - **Nhánh thay thế/lỗi:** thiếu quyền, dữ liệu sai/thiếu, trạng thái không cho phép; provider/AI timeout hoặc trùng request khi liên quan. Chỉ bật nhánh nào phù hợp với REQ.
@@ -20,7 +20,7 @@
 ### REQ-INSTR-02 — Should/P2
 
 - **Actor/mục tiêu:** Là hệ thống, tôi cần ghi nhận thu nhập cho giảng viên khi có đơn được thanh toán.
-- **Owner / lịch:** Nhi / T7–8
+- **Owner / lịch:** Nhi / T3 (04/01–10/01)
 - **Điều kiện nghiệm thu:** Khi nhận signal order_paid thì ghi InstructorEarning bằng 70% doanh thu; một đơn chỉ ghi một lần dù signal bị gọi lặp; đơn được hoàn tiền thì khoản thu nhập tương ứng bị thu hồi.
 - **Trình tự:** Actor bắt đầu hành động → validate tiền điều kiện/quyền → xử lý đúng rule trong tiêu chí → ghi dữ liệu/event một lần khi cần → trả kết quả hoặc nhánh lỗi phù hợp.
 - **Nhánh thay thế/lỗi:** thiếu quyền, dữ liệu sai/thiếu, trạng thái không cho phép; provider/AI timeout hoặc trùng request khi liên quan. Chỉ bật nhánh nào phù hợp với REQ.
@@ -28,7 +28,7 @@
 ### REQ-INSTR-03 — Should/P2
 
 - **Actor/mục tiêu:** Là Giảng viên, tôi muốn yêu cầu rút tiền để nhận thu nhập của mình.
-- **Owner / lịch:** Nhi / T7–8
+- **Owner / lịch:** Nhi / T3 (04/01–10/01)
 - **Điều kiện nghiệm thu:** Không cho rút quá số dư khả dụng; yêu cầu có trạng thái chờ, đã duyệt, từ chối; Admin duyệt hoặc từ chối kèm lý do; số dư được trừ đúng một lần.
 - **Trình tự:** Actor bắt đầu hành động → validate tiền điều kiện/quyền → xử lý đúng rule trong tiêu chí → ghi dữ liệu/event một lần khi cần → trả kết quả hoặc nhánh lỗi phù hợp.
 - **Nhánh thay thế/lỗi:** thiếu quyền, dữ liệu sai/thiếu, trạng thái không cho phép; provider/AI timeout hoặc trùng request khi liên quan. Chỉ bật nhánh nào phù hợp với REQ.

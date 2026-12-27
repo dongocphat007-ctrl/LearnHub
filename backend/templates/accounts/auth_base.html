@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LearnHub{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
+</head>
+<body class="min-h-screen w-full flex flex-col items-center justify-start md:justify-center pt-8 pb-8 px-3 sm:px-4 md:p-6 bg-app bg-auth-backdrop relative font-sans">
+  <main class="login-card-container w-full max-w-4xl bg-surface rounded-2xl overflow-hidden shadow-lg flex flex-col md:flex-row relative border border-border-subtle animate-fade-in">
+    <aside class="w-full md:w-[45%] bg-surface-elevated relative flex flex-col justify-between p-5 sm:p-6 md:p-8 overflow-hidden min-h-[180px] md:min-h-[440px] md:border-r md:border-border-subtle" aria-label="LearnHub">
+      <div class="flex items-center gap-2.5">
+        <span class="w-10 h-10 rounded-lg bg-primary text-white flex items-center justify-center font-extrabold text-xl" aria-hidden="true">L</span>
+        <div>
+          <div class="text-sm font-extrabold text-main leading-tight">LearnHub</div>
+          <div class="text-xs font-bold text-primary">Cổng học tập</div>
+        </div>
+      </div>
+      <div class="my-auto py-4">
+        <h2 class="text-2xl font-extrabold text-main tracking-tight">Không gian học tập của bạn</h2>
+        <p class="mt-2 text-sm text-secondary">Quản lý tài khoản và bắt đầu cùng LearnHub.</p>
+      </div>
+      <div class="border-t border-border-subtle pt-3 text-xs text-muted">LearnHub</div>
+    </aside>
+    <section class="w-full md:w-[55%] bg-surface relative flex flex-col justify-center p-5 sm:p-6 md:p-8">
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</body>
+</html>

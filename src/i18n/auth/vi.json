@@ -11,8 +11,8 @@
   },
   "auth": {
     "backToDashboard": "Vào Bàn Làm Việc (Dashboard)",
-    "brandTitle": "Quản lý văn bản & Tài liệu Bảo Long",
-    "brandSubtitle": "Chuyển đổi số",
+    "brandTitle": "LearnHub",
+    "brandSubtitle": "Cổng học tập trực tuyến",
     "welcomeBack": "Đăng nhập",
     "usernameLabel": "Tên đăng nhập hoặc Email",
     "usernamePlaceholder": "Nhập tên đăng nhập hoặc email...",
@@ -31,7 +31,7 @@
     "networkError": "Không thể kết nối đến máy chủ xác thực. Vui lòng kiểm tra lại dịch vụ Backend!",
     "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!",
     "enterpriseTagline": "Bảo hiểm Bảo Long",
-    "securityBadge": "Bảo hiểm Bảo Long",
+    "securityBadge": "Nền tảng đào tạo",
     "characters": {
       "purple": "Click để tớ nhảy!",
       "black": "Click để tớ nhún nhảy!",

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:django-css": "node scripts/build-django-layout-css.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",

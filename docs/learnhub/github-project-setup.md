@@ -45,13 +45,14 @@
 | Loại việc | `type:feature`, `type:bug`, `type:docs`, `type:decision`, `type:test` |
 | Trạng thái | `status:blocked`, `needs-decision` |
 
-## 3. Milestones (liên kết `DEC-002`)
+## 3. Milestones (đã cập nhật theo `DEC-002` & `DEC-006`)
 
-Đề xuất thống nhất **10 milestones** `Week 1` → `Week 10` khớp với `docs/01_ke_hoach_tuan/Ke_hoach_10_tuan.md` (chờ Phát xác nhận theo `DEC-002` trong `docs/04_quy_trinh_nhom/DECISIONS_CAN_CHOT.md`):
+Áp dụng đúng **4 milestones** `Week 1` → `Week 4` khớp với lộ trình rút gọn tại `docs/01_ke_hoach_tuan/Ke_hoach_3_tuan_con_lai.md` (`Week 5` → `Week 10` cũ đã được xóa sạch sau khi gộp đủ 44 issues vào `Week 1`–`Week 4`):
 
-- `Week 1` (21/12/2026–27/12/2026): Khởi động repo, môi trường, layout, ERD
-- `Week 2` → `Week 9`: Triển khai P1 → P2 → P3 theo lịch tuần; T9 đóng băng tính năng & nộp báo cáo module
-- `Week 10`: Hợp nhất, regression, sửa lỗi và demo
+- `Week 1` (21/12/2026–27/12/2026): Khởi động repo, môi trường, layout, ERD *(đã hoàn tất)*
+- `Week 2` (28/12/2026–03/01/2027): Lõi P1 & bàn giao contract nền (`role_required`, `Enrollment`, `get_published_courses`, `ask_ai`, `order_paid`, `get_progress_percent`)
+- `Week 3` (04/01/2027–10/01/2027): Hoàn tất 100% P1 + toàn bộ cụm P2 trọng tâm (AI, Voucher/Ví + `refund_to_wallet`, Q&A, Dashboard giảng viên, Gamification, Chứng chỉ QR)
+- `Week 4` (11/01/2027–17/01/2027): Hoàn thiện Radar, Hoàn tiền thông minh, Hóa đơn/Doanh thu & P3 (đóng băng tính năng `14/01`); `15–17/01` regression, báo cáo và demo
 
 ---
 
