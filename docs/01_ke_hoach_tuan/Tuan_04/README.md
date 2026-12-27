@@ -1,49 +1,29 @@
-# Tuần 04 LearnHub
+# Tuần 04 LearnHub (Tuần 3/3 còn lại — Chốt tính năng, Đóng băng 14/01, Báo cáo & Demo)
 
-**Thời gian:** 11/01–17/01/2027
-**Mục tiêu:** Duyệt khóa, học thử, learning và payment đầu
+**Thời gian:** 11/01/2027–17/01/2027
+**Mục tiêu:** Hoàn thiện toàn bộ phần P2 cuối (Radar kiến thức, Hoàn tiền thông minh, Hóa đơn PDF/Excel/Doanh thu), `seed_demo` và các mục P3 (chỉ sau khi P1/P2 ổn định); **đóng băng tính năng cuối ngày 14/01/2027**; dành trọn **15–17/01/2027** cho kiểm thử regression, sửa lỗi, hợp nhất báo cáo đồ án và tổng duyệt demo.
 
-## Demo cuối tuần
+## Lịch chia 2 chặng trong Tuần 4
 
-Duyệt khóa; thanh toán thử cấp enrollment; học viên mở bài hợp lệ.
+- **Chặng 1 (Thứ Hai 11/01 → Thứ Năm 14/01 — Hoàn thiện & Đóng băng tính năng):**
+  - Hoàn tất toàn bộ P2 cuối (`#50`, `#38`, `#51`, `#20`), hoàn chỉnh `python manage.py seed_demo` (`REQ-OPS-02`, gồm dữ liệu quiz mạnh/yếu để Radar hiển thị đẹp) và triển khai P3 (`#9`, `#21`, `#39`, `#40`) sau khi P1/P2 đã xanh.
+  - **23:59 Thứ Năm 14/01/2027:** **Đóng băng tính năng (Feature Freeze)** — mọi thành viên nộp phần báo cáo module theo `docs/02_quy_dinh_bao_cao/Cau_truc_bao_cao_do_an.md`.
+- **Chặng 2 (Thứ Sáu 15/01 → Chủ nhật 17/01 — Regression, Báo cáo & Tổng duyệt Demo):**
+  - Tuyệt đối **không thêm chức năng mới**; chỉ mở PR `fix/...` xử lý bug regression.
+  - Trang (`#52`) chạy ma trận kiểm thử toàn hệ thống, test bộ câu hỏi mẫu chatbot, tổng hợp báo cáo 4 người, hoàn thiện slide, kịch bản demo và quay video dự phòng.
+  - Phát merge bản ổn định từ `develop` vào `main`, gắn tag phát hành `v1.0`.
 
-## Phân công tuần
+## Danh sách 9 GitHub Issues của Tuần 4 (`Milestone: Week 4`)
 
-- Phát: chatbot tư vấn/trạng thái đơn; notification service bản đầu.
-- Nhi: submit/approve/reject/free preview.
-- Hiếu: payment gateway theo DEC-001, callback/webhook, signal order_paid bản tạm.
-- Trang: my courses/player/progress/quiz/review/wishlist/chat UI.
+| Owner | Issues | Mã REQ | Ưu tiên |
+|---|---|---|---|
+| **Đỗ Ngọc Phát** (`@dongocphat007-ctrl`) | `#9` Gợi ý khóa liên quan & khóa học nổi bật *(kèm `REQ-RADAR-07` chatbot hỏi điểm yếu & hoàn thiện `seed_demo` `REQ-OPS-02`)* | `REQ-AI-08`, `REQ-RADAR-07`, `REQ-OPS-02` | P1 (`seed_demo`) → P3 (`#9`) |
+| **Nguyễn Thị Yến Nhi** (`@nhi150807-blip`) | `#38` Sinh quiz ôn tập đúng chủ đề yếu (`generate_review_quiz`); `#40` Bài tập chương + AI nhận xét sơ bộ; `#39` Lớp học live + `send_live_reminders` | `REQ-RADAR-06`, `REQ-COURSE-07`, `REQ-COURSE-08` | P2 (`#38`) → P3 (`#39`, `#40`) |
+| **Nguyễn Phan Minh Hiếu** (`@sidehieu03-collab`) | `#20` Hóa đơn PDF, lịch sử giao dịch xuất Excel & biểu đồ doanh thu Chart.js; `#21` Tặng khóa học qua email (Gift Code) | `REQ-PAY-08`–`10`, `REQ-ORDER-07` | P2 (`#20`) → P3 (`#21`) |
+| **Huỳnh Thị Kim Trang** (`@tranghuynhitwork-prog`) | `#50` Radar kiến thức (`get_topic_mastery`, Chart.js, AI nhận xét + fallback); `#51` Kế hoạch học cá nhân & Hoàn tiền thông minh (`<7 ngày, <20%`, gọi `refund_to_wallet`); `#52` Kiểm thử toàn hệ thống, bộ câu hỏi mẫu chatbot, báo cáo & kịch bản demo | `REQ-RADAR-03`–`05`, `REQ-LEARN-07`, `REQ-PAY-07`, `REQ-UI-05` | P1 (`#52`) + P2 (`#50`, `#51`) |
 
-## REQ đến hạn hoặc đang triển khai
+## Gate bàn giao cuối cùng (17/01/2027)
 
-| REQ | EPIC | Ưu tiên | Owner | SRS | Workflow/tiêu chí |
-|---|---|---|---|---|---|
-| REQ-COURSE-01 | EPIC-COURSE | Must / P1 | Nhi | T2–4 | Là Giảng viên, tôi muốn tạo và sửa khóa học (tên, mô tả, ảnh bìa, giá, danh mục) để mở bán. Chỉ chủ khóa mới sửa được; trạng thái mặc định là nháp; giá không âm; mỗi khóa thuộc đúng một danh mục. |
-| REQ-COURSE-02 | EPIC-COURSE | Must / P1 | Nhi | T2–4 | Là Giảng viên, tôi muốn tổ chức chương và bài học, tải video, tài liệu hoặc gắn link YouTube, Drive. Sắp xếp được thứ tự chương và bài và lưu đúng thứ tự; chỉ nhận link hợp lệ hoặc tệp đúng định dạng và dung lượng cho phép; xóa chương hoặc bài có bước xác nhận. |
-| REQ-COURSE-03 | EPIC-COURSE | Must / P1 | Nhi | T4 | Là Giảng viên, tôi muốn gửi khóa học đi duyệt khi đã hoàn thiện. Chỉ gửi được khi khóa có ít nhất 1 chương và 1 bài; trạng thái chuyển từ nháp sang chờ duyệt; trong lúc chờ duyệt không sửa được nội dung chính. |
-| REQ-COURSE-04 | EPIC-COURSE | Must / P1 | Nhi | T4 | Là Admin, tôi muốn duyệt hoặc từ chối khóa học để bảo đảm chất lượng. Từ chối bắt buộc nhập lý do; duyệt xong khóa hiện công khai trên trang chủ; giảng viên nhận thông báo kết quả; chỉ các chuyển trạng thái hợp lệ mới được chấp nhận. |
-| REQ-COURSE-05 | EPIC-COURSE | Must / P1 | Nhi | T4 | Là Học viên chưa mua, tôi muốn xem thử một số bài miễn phí để cân nhắc trước khi mua. Chỉ bài được giảng viên đánh dấu «xem thử» mới xem được; bài còn lại hiện nút mua; truy cập thẳng đường dẫn bài không xem thử khi chưa mua thì bị chặn. |
-| REQ-AI-02 | EPIC-AI | Must / P1 | Phát | T4–5 | Là Học viên, tôi muốn hỏi chatbot để được tư vấn chọn khóa học phù hợp. Prompt hệ thống kèm danh sách khóa lấy từ CSDL; bot chỉ gợi ý khóa có thật trong hệ thống; lưu lịch sử hội thoại bằng JSONField; vượt giới hạn lượt thì hiện thông báo rõ ràng. |
-| REQ-AI-03 | EPIC-AI | Must / P1 | Phát | T4–5 | Là Học viên, tôi muốn hỏi chatbot về trạng thái đơn hàng của mình. Chỉ trả dữ liệu đơn của chính người đang đăng nhập; yêu cầu tra đơn của người khác bị từ chối; người chưa đăng nhập được yêu cầu đăng nhập. |
-| REQ-ORDER-01 | EPIC-ORDER | Must / P1 | Hiếu | T2–4 | Là Học viên, tôi muốn thêm, xóa và cập nhật giỏ hàng để chọn khóa muốn mua. Chặn thêm khóa đã sở hữu; không thêm trùng một khóa hai lần; tổng tiền cập nhật ngay khi thay đổi giỏ. |
-| REQ-ORDER-02 | EPIC-ORDER | Must / P1 | Hiếu | T2–4 | Là Học viên, tôi muốn đặt hàng và xem lại lịch sử đơn. Đơn lưu giá tại thời điểm mua; mã đơn dạng LH20261219001 chỉ gồm chữ và số; đơn chưa thanh toán sau 30 phút tự hết hạn; lịch sử chỉ hiện đơn của chính mình. |
-| REQ-PAY-01 | EPIC-PAY | Must / P1 | Hiếu | T4–5 | Là Học viên, tôi muốn thanh toán đơn bằng chuyển khoản ngân hàng quét mã QR. Trang thanh toán hiện mã QR, số tài khoản, số tiền và nội dung chuyển khoản là mã đơn (chỉ chữ và số); hiện trạng thái chờ thanh toán và tự cập nhật khi đơn được xác nhận. |
-| REQ-PAY-02 | EPIC-PAY | Must / P1 | Hiếu | T4–5 | Là hệ thống, tôi cần nhận webhook từ SePay để tự xác nhận đơn đã thanh toán. Endpoint webhook kiểm tra khóa API trong header, sai khóa thì từ chối; lưu mã giao dịch SePay để không xử lý trùng; tách mã đơn từ nội dung và so khớp số tiền; xử lý trong transaction.atomic() với select_for_update(); thành công thì cập nhật Payment, tạo Enrollment và bắn signal order_paid; lưu Payment.raw_response để đối soát. |
-| REQ-LEARN-01 | EPIC-LEARN | Must / P1 | Trang | T2–4 | Là Học viên, tôi muốn có trang «Khóa học của tôi» để vào học các khóa đã mua. Enrollment được tạo khi đơn thanh toán xong; chỉ hiện khóa đã sở hữu; mỗi cặp học viên–khóa chỉ có một Enrollment. |
-| REQ-LEARN-02 | EPIC-LEARN | Must / P1 | Trang | T2–4 | Là Học viên, tôi muốn xem bài, đánh dấu hoàn thành và theo dõi tiến độ phần trăm. Player phát video hoặc hiển thị tài liệu; đánh dấu hoàn thành lưu LessonProgress; thanh tiến độ đúng với hàm get_progress_percent(user, course); học viên chưa mua không vào được bài (trừ bài xem thử). |
-| REQ-LEARN-03 | EPIC-LEARN | Must / P1 | Trang | T4–5 | Là Học viên, tôi muốn làm quiz sau bài học và xem kết quả để biết mình hiểu đến đâu. Chấm điểm tự động; hiện đáp án đúng và giải thích sau khi nộp; mỗi lần làm lưu thành một QuizAttempt. |
-| REQ-LEARN-04 | EPIC-LEARN | Must / P1 | Trang | T4–5 | Là Học viên, tôi muốn đánh giá sao và bình luận khóa học đã học. Chỉ học viên đã mua được đánh giá; mỗi người một đánh giá cho mỗi khóa và được sửa lại; điểm trung bình cập nhật ngay. |
-| REQ-LEARN-05 | EPIC-LEARN | Must / P1 | Trang | T4–5 | Là Học viên, tôi muốn lưu khóa học vào danh sách yêu thích để xem lại sau. Thêm và bỏ yêu thích bằng một thao tác; trang yêu thích chỉ hiện khóa của mình; khóa đã mua hiển thị trạng thái «đã sở hữu». |
-| REQ-RADAR-02 | EPIC-RADAR | Should / P2 | Trang | T2, T4–5 | Là hệ thống, tôi cần lưu chi tiết từng câu học viên đã trả lời để tính mức nắm vững. Model QuizAttempt và AttemptAnswer lưu câu hỏi, đáp án chọn, đúng hay sai và thời điểm; được chốt trong ERD cuối T2. |
-| REQ-NOTI-01 | EPIC-NOTI | Should / P2 | Phát | T4–6 | Là người dùng, tôi muốn nhận thông báo trong hệ thống để không bỏ lỡ sự kiện quan trọng. Hàm create_notification(user, title, link) dùng chung; tạo thông báo khi thanh toán xong, khóa được duyệt hoặc từ chối, có bình luận mới, nhận huy hiệu; biểu tượng chuông hiện số chưa đọc; bấm vào thì đánh dấu đã đọc. |
-| REQ-UI-03 | EPIC-UI | Must / P1 | Trang | T1–10 | Là người dùng, tôi muốn dùng được trên cả máy tính và điện thoại. Các trang chính hiển thị đúng trên tối thiểu 2 kích thước màn hình (máy tính, điện thoại), không vỡ bố cục, xử lý được trạng thái lỗi và dữ liệu rỗng. |
-| REQ-UI-04 | EPIC-UI | Must / P1 | Trang | T4–5 | Là Học viên, tôi muốn có khung chat dễ dùng ở mọi trang để hỏi chatbot nhanh. Khung chat mở và đóng được, hiện lịch sử hội thoại, có trạng thái đang trả lời và hiện lỗi thân thiện khi AI không phản hồi. |
-| REQ-OPS-02 | EPIC-OPS | Must / P1 | Phát | T1–9 | Là nhóm phát triển, chúng tôi cần dữ liệu mẫu chung để kiểm thử và demo. Lệnh python manage.py seed_demo tạo người dùng ba vai trò, khóa học, đơn mẫu và một học viên có lịch sử quiz đa dạng (mạnh phần này, yếu phần kia) để Radar có hình rõ; chạy lại không tạo trùng. |
-
-## Gate cuối tuần
-
-- Demo được luồng nhận trong tuần; issue và PR cùng trỏ về REQ.
-- Schema chỉ do owner app sửa; migration và API contract review trước tích hợp.
-- Bằng chứng kiểm tra có cả luồng chính và lỗi/quyền quan trọng.
-- Việc chưa xong giữ owner, ghi blocker và ngày mới; không đóng issue giả.
-
+- Nhánh `main` chạy sạch `manage.py check`, `migrate`, `seed_demo` (chạy lặp không tạo trùng) và toàn bộ test suite trên PostgreSQL 16.
+- Không còn secret/debug/dữ liệu thật/file tạm trong repo.
+- Có đầy đủ báo cáo đồ án hợp nhất, slide, ma trận test, kịch bản demo và video dự phòng.

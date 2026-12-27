@@ -1,2 +1,12 @@
-# Default owner for all LearnHub paths
+# Default owner for LearnHub root and shared files
 * @dongocphat007-ctrl
+
+# Module ownership per AGENTS.md and Ma_tran_phan_cong.md
+/backend/accounts/ @dongocphat007-ctrl
+/backend/templates/accounts/ @dongocphat007-ctrl
+/backend/courses/ @nhi150807-blip
+/backend/orders/ @sidehieu03-collab
+/backend/payments/ @sidehieu03-collab
+/backend/ui/ @tranghuynhitwork-prog
+/backend/templates/ @tranghuynhitwork-prog
+/static/ @tranghuynhitwork-prog

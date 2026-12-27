@@ -1,0 +1,1390 @@
+/* Generated from src/styles/global.css and tailwind.config.js. */
+*, ::before, ::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}/*
+! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com
+*//*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+*,
+::before,
+::after {
+  box-sizing: border-box; /* 1 */
+  border-width: 0; /* 2 */
+  border-style: solid; /* 2 */
+  border-color: var(--border-subtle); /* 2 */
+}
+
+::before,
+::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+html,
+:host {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+  -moz-tab-size: 4; /* 3 */
+  -o-tab-size: 4;
+     tab-size: 4; /* 3 */
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; /* 4 */
+  font-feature-settings: normal; /* 5 */
+  font-variation-settings: normal; /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+body {
+  margin: 0; /* 1 */
+  line-height: inherit; /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([title]) {
+  -webkit-text-decoration: underline dotted;
+          text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code,
+kbd,
+samp,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* 1 */
+  font-feature-settings: normal; /* 2 */
+  font-variation-settings: normal; /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-size: 100%; /* 1 */
+  font-weight: inherit; /* 1 */
+  line-height: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+button,
+select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+  -webkit-appearance: button; /* 1 */
+  background-color: transparent; /* 2 */
+  background-image: none; /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+[type='search'] {
+  -webkit-appearance: textfield; /* 1 */
+  outline-offset: -2px; /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+::-webkit-file-upload-button {
+  -webkit-appearance: button; /* 1 */
+  font: inherit; /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+input::-moz-placeholder, textarea::-moz-placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+:disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}
+.static {
+  position: static;
+}
+.relative {
+  position: relative;
+}
+.my-auto {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+.mb-1 {
+  margin-bottom: 0.25rem;
+}
+.mb-2 {
+  margin-bottom: 0.5rem;
+}
+.mb-4 {
+  margin-bottom: 1rem;
+}
+.mt-1 {
+  margin-top: 0.25rem;
+}
+.mt-2 {
+  margin-top: 0.5rem;
+}
+.block {
+  display: block;
+}
+.flex {
+  display: flex;
+}
+.h-10 {
+  height: 2.5rem;
+}
+.min-h-\[180px\] {
+  min-height: 180px;
+}
+.min-h-screen {
+  min-height: 100vh;
+}
+.w-10 {
+  width: 2.5rem;
+}
+.w-full {
+  width: 100%;
+}
+.max-w-4xl {
+  max-width: 56rem;
+}
+@keyframes fadeIn {
+
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+.animate-fade-in {
+  animation: fadeIn 150ms ease-out both;
+}
+.flex-col {
+  flex-direction: column;
+}
+.items-center {
+  align-items: center;
+}
+.justify-start {
+  justify-content: flex-start;
+}
+.justify-center {
+  justify-content: center;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.gap-2\.5 {
+  gap: 0.625rem;
+}
+.space-y-3 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.75rem * var(--tw-space-y-reverse));
+}
+.overflow-hidden {
+  overflow: hidden;
+}
+.rounded-2xl {
+  border-radius: 1rem;
+}
+.rounded-lg {
+  border-radius: var(--radius-lg);
+}
+.rounded-md {
+  border-radius: var(--radius-md);
+}
+.border {
+  border-width: 1px;
+}
+.border-t {
+  border-top-width: 1px;
+}
+.border-border-subtle {
+  border-color: var(--border-subtle);
+}
+.bg-app {
+  background-color: var(--bg-app);
+}
+.bg-primary {
+  background-color: var(--color-primary);
+}
+.bg-surface {
+  background-color: var(--bg-surface);
+}
+.bg-surface-elevated {
+  background-color: var(--bg-surface-elevated);
+}
+.bg-auth-backdrop {
+  background-image: radial-gradient(at 10% 15%, var(--color-primary-subtle) 0px, transparent 55%), radial-gradient(at 90% 85%, var(--color-pink-subtle) 0px, transparent 55%), radial-gradient(at 50% 50%, var(--color-warning-subtle) 0px, transparent 65%), linear-gradient(145deg, var(--bg-app) 0%, var(--bg-surface-elevated) 100%);
+}
+.p-5 {
+  padding: 1.25rem;
+}
+.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+.px-3\.5 {
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}
+.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+.py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+.pb-8 {
+  padding-bottom: 2rem;
+}
+.pt-3 {
+  padding-top: 0.75rem;
+}
+.pt-8 {
+  padding-top: 2rem;
+}
+.text-center {
+  text-align: center;
+}
+.font-sans {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+.text-2xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.text-xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+.text-xs {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.font-bold {
+  font-weight: 700;
+}
+.font-extrabold {
+  font-weight: 800;
+}
+.leading-tight {
+  line-height: 1.25;
+}
+.tracking-tight {
+  letter-spacing: -0.025em;
+}
+.text-danger {
+  color: var(--color-danger);
+}
+.text-main {
+  color: var(--text-main);
+}
+.text-muted {
+  color: var(--text-muted);
+}
+.text-primary {
+  color: var(--color-primary);
+}
+.text-secondary {
+  color: var(--text-secondary);
+}
+.text-white {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+.shadow-lg {
+  --tw-shadow: var(--shadow-lg);
+  --tw-shadow-colored: var(--shadow-lg);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.shadow-md {
+  --tw-shadow: var(--shadow-md);
+  --tw-shadow-colored: var(--shadow-md);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.outline-none {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   TLBM DESIGN SYSTEM - GLOBAL TOKENS & CSS VARIABLES
+   [DEVOPS AUDIT NOTE]:
+   - File này là NGUỒN GỐC TẬP TRUNG (Single Source of Truth) của Design Tokens.
+   - Các mã màu gốc tại đây được ánh xạ tự động vào tailwind.config.js thông qua
+     các biến CSS var(--...). Bắt buộc khai báo tại đây.
+   - Mọi components trong ứng dụng bắt buộc sử dụng Tailwind classes (text-primary,
+     bg-surface,...) và TUYỆT ĐỐI KHÔNG hardcode màu riêng lẻ trong JSX/TSX.
+   ========================================================================== */
+
+:root {
+  /* Font Families */
+  --font-size-input: 1rem;
+  --color-on-primary: #ffffff;
+
+  /* Vùng xem trước ảnh chữ ký: bộ màu giấy cố định, không đổi theo theme để nét mực tối luôn rõ. */
+  --color-signature-paper: #ffffff;
+  --color-signature-checker: #eef1f5;
+  --color-signature-border: #94a3b8;
+  --color-signature-mask: rgba(15, 23, 42, 0.5);
+  --color-signature-grid: rgba(59, 130, 246, 0.35);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Transitions */
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Radius Scale */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Base Canvas Background */
+  --bg-canvas: #f1f4f9;
+
+  /* Brand Accents & Semantic Color Tokens */
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-primary-glow: rgba(59, 130, 246, 0.35);
+  --color-primary-subtle: rgba(59, 130, 246, 0.15);
+  --color-primary-border: rgba(59, 130, 246, 0.35);
+
+  --color-success: #10b981;
+  --color-success-hover: #059669;
+  --color-success-subtle: rgba(16, 185, 129, 0.15);
+  --color-success-border: rgba(16, 185, 129, 0.35);
+
+  --color-warning: #f59e0b;
+  --color-warning-hover: #d97706;
+  --color-warning-subtle: rgba(245, 158, 11, 0.15);
+  --color-warning-border: rgba(245, 158, 11, 0.35);
+  --color-warning-text: #d97706;
+
+  --color-danger: #ef4444;
+  --color-danger-hover: #dc2626;
+  --color-danger-subtle: rgba(239, 68, 68, 0.15);
+  --color-danger-border: rgba(239, 68, 68, 0.35);
+
+  --color-info: #06b6d4;
+  --color-info-subtle: rgba(6, 182, 212, 0.15);
+  --color-info-border: rgba(6, 182, 212, 0.35);
+
+  --color-purple: #8b5cf6;
+  --color-purple-subtle: rgba(139, 92, 246, 0.15);
+  --color-purple-border: rgba(139, 92, 246, 0.35);
+
+  --color-pink: #ec4899;
+  --color-pink-subtle: rgba(236, 72, 153, 0.15);
+  --color-pink-border: rgba(236, 72, 153, 0.35);
+
+  /* Week Calendar Card Saturated Headers (WCAG AA >= 4.5:1 with --color-on-primary #ffffff) */
+  --color-cal-head-navy: #1e3a6e;
+  --color-cal-head-blue: #2f5fd0;
+  --color-cal-head-orange: #c2410c;
+  --color-cal-head-amber: #9a5b08;
+  --color-cal-head-purple: #6d28d9;
+  --color-cal-head-teal: #0f766e;
+  --color-cal-head-completed: #475569;
+  --color-cal-head-cancelled: #c81e1e;
+  --shadow-cal-card: 0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-cal-card-hover: 0 6px 16px rgba(15, 23, 42, 0.14), 0 2px 4px rgba(15, 23, 42, 0.06);
+
+  /* Work status badges (light palette). */
+  --color-task-badge-gray-bg: #F3F4F6;
+  --color-task-badge-gray-text: #6B7280;
+  --color-task-badge-blue-bg: #DBEAFE;
+  --color-task-badge-blue-text: #1D4ED8;
+  --color-task-badge-purple-bg: #EDE9FE;
+  --color-task-badge-purple-text: #6D28D9;
+  --color-task-badge-green-bg: #D1FAE5;
+  --color-task-badge-green-text: #065F46;
+  --color-task-badge-amber-bg: #FEF3C7;
+  --color-task-badge-amber-text: #D97706;
+  --color-task-badge-red-bg: #FEE2E2;
+  --color-task-badge-red-text: #DC2626;
+}
+
+/* ==========================================================================
+   THEME PALETTES (Eye-Care Balanced Contrast)
+   ========================================================================== */
+
+/* 1. Cyber Midnight SaaS Dark Theme (Màu sắc chuẩn theo ảnh mẫu: Nền #090d16, Card #121824, Nút #3b82f6) */
+[data-theme='dark'] {
+  --color-task-badge-gray-bg: #374151;
+  --color-task-badge-gray-text: #D1D5DB;
+  --color-task-badge-blue-bg: #1E3A5F;
+  --color-task-badge-blue-text: #93C5FD;
+  --color-task-badge-purple-bg: #3B1F6E;
+  --color-task-badge-purple-text: #C4B5FD;
+  --color-task-badge-green-bg: #064E3B;
+  --color-task-badge-green-text: #6EE7B7;
+  --color-task-badge-amber-bg: #78350F;
+  --color-task-badge-amber-text: #FCD34D;
+  --color-task-badge-red-bg: #7F1D1D;
+  --color-task-badge-red-text: #FCA5A5;
+
+  --bg-canvas: #090d16;            /* Nền canvas tổng thể sâu thẳm chuẩn quốc tế */
+  --bg-app: #090d16;               /* Nền chính sâu thẳm siêu tối */
+  --bg-surface: #121824;           /* Bề mặt thẻ card & widget chuẩn ảnh mẫu */
+  --bg-surface-elevated: #171f2e;  /* Khối nổi modal, drawer, menu popover */
+  --bg-surface-hover: #1e283b;     /* Hover thẻ / mục con mượt mà */
+  --bg-sidebar: #0d111a;           /* Thanh điều hướng tối sâu sang trọng */
+  --bg-header: rgba(10, 13, 20, 0.92); /* Kính mờ đồng bộ nền chính */
+
+  --color-primary: #3b82f6;        /* Xanh dương Bảo Long tươi sáng, chuẩn tương phản cao trên nền tối */
+  --color-primary-hover: #60a5fa;
+  --color-primary-glow: rgba(59, 130, 246, 0.4);
+  --color-primary-subtle: rgba(59, 130, 246, 0.18);
+  --color-primary-border: rgba(59, 130, 246, 0.38);
+
+  --text-main: #f8fafc;            /* Chữ trắng tinh sáng nét */
+  --text-secondary: #94a3b8;       /* Xám bạc tương phản chuẩn */
+  --text-muted: #64748b;           /* Xám trung tính */
+
+  --border-subtle: rgba(255, 255, 255, 0.08); /* Viền hairline siêu mỏng */
+  --border-focus: #3b82f6;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.75);
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.6);
+
+  --backdrop-blur: blur(16px);
+  --header-border-bottom: rgba(255, 255, 255, 0.07);
+  --sidebar-border-right: rgba(255, 255, 255, 0.07);
+  --color-warning-text: #f59e0b;
+  --bg-backdrop: rgba(0, 0, 0, 0.7);
+
+  --color-cal-head-navy: #244785;
+  --color-cal-head-blue: #2f5fd0;
+  --color-cal-head-orange: #b83c0a;
+  --color-cal-head-amber: #945606;
+  --color-cal-head-purple: #6d28d9;
+  --color-cal-head-teal: #0f766e;
+  --color-cal-head-completed: #334155;
+  --color-cal-head-cancelled: #b91c1c;
+  --shadow-cal-card: 0 4px 12px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-cal-card-hover: 0 8px 20px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 2. Modern Clean Light Theme (Màu sắc và nền chuẩn i chang hình: Nền #f1f4f9, Card #ffffff, Viền #e2e8f0) */
+[data-theme='light'] {
+  --bg-canvas: #f1f4f9;            /* Nền canvas sáng nhã nhặn */
+  --bg-app: #f1f4f9;               /* Nền xanh xám nhạt hiện đại chuẩn 100% theo ảnh mẫu */
+  --bg-surface: #ffffff;           /* Bề mặt thẻ trắng tinh khiết chuẩn ảnh mẫu */
+  --bg-surface-elevated: #ffffff;  /* Lớp nổi khối nhẹ nhàng */
+  --bg-surface-hover: #f1f5f9;     /* Hover mượt mà */
+  --bg-sidebar: #ffffff;           /* Sidebar trắng sáng */
+  --bg-header: rgba(241, 244, 249, 0.92);
+
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-primary-glow: rgba(59, 130, 246, 0.35);
+  --color-primary-subtle: rgba(59, 130, 246, 0.15);
+  --color-primary-border: rgba(59, 130, 246, 0.35);
+
+  --text-main: #0f172a;            /* Slate-900: Chữ đen đậm rõ nét */
+  --text-secondary: #475569;       /* Slate-600: Xám trung tính */
+  --text-muted: #64748b;           /* Slate-500: Xám nhạt */
+
+  --border-subtle: #e2e8f0;        /* Viền mỏng chuẩn ảnh mẫu */
+  --border-focus: #3b82f6;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.1);
+  --shadow-glass: 0 8px 30px rgba(0, 0, 0, 0.06);
+
+  --backdrop-blur: blur(16px);
+  --header-border-bottom: #e2e8f0;
+  --sidebar-border-right: #e2e8f0;
+  --bg-backdrop: rgba(15, 23, 42, 0.4);
+}
+
+/* ==========================================================================
+   MODERN CLAYMORPHISM 3D DESIGN SYSTEM
+   (Phong cách Giao diện Hiện đại: Đất sét 3D bo phồng, bóng kép nổi tự nhiên)
+   Tham chiếu hình mẫu chuẩn dự án: PhongCachGiaoDien/Claymorphism.png
+   - Khối thẻ 3D phồng mềm (Inflated Rounded Clay Geometry, border-radius: 20px - 24px)
+   - Đổ bóng kép đa tầng (Dual Outer & Inner Highlight Shadows)
+   - Bề mặt chất liệu mờ mịn (Matte Finish) trên nền trắng sáng thuần khiết
+   ========================================================================== */
+
+[data-ui-style='modern'][data-theme='light'] {
+  --bg-canvas: #ffffff;
+  --bg-app: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-surface-hover: #f8fafc;
+  --bg-sidebar: #ffffff;
+  --bg-header: #ffffff;
+  --border-subtle: rgba(226, 232, 240, 0.90);
+  --border-glass: rgba(203, 213, 225, 0.95);
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --text-main: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  /* Claymorphism 3D Shadows (Theme Sáng): Bóng ngoài đa tầng + Bóng trong kép nổi */
+  --shadow-clay: 0 12px 24px -4px rgba(15, 23, 42, 0.06),
+                 0 4px 10px -2px rgba(15, 23, 42, 0.03),
+                 inset 2px 2px 4px rgba(255, 255, 255, 1),
+                 inset -2px -2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-clay-hover: 0 18px 32px -4px rgba(15, 23, 42, 0.09),
+                       0 8px 14px -2px rgba(15, 23, 42, 0.05),
+                       inset 2.5px 2.5px 5px rgba(255, 255, 255, 1),
+                       inset -2.5px -2.5px 5px rgba(0, 0, 0, 0.05);
+  --shadow-clay-inset: inset 2px 2px 4px rgba(0, 0, 0, 0.04),
+                       inset -2px -2px 4px rgba(255, 255, 255, 0.90);
+  --shadow-clay-btn: 0 8px 16px -2px rgba(37, 99, 235, 0.32),
+                     0 4px 6px -1px rgba(37, 99, 235, 0.20),
+                     inset 2px 2px 3px rgba(255, 255, 255, 0.45),
+                     inset -2px -2px 3px rgba(0, 0, 0, 0.16);
+  --shadow-clay-btn-hover: 0 12px 22px -2px rgba(37, 99, 235, 0.40),
+                           0 6px 10px -1px rgba(37, 99, 235, 0.25),
+                           inset 2px 2px 4px rgba(255, 255, 255, 0.55),
+                           inset -2px -2px 3px rgba(0, 0, 0, 0.18);
+}
+
+[data-ui-style='modern'][data-theme='dark'] {
+  --bg-canvas: #090d16;
+  --bg-app: #090d16;
+  --bg-surface: #121827;
+  --bg-surface-elevated: #172033;
+  --bg-surface-hover: #1e293b;
+  --bg-sidebar: #0f1523;
+  --bg-header: #0f1523;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.16);
+  --color-primary: #3b82f6;
+  --color-primary-hover: #60a5fa;
+  --color-primary-glow: rgba(59, 130, 246, 0.35);
+  --color-primary-subtle: rgba(59, 130, 246, 0.16);
+  --color-primary-border: rgba(59, 130, 246, 0.35);
+  --border-focus: #3b82f6;
+  --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Claymorphism 3D Shadows (Theme Tối): Bóng sâu huyền ảo + Highlight viền sáng */
+  --shadow-clay: 0 14px 28px -4px rgba(0, 0, 0, 0.60),
+                 0 6px 12px -2px rgba(0, 0, 0, 0.45),
+                 inset 2px 2px 3px rgba(255, 255, 255, 0.09),
+                 inset -2px -2px 4px rgba(0, 0, 0, 0.50);
+  --shadow-clay-hover: 0 20px 36px -4px rgba(0, 0, 0, 0.70),
+                       0 8px 16px -2px rgba(0, 0, 0, 0.55),
+                       inset 2px 2px 4px rgba(255, 255, 255, 0.14),
+                       inset -2px -2px 5px rgba(0, 0, 0, 0.55);
+  --shadow-clay-inset: inset 2px 2px 5px rgba(0, 0, 0, 0.55),
+                       inset -2px -2px 5px rgba(255, 255, 255, 0.05);
+  --shadow-clay-btn: 0 8px 18px -2px rgba(0, 0, 0, 0.55),
+                     0 4px 8px -1px rgba(37, 99, 235, 0.35),
+                     inset 2px 2px 3px rgba(255, 255, 255, 0.35),
+                     inset -2px -2px 3px rgba(0, 0, 0, 0.35);
+  --shadow-clay-btn-hover: 0 12px 24px -2px rgba(0, 0, 0, 0.65),
+                           0 6px 12px -1px rgba(37, 99, 235, 0.45),
+                           inset 2px 2px 4px rgba(255, 255, 255, 0.45),
+                           inset -2px -2px 3px rgba(0, 0, 0, 0.40);
+}
+
+/* ==========================================================================
+   CLAYMORPHISM 3D SURFACES (Chất liệu đất sét 3D bo tròn, phồng mềm)
+   ========================================================================== */
+[data-ui-style='modern'] .bg-surface,
+[data-ui-style='modern'] .bg-surface-elevated {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-clay);
+  border-radius: 20px;
+  transition: box-shadow 0.22s ease-out,
+              border-color 0.2s ease;
+}
+
+[data-ui-style='modern'] .bg-surface:hover,
+[data-ui-style='modern'] .bg-surface-elevated:hover {
+  box-shadow: var(--shadow-clay-hover);
+  border-color: var(--border-glass);
+}
+
+/* Nút bấm Claymorphism 3D phồng nổi (Clay Pill Buttons) */
+[data-ui-style='modern'] button.bg-primary {
+  background: var(--color-primary) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: var(--shadow-clay-btn) !important;
+  border-radius: 14px !important;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.18s ease-out !important;
+}
+
+[data-ui-style='modern'] button.bg-primary:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--shadow-clay-btn-hover) !important;
+  background: var(--color-primary-hover) !important;
+}
+
+[data-ui-style='modern'] button.bg-primary:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: var(--shadow-clay-btn) !important;
+}
+
+/* Ô nhập liệu dạng rãnh đất sét chìm mềm mại (Clay Inset Fields) */
+[data-ui-style='modern'] input,
+[data-ui-style='modern'] select,
+[data-ui-style='modern'] textarea {
+  background: var(--bg-surface) !important;
+  border: 1.5px solid var(--border-subtle) !important;
+  box-shadow: var(--shadow-clay-inset) !important;
+  border-radius: 14px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+[data-ui-style='modern'] input:focus,
+[data-ui-style='modern'] select:focus,
+[data-ui-style='modern'] textarea:focus {
+  border-color: var(--color-primary) !important;
+  box-shadow: var(--shadow-clay-inset), 0 0 0 3px var(--color-primary-subtle) !important;
+}
+
+/* Chuẩn hóa giao diện Option của Select trên mọi thiết bị di động & theme */
+select option {
+  background-color: var(--bg-surface, #ffffff);
+  color: var(--text-main, #1e293b);
+  padding: 8px 12px;
+}
+
+[data-theme='dark'] select option {
+  background-color: var(--bg-surface, #1e293b);
+  color: var(--text-main, #f8fafc);
+}
+
+/* Bảng dữ liệu Claymorphism */
+[data-ui-style='modern'] th {
+  background: var(--bg-surface-hover) !important;
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--border-subtle) !important;
+}
+
+/* Viewport nội dung */
+[data-ui-style='modern'][data-theme='light'] .page-viewport,
+[data-ui-style='modern'][data-theme='light'] .main-container {
+  background: #ffffff !important;
+}
+
+[data-ui-style='modern'][data-theme='dark'] .page-viewport,
+[data-ui-style='modern'][data-theme='dark'] .main-container {
+  background: #090d16 !important;
+}
+
+/* Header & Sidebar Claymorphism */
+[data-ui-style='modern'] header {
+  background: var(--bg-header) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.04);
+}
+
+[data-ui-style='modern'] aside,
+[data-ui-style='modern'] .sidebar-slide-wrapper,
+[data-ui-style='modern'] .sidebar-header,
+[data-ui-style='modern'] .sidebar-footer {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style='modern'] aside,
+[data-ui-style='modern'] .sidebar-slide-wrapper {
+  background: var(--bg-sidebar) !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: 1px solid var(--border-subtle) !important;
+}
+
+[data-ui-style='modern'] .sidebar-slide-wrapper {
+  box-shadow: 6px 0 20px -3px rgba(0, 0, 0, 0.05);
+}
+
+[data-ui-style='modern'] .sidebar-header {
+  border-bottom: 1px solid var(--border-subtle) !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+[data-ui-style='modern'] .sidebar-footer {
+  border-top: 1px solid var(--border-subtle) !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+/* ==========================================================================
+   SMOOTH THEME CROSSFADE TRANSITIONS
+   (Chuyển đổi Sáng/Tối mượt mà, hòa sắc êm ái, chống sốc thị giác đột ngột)
+   ========================================================================== */
+
+html,
+body,
+.app-shell,
+header,
+aside,
+main,
+footer,
+nav,
+div,
+section,
+article,
+table,
+tr,
+th,
+td,
+input,
+select,
+textarea,
+button,
+span,
+p,
+h1, h2, h3, h4, h5, h6,
+i {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 0.35s;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   ANIMATION UTILITIES (animate-in, fade-in, slide-in)
+   ========================================================================== */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInFromBottom {
+  from { transform: translateY(1rem); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes dropdownReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dropdown-animate {
+  transform-origin: top right;
+  animation: dropdownReveal 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-in {
+  animation-duration: 150ms;
+  animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+.fade-in {
+  animation-name: fadeIn;
+}
+
+.slide-in-from-bottom-4 {
+  animation-name: slideInFromBottom;
+}
+
+/* ==========================================================================
+   RESET & CORE BASE STYLES
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas, #f1f4f9);
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  outline: none;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  outline: none;
+}
+
+/* Custom Sleek Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(160, 160, 160, 0.22);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(160, 160, 160, 0.4);
+}
+
+/* Continuous Seamless Marquee for Announcements & Birthdays */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: -moz-max-content;
+  width: max-content;
+  animation: marquee-scroll 48s linear infinite;
+  will-change: transform;
+}
+
+@keyframes agy-zoom-in-95 {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.zoom-in-95,
+.animate-in.zoom-in-95 {
+  animation-name: agy-zoom-in-95;
+  animation-duration: 150ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+.placeholder\:text-muted::-moz-placeholder {
+  color: var(--text-muted);
+}
+
+.placeholder\:text-muted::placeholder {
+  color: var(--text-muted);
+}
+
+.hover\:bg-primary-hover:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.hover\:shadow-glow:hover {
+  --tw-shadow: 0 0 14px var(--color-primary-glow);
+  --tw-shadow-colored: 0 0 14px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.focus\:border-primary:focus {
+  border-color: var(--color-primary);
+}
+
+.focus\:ring-2:focus {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+
+.focus\:ring-primary-glow:focus {
+  --tw-ring-color: var(--color-primary-glow);
+}
+
+@media (min-width: 640px) {
+
+  .sm\:p-6 {
+    padding: 1.5rem;
+  }
+
+  .sm\:px-4 {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+
+  .md\:min-h-\[440px\] {
+    min-height: 440px;
+  }
+
+  .md\:w-\[45\%\] {
+    width: 45%;
+  }
+
+  .md\:w-\[55\%\] {
+    width: 55%;
+  }
+
+  .md\:flex-row {
+    flex-direction: row;
+  }
+
+  .md\:justify-center {
+    justify-content: center;
+  }
+
+  .md\:border-r {
+    border-right-width: 1px;
+  }
+
+  .md\:border-border-subtle {
+    border-color: var(--border-subtle);
+  }
+
+  .md\:p-6 {
+    padding: 1.5rem;
+  }
+
+  .md\:p-8 {
+    padding: 2rem;
+  }
+}
+

@@ -1,42 +1,31 @@
-# Tuần 03 LearnHub
+# Tuần 03 LearnHub (Tuần 2/3 còn lại — AI, Ưu đãi/Ví, Gamification & Dashboard)
 
-**Thời gian:** 04/01–10/01/2027
-**Mục tiêu:** CRUD khóa học, search, profile, Google login, AI service
+**Thời gian:** 04/01/2027–10/01/2027
+**Mục tiêu:** Hoàn thiện **100% các REQ Must/P1 còn lại** (Chatbot AI, khung Chat UI, AI Quiz + Topic, Voucher/Đối soát) và triển khai toàn bộ cụm **tính năng nổi bật P2** của cả 4 phân hệ.
 
-## Demo cuối tuần
+## Demo cuối tuần (10/01/2027)
 
-Giảng viên tạo khóa; học viên tìm khóa và thêm vào giỏ.
+Chatbot tư vấn khóa thật & tra đơn của chính user; khung chat UI mượt ở mọi trang; AI sinh quiz/tóm tắt/flashcard; áp mã Voucher + đối soát giao dịch lệch + nạp/trả bằng Ví LearnHub; Q&A bài học + Dashboard/Payout giảng viên; Video Note + XP/Huy hiệu/Streak/Leaderboard + Chứng chỉ PDF kèm mã QR xác thực.
 
-## Phân công tuần
+## Bàn giao contract bắt buộc trong Tuần 3
 
-- Phát: ask_ai quota/cache/fallback, Google OAuth, profile/admin users.
-- Nhi: CRUD course/chapter/lesson; get_published_courses.
-- Hiếu: cart/order.
-- Trang: home/list/detail/search/filter/pagination/responsive.
+| Hạn chốt | Contract | Người cung cấp | Người dùng |
+|---|---|---|---|
+| **06/01/2027** | API `/chatbot/ask/` hoạt động ổn định cho Chat UI | Phát | Trang (`#46`) |
+| **09/01/2027** | Hàm `get_topic_mastery(user, course)` bản hoàn chỉnh | Trang | Phát (`RADAR-07`), Nhi (`#38`) |
+| **10/01/2027** | Hàm `payments.services.refund_to_wallet(order)` | Hiếu | Trang (`#51` đầu Tuần 4) |
 
-## REQ đến hạn hoặc đang triển khai
+## Danh sách 17 GitHub Issues của Tuần 3 (`Milestone: Week 3`)
 
-| REQ | EPIC | Ưu tiên | Owner | SRS | Workflow/tiêu chí |
-|---|---|---|---|---|---|
-| REQ-AUTH-05 | EPIC-AUTH | Should / P2 | Phát | T3 | Là người dùng, tôi muốn đăng nhập bằng Google để không phải nhớ thêm mật khẩu. Dùng django-allauth; email Google trùng với User có sẵn thì liên kết vào cùng một tài khoản; người mới mặc định là học viên; tài khoản đang bị khóa vẫn không vào được. |
-| REQ-AUTH-06 | EPIC-AUTH | Must / P1 | Phát | T3 | Là người dùng, tôi muốn xem và sửa hồ sơ, đổi ảnh đại diện. Sửa được họ tên, số điện thoại, ảnh đại diện; ảnh chỉ nhận JPG hoặc PNG, tối đa 2 MB; không sửa được email và vai trò ở màn hình này. |
-| REQ-AUTH-07 | EPIC-AUTH | Must / P1 | Phát | T3 | Là Admin, tôi muốn quản lý người dùng để kiểm soát hệ thống. Tìm user theo tên hoặc email; khóa và mở khóa tài khoản; đổi vai trò; Admin không thể tự khóa hoặc tự hạ quyền chính mình. |
-| REQ-COURSE-01 | EPIC-COURSE | Must / P1 | Nhi | T2–4 | Là Giảng viên, tôi muốn tạo và sửa khóa học (tên, mô tả, ảnh bìa, giá, danh mục) để mở bán. Chỉ chủ khóa mới sửa được; trạng thái mặc định là nháp; giá không âm; mỗi khóa thuộc đúng một danh mục. |
-| REQ-COURSE-02 | EPIC-COURSE | Must / P1 | Nhi | T2–4 | Là Giảng viên, tôi muốn tổ chức chương và bài học, tải video, tài liệu hoặc gắn link YouTube, Drive. Sắp xếp được thứ tự chương và bài và lưu đúng thứ tự; chỉ nhận link hợp lệ hoặc tệp đúng định dạng và dung lượng cho phép; xóa chương hoặc bài có bước xác nhận. |
-| REQ-AI-01 | EPIC-AI | Must / P1 | Phát | T3 | Là nhóm phát triển, chúng tôi cần một dịch vụ ask_ai dùng chung để mọi tính năng AI gọi qua cùng một cổng. Hàm ask_ai(prompt, system=None) có giới hạn lượt gọi theo người dùng mỗi ngày, có cache kết quả; khi API lỗi hoặc hết hạn mức thì trả câu dự phòng thay vì báo lỗi hệ thống. |
-| REQ-ORDER-01 | EPIC-ORDER | Must / P1 | Hiếu | T2–4 | Là Học viên, tôi muốn thêm, xóa và cập nhật giỏ hàng để chọn khóa muốn mua. Chặn thêm khóa đã sở hữu; không thêm trùng một khóa hai lần; tổng tiền cập nhật ngay khi thay đổi giỏ. |
-| REQ-ORDER-02 | EPIC-ORDER | Must / P1 | Hiếu | T2–4 | Là Học viên, tôi muốn đặt hàng và xem lại lịch sử đơn. Đơn lưu giá tại thời điểm mua; mã đơn dạng LH20261219001 chỉ gồm chữ và số; đơn chưa thanh toán sau 30 phút tự hết hạn; lịch sử chỉ hiện đơn của chính mình. |
-| REQ-LEARN-01 | EPIC-LEARN | Must / P1 | Trang | T2–4 | Là Học viên, tôi muốn có trang «Khóa học của tôi» để vào học các khóa đã mua. Enrollment được tạo khi đơn thanh toán xong; chỉ hiện khóa đã sở hữu; mỗi cặp học viên–khóa chỉ có một Enrollment. |
-| REQ-LEARN-02 | EPIC-LEARN | Must / P1 | Trang | T2–4 | Là Học viên, tôi muốn xem bài, đánh dấu hoàn thành và theo dõi tiến độ phần trăm. Player phát video hoặc hiển thị tài liệu; đánh dấu hoàn thành lưu LessonProgress; thanh tiến độ đúng với hàm get_progress_percent(user, course); học viên chưa mua không vào được bài (trừ bài xem thử). |
-| REQ-UI-01 | EPIC-UI | Must / P1 | Trang | T1–3 | Là người dùng, tôi muốn trang chủ, danh sách và chi tiết khóa học rõ ràng để dễ tìm và chọn khóa. Layout có sẵn được chuyển thành base.html và các template kế thừa; có trang chủ, danh sách và chi tiết khóa học; phân trang danh sách. |
-| REQ-UI-02 | EPIC-UI | Must / P1 | Trang | T1–3 | Là người dùng, tôi muốn tìm khóa học theo từ khóa và lọc kết quả. Dùng full-text search PostgreSQL (SearchVector) trên tên và mô tả; lọc theo danh mục và mức giá; kết quả rỗng hiện thông báo thân thiện. |
-| REQ-UI-03 | EPIC-UI | Must / P1 | Trang | T1–10 | Là người dùng, tôi muốn dùng được trên cả máy tính và điện thoại. Các trang chính hiển thị đúng trên tối thiểu 2 kích thước màn hình (máy tính, điện thoại), không vỡ bố cục, xử lý được trạng thái lỗi và dữ liệu rỗng. |
-| REQ-OPS-02 | EPIC-OPS | Must / P1 | Phát | T1–9 | Là nhóm phát triển, chúng tôi cần dữ liệu mẫu chung để kiểm thử và demo. Lệnh python manage.py seed_demo tạo người dùng ba vai trò, khóa học, đơn mẫu và một học viên có lịch sử quiz đa dạng (mạnh phần này, yếu phần kia) để Radar có hình rõ; chạy lại không tạo trùng. |
+| Owner | Issues | Mã REQ | Ưu tiên |
+|---|---|---|---|
+| **Đỗ Ngọc Phát** (`@dongocphat007-ctrl`) | `#5` Chatbot tư vấn khóa & hỗ trợ đơn hàng; `#6` Lộ trình học cá nhân hóa AI; `#7` Thông báo trong app & email (`create_notification`); `#8` Gia sư AI trong bài học | `REQ-AI-01`–`05`, `REQ-NOTI-01`–`02` | P1 (`#5`) → P2 (`#6`–`#8`) |
+| **Nguyễn Thị Yến Nhi** (`@nhi150807-blip`) | `#34` AI sinh quiz, tóm tắt & gắn `Topic`; `#35` Hỏi đáp (Q&A) dưới bài học; `#36` Flashcard AI lặp lại ngắt quãng; `#37` Dashboard giảng viên, thu nhập 70% (`order_paid`) & rút tiền `PayoutRequest` | `REQ-AI-06`–`07`, `REQ-RADAR-01`, `REQ-COURSE-06`, `REQ-INSTR-01`–`03` | P1 (`#34`) → P2 (`#35`–`#37`) |
+| **Nguyễn Phan Minh Hiếu** (`@sidehieu03-collab`) | `#15` Voucher (atomic lock) & học bổng `.edu.vn`; `#16` Đối soát giao dịch lệch & giả lập webhook `DEBUG=True`; `#17` Combo, Flash Sale & `get_effective_price(course)`; `#18` Ví LearnHub (nạp `NAP...`, trả ví & `refund_to_wallet`); `#19` Giới thiệu bạn bè (Referral) | `REQ-ORDER-03`–`06`, `REQ-PAY-03`–`06` | P1 (`#15`, `#16`) → P2 (`#17`–`#19`) |
+| **Huỳnh Thị Kim Trang** (`@tranghuynhitwork-prog`) | `#46` Khung giao diện Chatbot AI trên mọi trang; `#47` Ghi chú theo mốc thời gian video; `#48` XP, cấp độ, huy hiệu, streak/heatmap & bảng xếp hạng tuần; `#49` Chứng chỉ PDF kèm mã QR `/certificates/verify/<mã>/` | `REQ-UI-04`, `REQ-LEARN-06`, `REQ-GAMI-01`–`04` | P1 (`#46`) → P2 (`#47`–`#49`) |
 
 ## Gate cuối tuần
 
-- Demo được luồng nhận trong tuần; issue và PR cùng trỏ về REQ.
-- Schema chỉ do owner app sửa; migration và API contract review trước tích hợp.
-- Bằng chứng kiểm tra có cả luồng chính và lỗi/quyền quan trọng.
-- Việc chưa xong giữ owner, ghi blocker và ngày mới; không đóng issue giả.
-
+- **100% tính năng Must/P1** phải được merge vào `develop` và chạy ổn định trước tối `10/01/2027`.
+- Mọi tính năng AI đều đi qua `ask_ai()` có quota, cache, fallback và không lộ dữ liệu user khác; mọi luồng tiền/ví/voucher/payout đều atomic + row lock + idempotent.
+- Rà soát cuối ngày `10/01/2027` để quyết định thứ tự hoàn thiện các việc P2 cuối và P3 trong 4 ngày đầu Tuần 4.

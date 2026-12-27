@@ -9,6 +9,8 @@ pnpm install
 pnpm dev
 ```
 
+CSS của trang đăng ký Django được tạo từ `src/styles/global.css` và `tailwind.config.js` của layout. Sau khi đổi layout hoặc template, chạy `npm run build:django-css` để cập nhật CSS trong Django.
+
 ## Backend Django và PostgreSQL 16
 
 Yêu cầu Python 3.12 trở lên và Docker Desktop. Tại thư mục gốc:
@@ -23,7 +25,7 @@ backend/.venv/Scripts/python.exe backend/manage.py migrate
 backend/.venv/Scripts/python.exe backend/manage.py runserver 127.0.0.1:8000
 ```
 
-Màn hình đăng ký tuần 1: `http://127.0.0.1:8000/accounts/register/`. Tạo admin local bằng `backend/.venv/Scripts/python.exe backend/manage.py createsuperuser`.
+Trang chủ LearnHub: `http://127.0.0.1:8000/`; màn hình đăng ký tuần 1: `http://127.0.0.1:8000/accounts/register/`. Tạo admin local bằng `backend/.venv/Scripts/python.exe backend/manage.py createsuperuser`.
 
 ## Tài liệu
 

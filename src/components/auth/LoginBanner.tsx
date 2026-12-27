@@ -9,7 +9,11 @@ export const LoginBanner: React.FC = () => {
       {/* 1. Tiêu đề thương hiệu phân hệ */}
       <div className="flex items-center gap-2.5 z-10">
         <div className="w-10 h-10 rounded-lg bg-surface border border-subtle flex items-center justify-center shadow-sm p-1.5 shrink-0">
-          <img src="/baolong-icon.png" alt="Bảo Long Icon" className="w-full h-full object-contain" />
+          <svg viewBox="0 0 40 40" className="w-full h-full" aria-hidden="true">
+            <rect width="40" height="40" rx="9" fill="#2563eb" />
+            <path d="M7 14c5-2 9-1 13 2v15c-4-3-8-4-13-2zm26 0c-5-2-9-1-13 2v15c4-3 8-4 13-2z" fill="#fff" />
+            <path d="M20 16v15" stroke="#bfdbfe" strokeWidth="2" />
+          </svg>
         </div>
         <div>
           <div className="text-sm font-extrabold text-main leading-tight">
@@ -25,8 +29,8 @@ export const LoginBanner: React.FC = () => {
       <div className="my-auto py-2 sm:py-4 flex flex-col items-center justify-center text-center z-10 w-full">
         <div className="w-full overflow-hidden rounded-md border border-border-subtle shadow-sm">
           <img
-            src="/baolong-banner.jpg"
-            alt="Bảo Long Insurance"
+            src="/learnhub-banner.svg"
+            alt="Minh họa học tập LearnHub"
             className="w-full h-auto object-cover block"
           />
         </div>
