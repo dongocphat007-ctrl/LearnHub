@@ -6,36 +6,90 @@
 <section class="container" style="padding: 2rem 0;">
   <h1>Thanh toán đơn hàng <code>{{ order.order_code }}</code></h1>
 
-  <article style="padding: 1.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 640px;">
-    <h2 style="margin-top: 0;">Chuyển khoản ngân hàng (VietQR)</h2>
-    <p>
-      Trạng thái hiện tại:
-      <strong id="payment-status-label" data-status="{{ order.status }}">{{ order.get_status_display }}</strong>
-    </p>
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
 
-    {% if order.status == "pending" %}
-      <div style="text-align: center; margin: 1rem 0;">
-        <img src="{{ qr_url }}" alt="Mã VietQR thanh toán {{ order.order_code }}" style="max-width: 260px; width: 100%; border-radius: 12px; border: 1px solid #e2e8f0;">
-      </div>
-      <dl style="line-height: 1.8;">
-        <div><strong>Ngân hàng:</strong> {{ bank_name }}</div>
-        <div><strong>Số tài khoản:</strong> <code>{{ account_number }}</code></div>
-        <div><strong>Chủ tài khoản:</strong> {{ account_name }}</div>
-        <div><strong>Số tiền chính xác:</strong> <strong style="color: #dc2626;">{{ order.total_amount }} VND</strong></div>
-        <div><strong>Nội dung chuyển khoản:</strong> <code style="font-size: 1.05rem;">{{ order.order_code }}</code></div>
-        <div><strong>Hết hạn lúc:</strong> {{ order.expires_at|date:"d/m/Y H:i" }}</div>
-      </dl>
-      <p style="color: #64748b; font-size: 0.9rem;">Hệ thống đang tự động kiểm tra trạng thái thanh toán...</p>
-    {% elif order.status == "paid" %}
-      <div style="padding: 1rem; background: #dcfce7; border-radius: 8px; color: #166534;">
-        Đơn hàng đã được thanh toán thành công lúc {{ order.paid_at|date:"d/m/Y H:i" }}.
-      </div>
-    {% else %}
-      <div style="padding: 1rem; background: #fee2e2; border-radius: 8px; color: #991b1b;">
-        Đơn hàng đang ở trạng thái <strong>{{ order.get_status_display }}</strong>.
-      </div>
-    {% endif %}
-  </article>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; align-items: start;">
+    <article style="padding: 1.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <h2 style="margin-top: 0;">Chuyển khoản ngân hàng (VietQR)</h2>
+      <p>
+        Trạng thái hiện tại:
+        <strong id="payment-status-label" data-status="{{ order.status }}">{{ order.get_status_display }}</strong>
+      </p>
+
+      {% if order.status == "pending" %}
+        <div style="text-align: center; margin: 1rem 0;">
+          <img src="{{ qr_url }}" alt="Mã VietQR thanh toán {{ order.order_code }}" style="max-width: 260px; width: 100%; border-radius: 12px; border: 1px solid #e2e8f0;">
+        </div>
+        <dl style="line-height: 1.8;">
+          <div><strong>Ngân hàng:</strong> {{ bank_name }}</div>
+          <div><strong>Số tài khoản:</strong> <code>{{ account_number }}</code></div>
+          <div><strong>Chủ tài khoản:</strong> {{ account_name }}</div>
+          <div><strong>Số tiền chính xác:</strong> <strong style="color: #dc2626;">{{ order.total_amount }} VND</strong></div>
+          <div><strong>Nội dung chuyển khoản:</strong> <code style="font-size: 1.05rem;">{{ order.order_code }}</code></div>
+          <div><strong>Hết hạn lúc:</strong> {{ order.expires_at|date:"d/m/Y H:i" }}</div>
+        </dl>
+        <p id="polling-hint" style="color: #64748b; font-size: 0.9rem;">
+          Hệ thống đang tự động kiểm tra trạng thái thanh toán...
+        </p>
+
+        {% if debug_mode %}
+          <div style="margin-top: 1rem; padding: 0.75rem; background: #fef9c3; border-radius: 8px;">
+            <strong style="display: block; margin-bottom: 0.5rem;">Giả lập Webhook SePay (DEBUG=True)</strong>
+            <form method="post" action="{% url 'payments:simulate_sepay_webhook' %}">
+              {% csrf_token %}
+              <input type="hidden" name="code" value="{{ order.order_code }}">
+              <input type="hidden" name="amount" value="{{ order.total_amount }}">
+              <input type="hidden" name="next" value="{{ request.path }}">
+              <button type="submit" class="button button-small">Giả lập chuyển khoản khớp tiền</button>
+            </form>
+          </div>
+        {% endif %}
+      {% elif order.status == "paid" %}
+        <div style="padding: 1rem; background: #dcfce7; border-radius: 8px; color: #166534;">
+          Đơn hàng đã được thanh toán thành công lúc {{ order.paid_at|date:"d/m/Y H:i" }}.
+        </div>
+      {% else %}
+        <div style="padding: 1rem; background: #fee2e2; border-radius: 8px; color: #991b1b;">
+          Đơn hàng đang ở trạng thái <strong>{{ order.get_status_display }}</strong>, không thể tiếp tục thanh toán QR.
+        </div>
+      {% endif %}
+    </article>
+
+    <aside style="padding: 1.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <h2 style="margin-top: 0;">Thông tin đơn hàng</h2>
+      <ul>
+        {% for item in order.items.all %}
+          <li>{{ item.course_title_snapshot }} — {{ item.unit_price_snapshot }} VND</li>
+        {% endfor %}
+      </ul>
+      <p>Tạm tính: {{ order.subtotal_amount }} VND</p>
+      {% if order.voucher_discount_amount > 0 %}
+        <p>Giảm voucher: -{{ order.voucher_discount_amount }} VND</p>
+      {% endif %}
+      {% if order.edu_discount_amount > 0 %}
+        <p>Học bổng .edu.vn: -{{ order.edu_discount_amount }} VND</p>
+      {% endif %}
+      <p style="font-size: 1.15rem; font-weight: 700;">Tổng cộng: {{ order.total_amount }} VND</p>
+
+      {% if order.status == "pending" %}
+        <hr>
+        <h3>Hoặc thanh toán bằng Ví LearnHub</h3>
+        <p>Số dư khả dụng: <strong>{{ wallet.balance }} VND</strong></p>
+        <form method="post" action="{% url 'payments:pay_order_with_wallet' order_code=order.order_code %}">
+          {% csrf_token %}
+          <button type="submit" class="button button-primary" style="width: 100%;">Thanh toán bằng Ví</button>
+        </form>
+      {% endif %}
+    </aside>
+  </div>
 </section>
 
 {% if order.status == "pending" %}
@@ -55,7 +109,9 @@
         if (data.status !== "pending") {
           window.location.reload();
         }
-      } catch (_err) {}
+      } catch (_err) {
+        // Ignore transient network errors during polling
+      }
     }
     setInterval(pollStatus, 5000);
   })();

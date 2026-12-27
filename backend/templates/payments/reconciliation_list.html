@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Đối soát giao dịch — Admin LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <h1>Đối soát giao dịch thanh toán (Admin)</h1>
+
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <h2>Danh sách cần đối soát ({{ flagged_payments|length }})</h2>
+  {% if flagged_payments %}
+    {% for payment in flagged_payments %}
+      <article style="padding: 1.25rem; margin-bottom: 1rem; background: #fff; border: 1px solid #fed7aa; border-radius: 12px;">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <strong>Giao dịch #{{ payment.pk }} · Mã cổng: <code>{{ payment.provider_transaction_id|default:"N/A" }}</code></strong>
+          <span>Nội dung CK: <code>{{ payment.transfer_content|default:"(trống)" }}</code></span>
+        </div>
+        <p style="margin: 0.5rem 0;">
+          Đơn hàng: {% if payment.order %}<strong>{{ payment.order.order_code }}</strong> ({{ payment.order.user.email }}){% else %}<em>Chưa khớp đơn hàng</em>{% endif %}
+          · Cần thu: <strong>{{ payment.amount }} VND</strong>
+          · Thực nhận: <strong>{{ payment.received_amount|default:0 }} VND</strong>
+        </p>
+
+        <form method="post" action="{% url 'payments:reconciliation_action' payment_id=payment.pk %}" style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.75rem;">
+          {% csrf_token %}
+          {% if not payment.order %}
+            <input type="text" name="target_order_code" placeholder="Nhập mã đơn LH... để gán" style="padding: 0.45rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          {% endif %}
+          <input type="text" name="note" placeholder="Ghi chú đối soát..." style="flex: 1; min-width: 200px; padding: 0.45rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          <button type="submit" name="action" value="approve" class="button button-primary button-small">Xác nhận thủ công</button>
+          <button type="submit" name="action" value="reject" class="button button-small" style="background: #fee2e2; color: #b91c1c;">Từ chối</button>
+        </form>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p style="color: #64748b;">Không có giao dịch nào đang chờ đối soát.</p>
+  {% endif %}
+
+  <h2 style="margin-top: 2rem;">Nhật ký đối soát gần đây</h2>
+  {% if recent_logs %}
+    <ul>
+      {% for log in recent_logs %}
+        <li>
+          [{{ log.created_at|date:"d/m/Y H:i" }}] Payment #{{ log.payment_id }} —
+          <strong>{{ log.get_action_display }}</strong>
+          ({{ log.previous_status }} → {{ log.new_status }})
+          bởi {{ log.actor.email|default:"Hệ thống" }}: {{ log.note }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p style="color: #64748b;">Chưa có nhật ký đối soát.</p>
+  {% endif %}
+</section>
+{% endblock %}

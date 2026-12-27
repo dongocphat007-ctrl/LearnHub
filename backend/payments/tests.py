@@ -2,6 +2,8 @@ from decimal import Decimal
 import json
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
+from django.core.management import CommandError, call_command
 from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -13,6 +15,17 @@ from payments.models import (
     Wallet,
     WalletTopUp,
     WalletTransaction,
+)
+from payments.services.reconciliation_service import (
+    approve_reconciliation,
+    reject_reconciliation,
+)
+from payments.services.wallet_service import (
+    InsufficientWalletBalanceError,
+    WalletError,
+    create_topup_request,
+    pay_order_with_wallet,
+    refund_to_wallet,
 )
 from payments.services.webhook_service import process_sepay_webhook
 from payments.signals import order_paid
@@ -118,6 +131,312 @@ class PaymentModelsTests(TestCase):
                 )
 
 
+class ReconciliationAndWebhookSimulatorTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="student@example.com",
+            password="StrongPassword123!",
+        )
+        self.admin = User.objects.create_superuser(
+            email="admin@learnhub.vn",
+            password="AdminPassword123!",
+        )
+        self.order = Order.objects.create(
+            order_code="LH20270105001",
+            user=self.user,
+            subtotal_amount=Decimal("500000"),
+            total_amount=Decimal("500000"),
+        )
+
+    @override_settings(SEPAY_WEBHOOK_API_KEY="test-sepay-secret")
+    def test_webhook_rejects_invalid_api_key(self):
+        res = self.client.post(
+            reverse("payments:sepay_webhook"),
+            data=json.dumps({"id": "TX1", "transferType": "in", "transferAmount": 500000}),
+            content_type="application/json",
+            HTTP_AUTHORIZATION="Apikey wrong-key",
+        )
+        self.assertEqual(res.status_code, 401)
+
+    def test_underpayment_overpayment_and_wrong_content_flag_reconciliation(self):
+        # 1) Underpayment
+        res_under = process_sepay_webhook(
+            {
+                "id": "TX-UNDER-1",
+                "transferType": "in",
+                "code": self.order.order_code,
+                "content": f"{self.order.order_code} ck thieu",
+                "transferAmount": 400000,
+            }
+        )
+        self.assertEqual(res_under["status"], "needs_reconciliation")
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.NEEDS_RECONCILIATION)
+        self.assertEqual(res_under["payment"].reconciliation_logs.count(), 1)
+
+        # 2) Overpayment on a fresh order
+        order2 = Order.objects.create(
+            order_code="LH20270105002",
+            user=self.user,
+            subtotal_amount=Decimal("300000"),
+            total_amount=Decimal("300000"),
+        )
+        res_over = process_sepay_webhook(
+            {
+                "id": "TX-OVER-2",
+                "transferType": "in",
+                "code": order2.order_code,
+                "content": f"{order2.order_code} ck thua",
+                "transferAmount": 350000,
+            }
+        )
+        self.assertEqual(res_over["status"], "needs_reconciliation")
+        order2.refresh_from_db()
+        self.assertEqual(order2.status, Order.Status.NEEDS_RECONCILIATION)
+
+        # 3) Wrong transfer content (no matching order)
+        res_wrong = process_sepay_webhook(
+            {
+                "id": "TX-WRONG-3",
+                "transferType": "in",
+                "code": "",
+                "content": "chuyen tien hoc phi",
+                "transferAmount": 500000,
+            }
+        )
+        self.assertEqual(res_wrong["status"], "needs_reconciliation")
+        self.assertIsNone(res_wrong["payment"].order)
+
+    def test_admin_can_approve_and_reject_reconciliation_and_non_admin_is_blocked(self):
+        flagged = process_sepay_webhook(
+            {
+                "id": "TX-RECON-1",
+                "transferType": "in",
+                "code": self.order.order_code,
+                "transferAmount": 450000,
+            }
+        )["payment"]
+
+        # Non-admin blocked in service & view
+        with self.assertRaises(PermissionDenied):
+            approve_reconciliation(flagged, self.user, note="Self approve attempt")
+
+        self.client.force_login(self.user)
+        res_forbidden = self.client.get(reverse("payments:reconciliation_list"))
+        self.assertEqual(res_forbidden.status_code, 403)
+
+        # Admin approves -> Order=paid, Payment=succeeded, log created, order_paid fired
+        fired = []
+
+        def _listener(sender, order=None, payment=None, **kwargs):
+            fired.append(order.order_code)
+
+        order_paid.connect(_listener)
+        try:
+            with self.captureOnCommitCallbacks(execute=True):
+                approve_reconciliation(flagged, self.admin, note="Đã đối chiếu sao kê")
+        finally:
+            order_paid.disconnect(_listener)
+
+        flagged.refresh_from_db()
+        self.order.refresh_from_db()
+        self.assertEqual(flagged.status, Payment.Status.SUCCEEDED)
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertEqual(fired, [self.order.order_code])
+        self.assertTrue(
+            flagged.reconciliation_logs.filter(
+                action=PaymentReconciliationLog.Action.APPROVED,
+                actor=self.admin,
+            ).exists()
+        )
+
+        # Admin rejects another flagged payment
+        order2 = Order.objects.create(
+            order_code="LH20270105003",
+            user=self.user,
+            subtotal_amount=Decimal("200000"),
+            total_amount=Decimal("200000"),
+        )
+        flagged2 = process_sepay_webhook(
+            {
+                "id": "TX-RECON-2",
+                "transferType": "in",
+                "code": order2.order_code,
+                "transferAmount": 10000,
+            }
+        )["payment"]
+        reject_reconciliation(flagged2, self.admin, note="Giao dịch sai số tiền")
+        flagged2.refresh_from_db()
+        order2.refresh_from_db()
+        self.assertEqual(flagged2.status, Payment.Status.FAILED)
+        self.assertEqual(order2.status, Order.Status.CANCELLED)
+
+    @override_settings(DEBUG=False)
+    def test_simulator_is_blocked_when_debug_is_false(self):
+        self.client.force_login(self.admin)
+        res = self.client.post(
+            reverse("payments:simulate_sepay_webhook"),
+            {"code": self.order.order_code, "amount": "500000"},
+        )
+        self.assertEqual(res.status_code, 404)
+
+        with self.assertRaises(CommandError):
+            call_command(
+                "simulate_sepay_webhook",
+                code=self.order.order_code,
+                amount=500000,
+            )
+
+    @override_settings(DEBUG=True)
+    def test_simulator_runs_same_webhook_service_when_debug_is_true(self):
+        self.client.force_login(self.user)
+        res = self.client.post(
+            reverse("payments:simulate_sepay_webhook"),
+            {
+                "code": self.order.order_code,
+                "amount": "500000",
+                "tx_id": "SIM-DEMO-001",
+            },
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(res.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+
+        # Replaying same tx_id is deduplicated
+        res_dup = self.client.post(
+            reverse("payments:simulate_sepay_webhook"),
+            {
+                "code": self.order.order_code,
+                "amount": "500000",
+                "tx_id": "SIM-DEMO-001",
+            },
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(res_dup.status_code, 200)
+        self.assertEqual(res_dup.json()["status"], "duplicate")
+
+
+class WalletAndRefundContractTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="walletuser@example.com",
+            password="StrongPassword123!",
+        )
+        self.other_user = User.objects.create_user(
+            email="other@example.com",
+            password="StrongPassword123!",
+        )
+        self.order = Order.objects.create(
+            order_code="LH20270108001",
+            user=self.user,
+            subtotal_amount=Decimal("250000"),
+            total_amount=Decimal("250000"),
+        )
+
+    def test_wallet_topup_webhook_credits_once_and_deduplicates(self):
+        topup = create_topup_request(self.user, Decimal("300000"))
+        self.assertTrue(topup.topup_code.startswith("NAP"))
+
+        payload = {
+            "id": "SEPAY-NAP-001",
+            "transferType": "in",
+            "code": topup.topup_code,
+            "content": f"{topup.topup_code} nap vi",
+            "transferAmount": 300000,
+        }
+        res1 = process_sepay_webhook(payload)
+        self.assertEqual(res1["status"], "succeeded")
+
+        wallet = Wallet.objects.get(user=self.user)
+        self.assertEqual(wallet.balance, Decimal("300000"))
+        self.assertEqual(
+            WalletTransaction.objects.filter(
+                wallet=wallet,
+                transaction_type=WalletTransaction.TransactionType.TOPUP,
+            ).count(),
+            1,
+        )
+
+        # Replay webhook -> must NOT credit twice
+        res2 = process_sepay_webhook(payload)
+        self.assertEqual(res2["status"], "duplicate")
+        wallet.refresh_from_db()
+        self.assertEqual(wallet.balance, Decimal("300000"))
+
+    def test_wallet_payment_prevents_negative_balance_and_enforces_ownership(self):
+        wallet = Wallet.objects.create(user=self.user, balance=Decimal("100000"))
+
+        # Insufficient balance -> blocked, balance stays 100,000 (never negative)
+        with self.assertRaises(InsufficientWalletBalanceError):
+            pay_order_with_wallet(self.user, self.order)
+
+        wallet.refresh_from_db()
+        self.order.refresh_from_db()
+        self.assertEqual(wallet.balance, Decimal("100000"))
+        self.assertEqual(self.order.status, Order.Status.PENDING)
+
+        # Other user cannot pay user's order
+        Wallet.objects.create(user=self.other_user, balance=Decimal("500000"))
+        with self.assertRaises(PermissionDenied):
+            pay_order_with_wallet(self.other_user, self.order)
+
+        # Top up to sufficient balance and pay
+        wallet.balance = Decimal("300000")
+        wallet.save(update_fields=["balance"])
+
+        fired = []
+
+        def _listener(sender, order=None, payment=None, **kwargs):
+            fired.append(order.order_code)
+
+        order_paid.connect(_listener)
+        try:
+            with self.captureOnCommitCallbacks(execute=True):
+                payment = pay_order_with_wallet(self.user, self.order)
+        finally:
+            order_paid.disconnect(_listener)
+
+        wallet.refresh_from_db()
+        self.order.refresh_from_db()
+        self.assertEqual(wallet.balance, Decimal("50000"))
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertEqual(payment.status, Payment.Status.SUCCEEDED)
+        self.assertEqual(fired, [self.order.order_code])
+
+    def test_refund_to_wallet_is_idempotent_and_rejects_unpaid_order(self):
+        # Unpaid order cannot be refunded
+        with self.assertRaises(WalletError):
+            refund_to_wallet(self.order)
+
+        # Pay order first
+        wallet = Wallet.objects.create(user=self.user, balance=Decimal("300000"))
+        pay_order_with_wallet(self.user, self.order)
+        wallet.refresh_from_db()
+        self.assertEqual(wallet.balance, Decimal("50000"))
+
+        # Refund 1st time -> balance restored to 300,000
+        tx1 = refund_to_wallet(self.order, note="Học viên yêu cầu hoàn tiền trong 7 ngày")
+        wallet.refresh_from_db()
+        self.order.refresh_from_db()
+        self.assertIsNotNone(tx1)
+        self.assertEqual(wallet.balance, Decimal("300000"))
+        self.assertEqual(self.order.status, Order.Status.REFUNDED)
+        self.assertEqual(tx1.idempotency_key, f"refund:order:{self.order.pk}")
+
+        # Refund 2nd time -> idempotent, balance MUST NOT increase again!
+        tx2 = refund_to_wallet(self.order, note="Gọi lặp lần 2")
+        wallet.refresh_from_db()
+        self.assertEqual(tx2.pk, tx1.pk)
+        self.assertEqual(wallet.balance, Decimal("300000"))
+        self.assertEqual(
+            WalletTransaction.objects.filter(
+                idempotency_key=f"refund:order:{self.order.pk}"
+            ).count(),
+            1,
+        )
+
+
 class VietQRAndSePayWebhookTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
@@ -135,17 +454,8 @@ class VietQRAndSePayWebhookTests(TestCase):
             total_amount=Decimal("420000"),
         )
 
-    @override_settings(SEPAY_WEBHOOK_API_KEY="sepay-week2-secret")
-    def test_webhook_rejects_invalid_api_key(self):
-        res = self.client.post(
-            reverse("payments:sepay_webhook"),
-            data=json.dumps({"id": "TX1", "transferType": "in", "transferAmount": 420000}),
-            content_type="application/json",
-            HTTP_AUTHORIZATION="Apikey wrong-key",
-        )
-        self.assertEqual(res.status_code, 401)
-
     def test_vietqr_payment_page_and_status_polling_enforce_ownership(self):
+        # Other user gets 404 on payment page & status endpoint
         self.client.force_login(self.other_user)
         self.assertEqual(
             self.client.get(
@@ -160,6 +470,7 @@ class VietQRAndSePayWebhookTests(TestCase):
             404,
         )
 
+        # Owner opens payment page -> sees QR URL, order_code, exact amount & pending Payment created
         self.client.force_login(self.user)
         res = self.client.get(
             reverse("payments:order_payment", kwargs={"order_code": self.order.order_code})
@@ -168,7 +479,15 @@ class VietQRAndSePayWebhookTests(TestCase):
         self.assertContains(res, "qr.sepay.vn/img")
         self.assertContains(res, self.order.order_code)
         self.assertContains(res, "420000")
+        self.assertTrue(
+            Payment.objects.filter(
+                order=self.order,
+                provider=Payment.Provider.SEPAY,
+                status=Payment.Status.PENDING,
+            ).exists()
+        )
 
+        # Status polling returns pending JSON
         status_res = self.client.get(
             reverse("payments:order_payment_status", kwargs={"order_code": self.order.order_code})
         )
@@ -205,6 +524,7 @@ class VietQRAndSePayWebhookTests(TestCase):
                         content_type="application/json",
                         HTTP_AUTHORIZATION="Apikey sepay-week2-secret",
                     )
+                    # Replay same webhook -> must be deduplicated
                     res2 = self.client.post(
                         reverse("payments:sepay_webhook"),
                         data=json.dumps(payload),
@@ -224,18 +544,7 @@ class VietQRAndSePayWebhookTests(TestCase):
         payment = Payment.objects.get(provider_transaction_id="SEPAY-W2-90001")
         self.assertEqual(payment.status, Payment.Status.SUCCEEDED)
         self.assertEqual(payment.raw_response.get("id"), "SEPAY-W2-90001")
+        # Both enrollment granter and order_paid fired EXACTLY ONCE
         self.assertEqual(granted_orders, [self.order.order_code])
         self.assertEqual(fired_signals, [self.order.order_code])
 
-    def test_mismatched_amount_flags_needs_reconciliation(self):
-        res = process_sepay_webhook(
-            {
-                "id": "SEPAY-W2-SHORT-1",
-                "transferType": "in",
-                "code": self.order.order_code,
-                "transferAmount": 100000,
-            }
-        )
-        self.assertEqual(res["status"], "needs_reconciliation")
-        self.order.refresh_from_db()
-        self.assertEqual(self.order.status, Order.Status.NEEDS_RECONCILIATION)

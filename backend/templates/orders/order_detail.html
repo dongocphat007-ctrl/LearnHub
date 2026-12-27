@@ -4,20 +4,69 @@
 
 {% block content %}
 <section class="container" style="padding: 2rem 0;">
-  <h1>Đơn hàng <code>{{ order.order_code }}</code></h1>
-  <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
-    <p><strong>Trạng thái:</strong> {{ order.get_status_display }}</p>
-    <p><strong>Hạn thanh toán:</strong> {{ order.expires_at|date:"d/m/Y H:i" }}</p>
-    <h2>Khóa học trong đơn</h2>
-    <ul>
-      {% for item in order.items.all %}
-        <li>{{ item.course_title_snapshot }} — {{ item.unit_price_snapshot }} VND</li>
+  <h1>Đơn hàng {{ order.order_code }}</h1>
+
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
       {% endfor %}
-    </ul>
-    <p style="font-size: 1.2rem; font-weight: 700;">Tổng thanh toán: {{ order.total_amount }} VND</p>
-    {% if order.status == "pending" %}
-      <a class="button button-primary" href="{% url 'payments:order_payment' order_code=order.order_code %}">Đi tới trang thanh toán QR</a>
-    {% endif %}
-  </article>
+    </div>
+  {% endif %}
+
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start;">
+    <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <p><strong>Trạng thái:</strong> {{ order.get_status_display }}</p>
+      <p><strong>Hạn thanh toán:</strong> {{ order.expires_at|date:"d/m/Y H:i" }}</p>
+      <h2>Khóa học trong đơn</h2>
+      <ul>
+        {% for item in order.items.all %}
+          <li>{{ item.course_title_snapshot }} — {{ item.unit_price_snapshot }} VND</li>
+        {% endfor %}
+      </ul>
+      <hr>
+      <p>Tạm tính: {{ order.subtotal_amount }} VND</p>
+      {% if order.voucher_discount_amount > 0 %}
+        <p>Giảm voucher: -{{ order.voucher_discount_amount }} VND</p>
+      {% endif %}
+      {% if order.edu_discount_amount > 0 %}
+        <p>Học bổng .edu.vn: -{{ order.edu_discount_amount }} VND</p>
+      {% endif %}
+      <p style="font-size: 1.2rem; font-weight: 700;">Tổng thanh toán: {{ order.total_amount }} VND</p>
+    </article>
+
+    <aside style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <h2 style="margin-top: 0;">Thanh toán</h2>
+      {% if order.status == "pending" %}
+        <p><strong>Ví LearnHub:</strong> {{ wallet.balance }} VND</p>
+        <form method="post" action="{% url 'payments:pay_order_with_wallet' order_code=order.order_code %}" style="margin-bottom: 1rem;">
+          {% csrf_token %}
+          <button type="submit" class="button button-primary" style="width: 100%;">Thanh toán bằng Ví LearnHub</button>
+        </form>
+
+        <h3>Hoặc chuyển khoản VietQR</h3>
+        <img src="{{ qr_url }}" alt="Mã VietQR thanh toán {{ order.order_code }}" style="max-width: 220px; width: 100%; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <p style="margin-top: 0.5rem;">Nội dung chuyển khoản: <code>{{ order.order_code }}</code></p>
+        <p>Số tiền: <strong>{{ order.total_amount }} VND</strong></p>
+
+        {% if debug_mode %}
+          <div style="margin-top: 1rem; padding: 0.75rem; background: #fef9c3; border-radius: 8px;">
+            <strong style="display: block; margin-bottom: 0.5rem;">Giả lập Webhook SePay (DEBUG=True)</strong>
+            <form method="post" action="{% url 'payments:simulate_sepay_webhook' %}">
+              {% csrf_token %}
+              <input type="hidden" name="code" value="{{ order.order_code }}">
+              <input type="hidden" name="amount" value="{{ order.total_amount }}">
+              <input type="hidden" name="next" value="{{ request.path }}">
+              <button type="submit" class="button button-small">Giả lập chuyển khoản khớp tiền</button>
+            </form>
+          </div>
+        {% endif %}
+      {% else %}
+        <p>Đơn hàng đang ở trạng thái <strong>{{ order.get_status_display }}</strong>.</p>
+      {% endif %}
+    </aside>
+  </div>
 </section>
 {% endblock %}

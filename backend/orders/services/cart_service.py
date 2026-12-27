@@ -1,5 +1,4 @@
-from decimal import Decimal
-from typing import Union
+from typing import Optional, Union
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -7,6 +6,10 @@ from django.db import transaction
 from courses.models import Course
 from orders.models import Cart, CartItem
 from orders.services.enrollment_adapter import user_owns_course
+from orders.services.pricing_service import (
+    calculate_order_pricing,
+    get_effective_price_info,
+)
 
 
 class CartError(ValidationError):
@@ -60,8 +63,13 @@ def clear_cart(user) -> int:
     return deleted_count
 
 
-def get_cart_summary(user) -> dict:
-    """Return cart items and total amount (Week 2 baseline; upgraded in Week 3 pricing)."""
+def get_cart_summary(
+    user,
+    *,
+    voucher=None,
+    voucher_code: Optional[str] = None,
+) -> dict:
+    """Return cart items with live `get_effective_price` info and pricing breakdown."""
     cart = get_or_create_cart(user)
     cart_items = list(
         CartItem.objects.filter(cart=cart)
@@ -69,12 +77,17 @@ def get_cart_summary(user) -> dict:
         .order_by("added_at")
     )
     courses = [item.course for item in cart_items]
-    total_amount = sum((Decimal(course.price) for course in courses), Decimal("0"))
+    pricing = calculate_order_pricing(
+        user,
+        courses,
+        voucher=voucher,
+        voucher_code=voucher_code,
+    )
     item_rows = [
         {
             "item": item,
             "course": item.course,
-            "unit_price": Decimal(item.course.price),
+            "price_info": get_effective_price_info(item.course),
         }
         for item in cart_items
     ]
@@ -83,5 +96,5 @@ def get_cart_summary(user) -> dict:
         "item_rows": item_rows,
         "courses": courses,
         "item_count": len(item_rows),
-        "total_amount": total_amount,
+        "pricing": pricing,
     }

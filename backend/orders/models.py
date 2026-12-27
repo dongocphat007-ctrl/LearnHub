@@ -6,6 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator, RegexVa
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
+from django.utils.text import slugify
 
 
 alphanumeric_order_code_validator = RegexValidator(
@@ -82,6 +83,14 @@ class Voucher(models.Model):
     usage_limit = models.PositiveIntegerField("tổng lượt dùng")
     used_count = models.PositiveIntegerField("đã dùng", default=0)
     is_active = models.BooleanField("đang kích hoạt", default=True)
+    assigned_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="assigned_vouchers",
+        verbose_name="người dùng được cấp",
+    )
     created_at = models.DateTimeField("tạo lúc", auto_now_add=True)
 
     class Meta:
@@ -251,3 +260,213 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.order.order_code} - {self.course_title_snapshot}"
+
+
+class Combo(models.Model):
+    title = models.CharField("tên combo", max_length=255)
+    slug = models.SlugField("slug", max_length=255, unique=True, blank=True)
+    description = models.TextField("mô tả", blank=True)
+    courses = models.ManyToManyField(
+        "courses.Course",
+        related_name="combos",
+        verbose_name="khóa học trong combo",
+    )
+    combo_price = models.DecimalField(
+        "giá combo (VND)",
+        max_digits=12,
+        decimal_places=0,
+    )
+    is_active = models.BooleanField("đang kích hoạt", default=True, db_index=True)
+    valid_from = models.DateTimeField("hiệu lực từ", null=True, blank=True)
+    valid_until = models.DateTimeField("hết hạn lúc", null=True, blank=True)
+    created_at = models.DateTimeField("tạo lúc", auto_now_add=True)
+    updated_at = models.DateTimeField("cập nhật lúc", auto_now=True)
+
+    class Meta:
+        verbose_name = "combo khóa học"
+        verbose_name_plural = "combo khóa học"
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(combo_price__gte=0),
+                name="chk_combo_price_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(valid_from__isnull=True)
+                    | Q(valid_until__isnull=True)
+                    | Q(valid_until__gt=F("valid_from"))
+                ),
+                name="chk_combo_valid_window",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.title.replace("đ", "d").replace("Đ", "D")) or "combo"
+            candidate = base[:255]
+            idx = 2
+            while Combo.objects.exclude(pk=self.pk).filter(slug=candidate).exists():
+                suffix = f"-{idx}"
+                candidate = f"{base[:255 - len(suffix)]}{suffix}"
+                idx += 1
+            self.slug = candidate
+        super().save(*args, **kwargs)
+
+    def is_available(self, at=None):
+        now = at or timezone.now()
+        if not self.is_active:
+            return False
+        if self.valid_from and now < self.valid_from:
+            return False
+        if self.valid_until and now >= self.valid_until:
+            return False
+        return True
+
+    def original_total_price(self):
+        return sum((course.price for course in self.courses.all()), Decimal("0"))
+
+    def savings_amount(self):
+        diff = self.original_total_price() - self.combo_price
+        return diff if diff > 0 else Decimal("0")
+
+    def __str__(self):
+        return self.title
+
+
+class FlashSale(models.Model):
+    course = models.ForeignKey(
+        "courses.Course",
+        on_delete=models.CASCADE,
+        related_name="flash_sales",
+        verbose_name="khóa học",
+    )
+    title = models.CharField("tên chương trình", max_length=255, blank=True)
+    sale_price = models.DecimalField(
+        "giá flash sale (VND)",
+        max_digits=12,
+        decimal_places=0,
+    )
+    starts_at = models.DateTimeField("bắt đầu lúc", db_index=True)
+    ends_at = models.DateTimeField("kết thúc lúc", db_index=True)
+    is_active = models.BooleanField("đang kích hoạt", default=True, db_index=True)
+    created_at = models.DateTimeField("tạo lúc", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "flash sale"
+        verbose_name_plural = "flash sale"
+        ordering = ["ends_at", "sale_price"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(sale_price__gte=0),
+                name="chk_flash_sale_price_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=Q(ends_at__gt=F("starts_at")),
+                name="chk_flash_sale_valid_window",
+            ),
+        ]
+
+    def is_running(self, at=None):
+        now = at or timezone.now()
+        return self.is_active and self.starts_at <= now < self.ends_at
+
+    def __str__(self):
+        label = self.title or f"FlashSale #{self.pk}"
+        return f"{label} - {self.course.title} ({self.sale_price} VND)"
+
+
+class ReferralCode(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="referral_code",
+        verbose_name="chủ mã giới thiệu",
+    )
+    code = models.CharField(
+        "mã giới thiệu",
+        max_length=24,
+        unique=True,
+        validators=[alphanumeric_order_code_validator],
+    )
+    created_at = models.DateTimeField("tạo lúc", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "mã giới thiệu"
+        verbose_name_plural = "mã giới thiệu"
+
+    def __str__(self):
+        return f"{self.code} ({self.user.email})"
+
+
+class Referral(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Chờ đơn đầu tiên"
+        REWARDED = "rewarded", "Đã phát thưởng"
+        REJECTED = "rejected", "Từ chối"
+
+    referrer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="referrals_sent",
+        verbose_name="người giới thiệu",
+    )
+    referee = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="referral_received",
+        verbose_name="người được giới thiệu",
+    )
+    referral_code = models.ForeignKey(
+        ReferralCode,
+        on_delete=models.PROTECT,
+        related_name="referrals",
+        verbose_name="mã giới thiệu đã dùng",
+    )
+    status = models.CharField(
+        "trạng thái",
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+    first_order = models.OneToOneField(
+        Order,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="referral_reward",
+        verbose_name="đơn hàng đầu tiên",
+    )
+    referrer_voucher = models.ForeignKey(
+        Voucher,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="referrer_rewards",
+        verbose_name="voucher người giới thiệu",
+    )
+    referee_voucher = models.ForeignKey(
+        Voucher,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="referee_rewards",
+        verbose_name="voucher người được giới thiệu",
+    )
+    rewarded_at = models.DateTimeField("phát thưởng lúc", null=True, blank=True)
+    created_at = models.DateTimeField("tạo lúc", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "lượt giới thiệu"
+        verbose_name_plural = "lượt giới thiệu"
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(referrer=F("referee")),
+                name="chk_referral_no_self_referral",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Referral<{self.referrer_id} -> {self.referee_id}> ({self.status})"
