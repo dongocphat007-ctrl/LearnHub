@@ -1,6 +1,15 @@
-# Draft GitHub issues — Đỗ Ngọc Phát
+# GitHub issues — Đỗ Ngọc Phát
 
-Các issue dưới đây được chuẩn bị theo phạm vi 8 chức năng của Phát. Chưa tạo trên GitHub; cần đăng issue vào repository `dongocphat007-ctrl/LearnHub` bằng tài khoản có quyền Write.
+Các issue dưới đây đã được tạo trên repository `dongocphat007-ctrl/LearnHub`:
+
+1. [AUTH core](https://github.com/dongocphat007-ctrl/LearnHub/issues/2)
+2. [Google OAuth](https://github.com/dongocphat007-ctrl/LearnHub/issues/3)
+3. [Hồ sơ và quản lý người dùng](https://github.com/dongocphat007-ctrl/LearnHub/issues/4)
+4. [Chatbot tư vấn khóa và đơn hàng](https://github.com/dongocphat007-ctrl/LearnHub/issues/5)
+5. [Lộ trình học cá nhân hóa](https://github.com/dongocphat007-ctrl/LearnHub/issues/6)
+6. [Thông báo app và email](https://github.com/dongocphat007-ctrl/LearnHub/issues/7)
+7. [Gia sư AI trong bài học](https://github.com/dongocphat007-ctrl/LearnHub/issues/8)
+8. [Gợi ý khóa liên quan và khóa hot](https://github.com/dongocphat007-ctrl/LearnHub/issues/9)
 
 ## 1. AUTH core: đăng ký, đăng nhập, reset và role
 - **Labels:** `module:accounts`, `priority:P1`, `type:feature`
