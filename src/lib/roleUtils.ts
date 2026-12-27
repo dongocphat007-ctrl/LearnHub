@@ -4,6 +4,8 @@ const ROLE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   vi: {
     admin: 'Quản trị viên',
     administrator: 'Quản trị viên',
+    instructor: 'Giảng viên',
+    student: 'Học viên',
     'quản trị viên': 'Quản trị viên',
     'quản trị hệ thống': 'Quản trị hệ thống',
     'quản trị viên tối cao': 'Quản trị viên tối cao',
@@ -28,6 +30,8 @@ const ROLE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   en: {
     admin: 'Administrator',
     administrator: 'Administrator',
+    instructor: 'Instructor',
+    student: 'Student',
     'quản trị viên': 'Administrator',
     'quản trị hệ thống': 'System Administrator',
     'quản trị viên tối cao': 'Super Administrator',

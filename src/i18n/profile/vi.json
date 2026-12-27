@@ -14,6 +14,8 @@
     "roles": {
       "admin": "Quản trị viên",
       "administrator": "Quản trị viên",
+      "instructor": "Giảng viên",
+      "student": "Học viên",
       "systemAdmin": "Quản trị hệ thống",
       "specialist": "Chuyên viên",
       "head": "Trưởng phòng",

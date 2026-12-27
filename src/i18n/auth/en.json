@@ -11,8 +11,8 @@
   },
   "auth": {
     "backToDashboard": "Go to Dashboard",
-    "brandTitle": "Bao Long Document & Records Management",
-    "brandSubtitle": "Digital Transformation",
+    "brandTitle": "LearnHub",
+    "brandSubtitle": "Online Learning Portal",
     "welcomeBack": "Sign in",
     "usernameLabel": "Username or Email",
     "usernamePlaceholder": "Enter username or email...",
@@ -31,7 +31,7 @@
     "networkError": "Cannot connect to authentication server. Please check Backend service!",
     "sessionExpired": "Your login session has expired. Please sign in again!",
     "enterpriseTagline": "Bao Long Insurance",
-    "securityBadge": "Bao Long Insurance",
+    "securityBadge": "Learning Platform",
     "characters": {
       "purple": "Click to make me jump!",
       "black": "Click to make me bounce!",

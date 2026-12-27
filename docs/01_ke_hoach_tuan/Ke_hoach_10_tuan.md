@@ -1,19 +1,16 @@
-# Kế hoạch 10 tuần LearnHub
+# Kế hoạch LearnHub (Rút gọn còn 3 tuần còn lại theo DEC-006)
 
-| Tuần | Ngày | Mục tiêu | Demo/gate |
-|---|---|---|---|
-| T1 | 21/12/2026–27/12/2026 | Khởi động repo, môi trường, layout và chốt ERD | Cả nhóm chạy PostgreSQL 16; trang chủ dùng layout. |
-| T2 | 28/12/2026–03/01/2027 | Chốt ERD và model nền | Đăng ký/đăng nhập; tạo khóa học trong Admin; migration chạy. |
-| T3 | 04/01–10/01/2027 | CRUD khóa học, search, profile, Google login, AI service | Giảng viên tạo khóa; học viên tìm khóa và thêm vào giỏ. |
-| T4 | 11/01–17/01/2027 | Duyệt khóa, học thử, learning và payment đầu | Duyệt khóa; thanh toán thử cấp enrollment; học viên mở bài hợp lệ. |
-| T5 | 18/01–24/01/2027 | AI quiz/chat, ưu đãi, thanh toán, ghi chú video | Chatbot/AI quiz/voucher chạy; review scope và cắt P3 chưa làm. |
-| T6 | 25/01–31/01/2027 | Lộ trình AI, notifications, Q&A, flashcard, gamification | Notifications/Q&A/flashcard và XP/badge bản đầu. |
-| T7 | 01/02–07/02/2027 | Tết: việc nhẹ; ví, flashcard và gamification | Demo wallet/flashcard/leaderboard; ưu tiên task nhẹ 01–03/02. |
-| T8 | 08/02–14/02/2027 | Tutor AI, QR certificate, referral, lecturer income | Certificate QR; lecturer dashboard/payout; refund_to_wallet handed over by 14/02. |
-| T9 | 15/02–21/02/2027 | Hoàn thiện và đóng băng chức năng | P1/P2 complete; P3 only if capacity; freeze on 21/02. |
-| T10 | 22/02–28/02/2027 | Regression, sửa lỗi, báo cáo và demo | Stable release, report/slides/demo/video backup. |
+> **Cập nhật lịch (27/12/2026 — DEC-006):** Sau khi hoàn tất Tuần 1 nền tảng (`21/12–27/12/2026`), nhóm trưởng Đỗ Ngọc Phát quyết định **nén toàn bộ tiến trình còn lại từ 9 tuần xuống còn 3 tuần** (`Week 2`–`Week 4`, kết thúc **17/01/2027**), giữ nguyên toàn bộ **44 GitHub Issues** và **71 mã REQ**, triển khai nghiêm ngặt theo thứ tự ưu tiên **P1 → P2 → P3**. Các mốc `Week 5`–`Week 10` cũ đã được đóng và gộp vào `Week 2`–`Week 4`.
 
-## Ưu tiên
+| Tuần | Thời gian | Vai trò | Mục tiêu chính | Demo / Gate cuối tuần | Số Issue |
+|---|---|---|---|---|---|
+| **T1** (`Week 1`) | 21/12/2026–27/12/2026 | Nền tảng *(đã xong)* | Khởi động repo, Docker PG16, layout `base.html`, ERD 4 phân hệ, khung model `accounts`/`courses`/`orders`/`payments`, đủ 44 issues & labels. | 4 app nền chạy migration & 25/25 unit tests pass; trang chủ dùng layout mới. | 3 (`#11`, `#24`, `#26`) |
+| **T2** (`Week 2`) | 28/12/2026–03/01/2027 | **Tuần 1/3 còn lại** — Lõi P1 & Contract | Hoàn thiện toàn bộ lõi P1: Auth + `role_required` + Profile/OAuth; CRUD/Duyệt/Học thử `courses` + `get_published_courses()`; Giỏ hàng/Đơn/SePay QR & Webhook + `order_paid`; `learning` (`Enrollment`/`LessonProgress`/`QuizAttempt`) + `get_progress_percent()` + Search `SearchVector`. | **Demo E2E cốt lõi:** Đăng ký/đăng nhập → Giảng viên tạo & Admin duyệt khóa → Tìm kiếm `SearchVector` → Thanh toán QR/Webhook cấp `Enrollment` → Học bài, làm quiz, đánh giá. | 15 (`#2`–`#4`, `#12`–`#14`, `#27`–`#30`, `#33`, `#42`–`#45`) |
+| **T3** (`Week 3`) | 04/01/2027–10/01/2027 | **Tuần 2/3 còn lại** — AI, Ví, Gamification & Dashboard | Hoàn thiện 100% P1 còn lại (Chatbot AI + `ask_ai()`, Khung chat UI, AI Quiz + Topic, Voucher/Đối soát) và P2 trọng tâm (Lộ trình AI, Gia sư AI, Thông báo `create_notification()`, Q&A, Flashcard AI, Dashboard/Thu nhập 70%/Payout giảng viên, Ví LearnHub + `refund_to_wallet()`, Combo/Flash Sale, Referral, Video Note, XP/Badge/Streak/Leaderboard, Chứng chỉ QR). | **Demo sản phẩm đầy đủ P1 + P2:** Chatbot/AI Quiz/Flashcard chạy có quota & fallback; Voucher + Ví LearnHub; Gamification + Chứng chỉ QR; Dashboard giảng viên. | 17 (`#5`–`#8`, `#15`–`#19`, `#34`–`#37`, `#46`–`#49`) |
+| **T4** (`Week 4`) | 11/01/2027–17/01/2027 | **Tuần 3/3 còn lại** — Chốt tính năng, Báo cáo & Demo | **11–14/01:** Hoàn thiện Radar kiến thức (`get_topic_mastery`, Chart.js, AI nhận xét, `generate_review_quiz`), Hoàn tiền thông minh `<7 ngày, <20%`, Hóa đơn PDF/Excel/Doanh thu, `seed_demo` và các mục P3 (chỉ sau khi P1/P2 ổn định). **Đóng băng tính năng cuối ngày 14/01/2027.**<br>**15–17/01:** Regression, sửa lỗi, nộp & hợp nhất báo cáo đồ án, slide & tổng duyệt demo. | **Release ổn định `v1.0`:** Báo cáo hoàn chỉnh theo `Cau_truc_bao_cao_do_an.md`, ma trận test, bộ câu hỏi mẫu chatbot, slide và video dự phòng. | 9 (`#9`, `#20`–`#21`, `#38`–`#40`, `#50`–`#52`) |
 
-Must/P1 trước Should/P2; Could/P3 chỉ khi P1/P2 đã xong. T9 đóng băng chức năng; T10 chỉ regression, sửa lỗi, báo cáo và demo. Mỗi tuần chi tiết ở `Tuan_01/README.md`–`Tuan_10/README.md`.
+## Quy tắc ưu tiên trong 3 tuần nước rút
 
+1. **Must / P1 bắt buộc xong trước** (T2 hoàn tất lõi E2E, đầu T3 hoàn tất 100% P1); **Should / P2** hoàn thiện trong T3 và nửa đầu T4; **Could / P3** (`#9`, `#21`, `#39`, `#40`) chỉ triển khai sau khi P1 và P2 cùng nhánh đã pass kiểm tra.
+2. **Đóng băng tính năng cuối ngày 14/01/2027** (không thêm chức năng mới từ 15/01–17/01/2027; chỉ regression, sửa lỗi, báo cáo và tổng duyệt demo).
+3. Chi tiết từng tuần xem tại `Tuan_01/README.md` → `Tuan_04/README.md`; bản lưu trữ lịch gốc 10 tuần ở `Tuan_05/README.md`–`Tuan_10/README.md` chỉ mang tính tham khảo lịch sử.
