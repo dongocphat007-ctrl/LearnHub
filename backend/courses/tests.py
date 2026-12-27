@@ -143,3 +143,44 @@ class CourseModelsTests(TestCase):
                     content="Câu hỏi 0 điểm",
                     points=0,
                 )
+
+    def test_course_and_category_deduplicate_colliding_slugs(self):
+        duplicate_course_1 = Course.objects.create(
+            category=self.category,
+            instructor=self.instructor,
+            title="Django Nâng Cao",
+            price=Decimal("399000"),
+        )
+        duplicate_course_2 = Course.objects.create(
+            category=self.category,
+            instructor=self.instructor,
+            title="Django Nang Cao",
+            price=Decimal("299000"),
+        )
+        colliding_category = Category.objects.create(name="Lap trinh Web")
+        self.assertEqual(duplicate_course_1.slug, "django-nang-cao-2")
+        self.assertEqual(duplicate_course_2.slug, "django-nang-cao-3")
+        self.assertEqual(colliding_category.slug, "lap-trinh-web-2")
+
+    def test_topic_slug_deduplicates_within_course_and_enforces_unique_constraint(self):
+        topic_vi = Topic.objects.create(course=self.course, name="Cơ bản")
+        topic_ascii = Topic.objects.create(course=self.course, name="Co ban")
+        other_course = Course.objects.create(
+            category=self.category,
+            instructor=self.instructor,
+            title="FastAPI Thực Chiến",
+            price=Decimal("350000"),
+        )
+        other_course_topic = Topic.objects.create(course=other_course, name="Cơ bản")
+
+        self.assertEqual(topic_vi.slug, "co-ban")
+        self.assertEqual(topic_ascii.slug, "co-ban-2")
+        self.assertEqual(other_course_topic.slug, "co-ban")
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Topic.objects.create(
+                    course=self.course,
+                    name="Chủ đề khác nhưng trùng slug cứng",
+                    slug="co-ban",
+                )

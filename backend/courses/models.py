@@ -12,6 +12,27 @@ def _build_slug(text):
     return slugify(text.replace("đ", "d").replace("Đ", "D"))
 
 
+def _generate_unique_slug(
+    queryset,
+    source_text,
+    *,
+    fallback,
+    max_length,
+    exclude_pk=None,
+):
+    base_slug = (_build_slug(source_text) or fallback)[:max_length].strip("-") or fallback
+    if exclude_pk is not None:
+        queryset = queryset.exclude(pk=exclude_pk)
+    candidate = base_slug
+    index = 2
+    while queryset.filter(slug=candidate).exists():
+        suffix = f"-{index}"
+        trimmed_base = base_slug[: max_length - len(suffix)].rstrip("-")
+        candidate = f"{trimmed_base}{suffix}"
+        index += 1
+    return candidate
+
+
 class Category(models.Model):
     name = models.CharField("tên danh mục", max_length=150, unique=True)
     slug = models.SlugField("slug", max_length=170, unique=True, blank=True)
@@ -24,7 +45,13 @@ class Category(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = _build_slug(self.name)
+            self.slug = _generate_unique_slug(
+                Category.objects.all(),
+                self.name,
+                fallback="category",
+                max_length=170,
+                exclude_pk=self.pk,
+            )
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -97,7 +124,13 @@ class Course(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = _build_slug(self.title)
+            self.slug = _generate_unique_slug(
+                Course.objects.all(),
+                self.title,
+                fallback="course",
+                max_length=255,
+                exclude_pk=self.pk,
+            )
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -179,11 +212,26 @@ class Topic(models.Model):
                 fields=["course", "name"],
                 name="uniq_topic_course_name",
             ),
+            models.UniqueConstraint(
+                fields=["course", "slug"],
+                name="uniq_topic_course_slug",
+            ),
         ]
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = _build_slug(self.name)
+            topic_qs = (
+                Topic.objects.filter(course_id=self.course_id)
+                if self.course_id
+                else Topic.objects.none()
+            )
+            self.slug = _generate_unique_slug(
+                topic_qs,
+                self.name,
+                fallback="topic",
+                max_length=170,
+                exclude_pk=self.pk,
+            )
         super().save(*args, **kwargs)
 
     def __str__(self):
