@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Biểu đồ doanh thu — Admin LearnHub{% endblock %}
 
@@ -38,7 +39,7 @@
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
 <script>
   (function () {
     const canvas = document.getElementById("revenueChart");
