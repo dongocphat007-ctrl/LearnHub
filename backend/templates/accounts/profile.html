@@ -1,0 +1,109 @@
+{% load static %}
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hồ sơ cá nhân | LearnHub</title>
+  <link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
+</head>
+<body class="min-h-screen bg-app text-main font-sans p-4 md:p-8">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <header class="bg-surface border border-border-subtle rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <a href="{% url 'ui:home' %}" class="w-10 h-10 rounded-lg bg-primary text-white flex items-center justify-center font-extrabold text-xl">L</a>
+        <div>
+          <h1 class="text-lg font-extrabold text-main">Hồ sơ tài khoản LearnHub</h1>
+          <p class="text-xs text-secondary">{{ request.user.get_role_display }} · {{ request.user.email }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'ui:home' %}" class="px-3 py-2 rounded-md border border-border-subtle text-xs font-bold text-main">Trang chủ</a>
+        {% if request.user.is_admin_role %}
+          <a href="{% url 'accounts:admin_user_list' %}" class="px-3 py-2 rounded-md bg-primary text-white text-xs font-bold">Quản lý người dùng</a>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="px-3 py-2 rounded-md border border-border-subtle text-xs font-bold text-danger">Đăng xuất</button>
+        </form>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="space-y-2">
+        {% for message in messages %}
+          <p class="text-sm px-4 py-3 rounded-xl border border-border-subtle bg-surface text-main">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="bg-surface border border-border-subtle rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+      {% csrf_token %}
+
+      <section class="space-y-3">
+        <h2 class="text-base font-extrabold text-main border-b border-border-subtle pb-2">Thông tin chung</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-secondary mb-1">Email (không thể chỉnh sửa)</label>
+            <input type="text" value="{{ request.user.email }}" disabled class="w-full px-3.5 py-2.5 rounded-md border border-border-subtle bg-surface-elevated text-muted text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-secondary mb-1">Vai trò (chỉ Admin được đổi)</label>
+            <input type="text" value="{{ request.user.get_role_display }}" disabled class="w-full px-3.5 py-2.5 rounded-md border border-border-subtle bg-surface-elevated text-muted text-sm">
+          </div>
+          {% for field in user_form %}
+            <div>
+              <label class="block text-xs font-bold text-secondary mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<p class="text-xs text-danger mt-1">{{ error }}</p>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      {% if student_form %}
+        <section class="space-y-3">
+          <h2 class="text-base font-extrabold text-main border-b border-border-subtle pb-2">Thông tin Học viên (Nhân viên công ty)</h2>
+          <p class="text-xs text-secondary">Hồ sơ công tác nội bộ của học viên trong công ty (phòng ban, chức vụ, mã nhân viên).</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for field in student_form %}
+              <div>
+                <label class="block text-xs font-bold text-secondary mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="text-xs text-danger mt-1">{{ error }}</p>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {% if instructor_form %}
+        <section class="space-y-3">
+          <div class="flex items-center justify-between border-b border-border-subtle pb-2">
+            <h2 class="text-base font-extrabold text-main">Hồ sơ Giảng viên thỉnh giảng</h2>
+            {% if role_profile.is_verified %}
+              <span class="text-xs font-bold text-primary">Đã xác minh thỉnh giảng</span>
+            {% else %}
+              <span class="text-xs font-bold text-muted">Chờ Admin xác minh</span>
+            {% endif %}
+          </div>
+          <p class="text-xs text-secondary">Thông tin chuyên môn của giảng viên công ty mời về giảng dạy: bằng cấp, trình độ, chứng chỉ, chuyên ngành và tiểu sử.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for field in instructor_form %}
+              <div class="{% if field.name == 'certificates' or field.name == 'bio' %}md:col-span-2{% endif %}">
+                <label class="block text-xs font-bold text-secondary mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="text-xs text-danger mt-1">{{ error }}</p>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      <div class="pt-2">
+        <button type="submit" class="px-5 py-2.5 rounded-md bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow-md transition-normal">Lưu thay đổi hồ sơ</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
