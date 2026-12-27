@@ -27,7 +27,7 @@ erDiagram
         bigint id PK
         bigint section_id FK
         int order
-        varchar content_type
+        varchar lesson_type "video|article|document|quiz"
         boolean is_preview
     }
 
@@ -46,11 +46,12 @@ erDiagram
         bigint id PK
         bigint instructor_id FK
         bigint category_id FK
-        varchar name
+        varchar title
+        varchar slug UK
         text description
-        varchar cover_image
-        decimal price
-        varchar status
+        varchar thumbnail_url
+        numeric price "VND, decimal(12,0), >= 0"
+        varchar status "draft|pending_review|published|rejected|archived"
     }
 
     CATEGORY {
@@ -64,4 +65,4 @@ Course thuộc một danh mục và có giảng viên sở hữu; trạng thái 
 
 LessonProgress ghi nhận việc hoàn thành Lesson trong phạm vi Enrollment; unique constraint trên `(enrollment_id, lesson_id)` tránh tạo nhiều bản ghi tiến độ cho cùng bài học của một lượt ghi danh. `get_progress_percent(user, course)` là nguồn tính phần trăm tiến độ. Backend phải xác minh Lesson thuộc Course của Enrollment trước khi đọc hoặc ghi tiến độ.
 
-Tên trường chi tiết ngoài các ràng buộc và hành vi nêu trong SRS (như timestamp ghi danh/hoàn thành, trạng thái Enrollment, hoặc các trường nội dung của Course/Lesson) cần được owner chốt trong contract model trước khi tạo migration. Model Course/Lesson và migration thuộc owner Nhi; Enrollment/LessonProgress thuộc owner Trang.
+Tên trường của `COURSE` (`title`, `slug`, `thumbnail_url`, `price`, `status`) và `LESSON` (`lesson_type`, `order`, `is_preview`) đã được đồng bộ khớp với `docs/learnhub/architecture/erd-course-lesson-quiz.md` và `backend/courses/models.py` (owner Nhi). Các bảng `Enrollment`, `LessonProgress`, cùng `QuizAttempt`/`AttemptAnswer` (`REQ-RADAR-02`) thuộc owner Trang và chốt migration chính thức trong app `learning` ở Tuần 2.
