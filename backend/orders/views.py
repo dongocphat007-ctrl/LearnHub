@@ -8,13 +8,14 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from courses.models import Course
-from orders.models import Combo, FlashSale, Order, Voucher
+from orders.models import Combo, FlashSale, GiftCode, Order, Voucher
 from orders.services.cart_service import (
     add_course_to_cart,
     clear_cart,
     get_cart_summary,
     remove_course_from_cart,
 )
+from orders.services.gift_service import create_gift_order, redeem_gift_code
 from orders.services.order_service import (
     create_combo_order,
     create_order_from_cart,
@@ -279,4 +280,71 @@ def order_detail_view(request, order_code):
             "qr_url": qr_url,
             "debug_mode": settings.DEBUG,
         },
+    )
+
+
+@login_required
+def gift_purchase_view(request):
+    """REQ-ORDER-07: Buy a published course as a gift for a friend's email."""
+    published_courses = Course.objects.filter(status=Course.Status.PUBLISHED).order_by("title")
+
+    if request.method == "POST":
+        course_id = request.POST.get("course_id", "").strip()
+        recipient_email = request.POST.get("recipient_email", "").strip()
+        note = request.POST.get("note", "").strip()
+        course = Course.objects.filter(pk=course_id, status=Course.Status.PUBLISHED).first() if course_id.isdigit() else None
+        try:
+            order, gift = create_gift_order(
+                request.user,
+                course,
+                recipient_email,
+                note=note,
+            )
+            messages.success(
+                request,
+                f"Đã tạo đơn tặng khóa học {order.order_code}. Vui lòng thanh toán để kích hoạt mã quà.",
+            )
+            return redirect("payments:order_payment", order_code=order.order_code)
+        except ValidationError as exc:
+            messages.error(request, _extract_error_message(exc))
+
+    gifts_sent = (
+        GiftCode.objects.filter(purchaser=request.user)
+        .select_related("course", "order", "recipient_user")
+        .order_by("-created_at")
+    )
+    return render(
+        request,
+        "orders/gift_purchase.html",
+        {
+            "courses": published_courses,
+            "gifts_sent": gifts_sent,
+        },
+    )
+
+
+@login_required
+def gift_redeem_view(request):
+    """REQ-ORDER-07: Authenticated recipient redeems a one-time GiftCode to get Enrollment."""
+    if request.method == "POST":
+        code = request.POST.get("gift_code", "").strip()
+        try:
+            gift = redeem_gift_code(request.user, code)
+            messages.success(
+                request,
+                f"Kích hoạt thành công! Bạn đã nhận được khóa học '{gift.course.title}'.",
+            )
+            return redirect("orders:gift_redeem")
+        except ValidationError as exc:
+            messages.error(request, _extract_error_message(exc))
+
+    gifts_redeemed = (
+        GiftCode.objects.filter(recipient_user=request.user)
+        .select_related("course", "purchaser")
+        .order_by("-redeemed_at")
+    )
+    return render(
+        request,
+        "orders/gift_redeem.html",
+        {"gifts_redeemed": gifts_redeemed},
     )

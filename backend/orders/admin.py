@@ -5,6 +5,7 @@ from .models import (
     CartItem,
     Combo,
     FlashSale,
+    GiftCode,
     Order,
     OrderItem,
     Referral,
@@ -96,3 +97,19 @@ class ReferralAdmin(admin.ModelAdmin):
     list_display = ("referrer", "referee", "referral_code", "status", "first_order", "rewarded_at")
     list_filter = ("status",)
     search_fields = ("referrer__email", "referee__email", "referral_code__code")
+
+
+@admin.register(GiftCode)
+class GiftCodeAdmin(admin.ModelAdmin):
+    list_display = (
+        "code",
+        "course",
+        "purchaser",
+        "recipient_email",
+        "recipient_user",
+        "status",
+        "email_sent_at",
+        "redeemed_at",
+    )
+    list_filter = ("status",)
+    search_fields = ("code", "recipient_email", "purchaser__email", "order__order_code")

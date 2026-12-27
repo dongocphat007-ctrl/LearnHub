@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Lịch sử giao dịch — Admin LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; align-items: center;">
+    <h1 style="margin: 0;">Lịch sử giao dịch thanh toán (Admin)</h1>
+    <div style="display: flex; gap: 0.5rem;">
+      <a class="button button-small" href="{% url 'payments:admin_revenue_dashboard' %}">Biểu đồ doanh thu</a>
+      <a class="button button-primary button-small" href="{% url 'payments:admin_transactions_export' %}{% if export_querystring %}?{{ export_querystring }}{% endif %}">Xuất Excel (.xlsx)</a>
+    </div>
+  </div>
+
+  <form method="get" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 1.5rem 0; padding: 1rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+    <div>
+      <label for="status" style="display: block; font-size: 0.85rem; font-weight: 600;">Trạng thái</label>
+      <select id="status" name="status" style="padding: 0.45rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <option value="">Tất cả</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="method" style="display: block; font-size: 0.85rem; font-weight: 600;">Phương thức / Cổng</label>
+      <select id="method" name="method" style="padding: 0.45rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <option value="">Tất cả</option>
+        <option value="sepay" {% if selected_method == "sepay" %}selected{% endif %}>SePay (Chuyển khoản QR)</option>
+        <option value="wallet" {% if selected_method == "wallet" %}selected{% endif %}>Ví LearnHub</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="date_from" style="display: block; font-size: 0.85rem; font-weight: 600;">Từ ngày</label>
+      <input id="date_from" type="date" name="date_from" value="{{ date_from }}" style="padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+
+    <div>
+      <label for="date_to" style="display: block; font-size: 0.85rem; font-weight: 600;">Đến ngày</label>
+      <input id="date_to" type="date" name="date_to" value="{{ date_to }}" style="padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+
+    <button type="submit" class="button button-primary button-small">Lọc dữ liệu</button>
+    <a href="{% url 'payments:admin_transactions' %}" class="button button-small">Xóa lọc</a>
+  </form>
+
+  {% if payments %}
+    <div style="overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
+            <th style="padding: 0.75rem;">ID</th>
+            <th style="padding: 0.75rem;">Mã đơn</th>
+            <th style="padding: 0.75rem;">Học viên</th>
+            <th style="padding: 0.75rem;">Cổng / Phương thức</th>
+            <th style="padding: 0.75rem;">Trạng thái</th>
+            <th style="padding: 0.75rem;">Số tiền</th>
+            <th style="padding: 0.75rem;">Mã GD</th>
+            <th style="padding: 0.75rem;">Thời gian</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payment in payments %}
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+              <td style="padding: 0.75rem;">#{{ payment.pk }}</td>
+              <td style="padding: 0.75rem;"><code>{% if payment.order %}{{ payment.order.order_code }}{% else %}UNMATCHED{% endif %}</code></td>
+              <td style="padding: 0.75rem;">{% if payment.order %}{{ payment.order.user.email }}{% else %}—{% endif %}</td>
+              <td style="padding: 0.75rem;">{{ payment.get_provider_display }} / {{ payment.get_method_display }}</td>
+              <td style="padding: 0.75rem;">{{ payment.get_status_display }}</td>
+              <td style="padding: 0.75rem;">{{ payment.amount }} VND</td>
+              <td style="padding: 0.75rem;"><code>{{ payment.provider_transaction_id|default:"—" }}</code></td>
+              <td style="padding: 0.75rem;">{{ payment.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 2rem; text-align: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <p style="color: #64748b; margin: 0;">Không có giao dịch nào khớp với bộ lọc hiện tại.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

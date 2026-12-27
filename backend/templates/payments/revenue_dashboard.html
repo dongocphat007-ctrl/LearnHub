@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Biểu đồ doanh thu — Admin LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; align-items: center;">
+    <h1 style="margin: 0;">Biểu đồ doanh thu LearnHub (Admin)</h1>
+    <div style="display: flex; gap: 0.5rem;">
+      <a class="button button-small {% if selected_period == 'day' %}button-primary{% endif %}" href="?period=day">Theo ngày</a>
+      <a class="button button-small {% if selected_period == 'week' %}button-primary{% endif %}" href="?period=week">Theo tuần</a>
+      <a class="button button-small {% if selected_period == 'month' %}button-primary{% endif %}" href="?period=month">Theo tháng</a>
+      <a class="button button-small" href="{% url 'payments:admin_transactions' %}">Lịch sử &amp; Xuất Excel</a>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
+    <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <div style="color: #64748b; font-size: 0.9rem;">Doanh thu thuần (đã trừ hoàn tiền)</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: #16a34a; margin-top: 0.25rem;">{{ revenue_data.totals.net_revenue }} VND</div>
+    </article>
+    <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <div style="color: #64748b; font-size: 0.9rem;">Tổng thu (đơn đã thanh toán)</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: #2563eb; margin-top: 0.25rem;">{{ revenue_data.totals.gross_revenue }} VND</div>
+    </article>
+    <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <div style="color: #64748b; font-size: 0.9rem;">Tổng hoàn tiền ({{ revenue_data.totals.refunded_orders_count }} đơn)</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: #dc2626; margin-top: 0.25rem;">-{{ revenue_data.totals.refunded_amount }} VND</div>
+    </article>
+  </div>
+
+  <div style="padding: 1.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+    {% if revenue_data.labels %}
+      <canvas id="revenueChart" height="110" aria-label="Biểu đồ doanh thu"></canvas>
+    {% else %}
+      <p style="color: #64748b; text-align: center; margin: 2rem 0;">Chưa có dữ liệu doanh thu trong giai đoạn này.</p>
+    {% endif %}
+  </div>
+</section>
+
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script>
+  (function () {
+    const canvas = document.getElementById("revenueChart");
+    if (!canvas || typeof Chart === "undefined") return;
+    fetch("{% url 'payments:admin_revenue_data' %}?period={{ selected_period }}", { credentials: "same-origin" })
+      .then((res) => res.json())
+      .then((data) => {
+        new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels: data.labels,
+            datasets: [
+              {
+                label: "Doanh thu thuần (VND)",
+                data: data.net_revenue,
+                backgroundColor: "rgba(22, 163, 74, 0.75)",
+              },
+              {
+                label: "Hoàn tiền (VND)",
+                data: data.refunded_amount,
+                backgroundColor: "rgba(220, 38, 38, 0.65)",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } },
+          },
+        });
+      });
+  })();
+</script>
+{% endblock %}

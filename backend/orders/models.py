@@ -470,3 +470,64 @@ class Referral(models.Model):
 
     def __str__(self):
         return f"Referral<{self.referrer_id} -> {self.referee_id}> ({self.status})"
+
+
+class GiftCode(models.Model):
+    class Status(models.TextChoices):
+        PENDING_PAYMENT = "pending_payment", "Chờ thanh toán"
+        ACTIVE = "active", "Chờ kích hoạt"
+        REDEEMED = "redeemed", "Đã kích hoạt"
+        CANCELLED = "cancelled", "Đã hủy"
+
+    code = models.CharField(
+        "mã nhận quà",
+        max_length=32,
+        unique=True,
+        validators=[alphanumeric_order_code_validator],
+    )
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.PROTECT,
+        related_name="gift_codes",
+        verbose_name="đơn hàng tặng",
+    )
+    course = models.ForeignKey(
+        "courses.Course",
+        on_delete=models.PROTECT,
+        related_name="gift_codes",
+        verbose_name="khóa học tặng",
+    )
+    purchaser = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="gifts_sent",
+        verbose_name="người tặng",
+    )
+    recipient_email = models.EmailField("email người nhận")
+    recipient_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="gifts_redeemed",
+        verbose_name="người kích hoạt",
+    )
+    status = models.CharField(
+        "trạng thái",
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING_PAYMENT,
+        db_index=True,
+    )
+    note = models.TextField("lời chúc", blank=True)
+    email_sent_at = models.DateTimeField("gửi email lúc", null=True, blank=True)
+    redeemed_at = models.DateTimeField("kích hoạt lúc", null=True, blank=True)
+    created_at = models.DateTimeField("tạo lúc", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "mã nhận quà"
+        verbose_name_plural = "mã nhận quà"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.code} ({self.status})"

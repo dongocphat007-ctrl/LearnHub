@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Kích hoạt mã nhận quà — LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; align-items: center;">
+    <h1 style="margin: 0;">Kích hoạt mã nhận quà</h1>
+    <a class="button button-small" href="{% url 'orders:gift_purchase' %}">Tặng khóa học cho bạn</a>
+  </div>
+
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" style="margin: 1.5rem 0; padding: 1.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 520px;">
+    {% csrf_token %}
+    <label for="gift_code" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Nhập mã nhận quà (dùng 1 lần)</label>
+    <div style="display: flex; gap: 0.5rem;">
+      <input id="gift_code" name="gift_code" type="text" required placeholder="Ví dụ: GIFTABCD123456" style="flex: 1; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+      <button type="submit" class="button button-primary button-small">Kích hoạt ngay</button>
+    </div>
+  </form>
+
+  <section style="margin-top: 2rem;">
+    <h2>Khóa học bạn đã nhận từ mã quà</h2>
+    {% if gifts_redeemed %}
+      <ul>
+        {% for gift in gifts_redeemed %}
+          <li>
+            <strong>{{ gift.course.title }}</strong> (Mã: <code>{{ gift.code }}</code>)
+            — Tặng bởi {{ gift.purchaser.email }} · Kích hoạt lúc {{ gift.redeemed_at|date:"d/m/Y H:i" }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="color: #64748b;">Bạn chưa kích hoạt mã nhận quà nào.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

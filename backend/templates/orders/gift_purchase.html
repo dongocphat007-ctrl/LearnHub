@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Tặng khóa học cho bạn — LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; align-items: center;">
+    <h1 style="margin: 0;">Tặng khóa học cho bạn qua Email</h1>
+    <a class="button button-small" href="{% url 'orders:gift_redeem' %}">Nhập mã nhận quà</a>
+  </div>
+
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" style="margin: 1.5rem 0; padding: 1.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 600px;">
+    {% csrf_token %}
+    <div style="margin-bottom: 1rem;">
+      <label for="course_id" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Chọn khóa học muốn tặng</label>
+      <select id="course_id" name="course_id" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <option value="">-- Chọn khóa học --</option>
+        {% for course in courses %}
+          <option value="{{ course.pk }}">{{ course.title }} ({{ course.price }} VND)</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+      <label for="recipient_email" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Email người nhận</label>
+      <input id="recipient_email" name="recipient_email" type="email" required placeholder="ban-be@example.com" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+      <label for="note" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Lời nhắn (tùy chọn)</label>
+      <textarea id="note" name="note" rows="3" placeholder="Chúc bạn học tốt!" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;"></textarea>
+    </div>
+
+    <button type="submit" class="button button-primary">Tạo đơn tặng quà</button>
+  </form>
+
+  <section style="margin-top: 2rem;">
+    <h2>Quà tặng bạn đã gửi</h2>
+    {% if gifts_sent %}
+      <ul>
+        {% for gift in gifts_sent %}
+          <li>
+            <strong>{{ gift.course.title }}</strong> → {{ gift.recipient_email }}
+            · Trạng thái: <strong>{{ gift.get_status_display }}</strong>
+            {% if gift.status != "pending_payment" %}
+              · Mã quà: <code>{{ gift.code }}</code>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="color: #64748b;">Bạn chưa gửi tặng khóa học nào.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

@@ -8,7 +8,14 @@ from orders.services.cart_service import (
 )
 from orders.services.enrollment_adapter import (
     ensure_enrollments_for_order,
+    grant_course_enrollment,
     user_owns_course,
+)
+from orders.services.gift_service import (
+    GiftCodeError,
+    activate_gift_codes_for_order,
+    create_gift_order,
+    redeem_gift_code,
 )
 from orders.services.order_service import (
     create_combo_order,
@@ -45,9 +52,11 @@ from orders.services.voucher_service import (
 __all__ = [
     "CartError",
     "EffectivePriceInfo",
+    "GiftCodeError",
     "PricingBreakdown",
     "ReferralError",
     "VoucherError",
+    "activate_gift_codes_for_order",
     "add_course_to_cart",
     "calculate_edu_discount",
     "calculate_order_pricing",
@@ -55,6 +64,7 @@ __all__ = [
     "clear_cart",
     "consume_voucher",
     "create_combo_order",
+    "create_gift_order",
     "create_order_from_cart",
     "create_order_from_courses",
     "ensure_enrollments_for_order",
@@ -67,8 +77,10 @@ __all__ = [
     "get_effective_price_info",
     "get_or_create_cart",
     "get_or_create_referral_code",
+    "grant_course_enrollment",
     "is_edu_email",
     "normalize_voucher_code",
+    "redeem_gift_code",
     "register_referral",
     "remove_course_from_cart",
     "reward_referral_on_first_paid_order",

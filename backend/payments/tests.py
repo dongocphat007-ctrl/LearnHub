@@ -1,4 +1,5 @@
 from decimal import Decimal
+from io import BytesIO
 import json
 
 from django.contrib.auth import get_user_model
@@ -7,6 +8,8 @@ from django.core.management import CommandError, call_command
 from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
+from openpyxl import load_workbook
 
 from orders.models import Order
 from payments.models import (
@@ -547,4 +550,138 @@ class VietQRAndSePayWebhookTests(TestCase):
         # Both enrollment granter and order_paid fired EXACTLY ONCE
         self.assertEqual(granted_orders, [self.order.order_code])
         self.assertEqual(fired_signals, [self.order.order_code])
+
+
+class InvoiceExcelRevenueTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            email="invoice_owner@gmail.com",
+            password="StrongPassword123!",
+        )
+        self.other = User.objects.create_user(
+            email="invoice_other@gmail.com",
+            password="StrongPassword123!",
+        )
+        self.admin = User.objects.create_superuser(
+            email="invoice_admin@learnhub.vn",
+            password="AdminPassword123!",
+        )
+        self.pending_order = Order.objects.create(
+            order_code="LH20270112001",
+            user=self.owner,
+            status=Order.Status.PENDING,
+            subtotal_amount=Decimal("500000"),
+            total_amount=Decimal("500000"),
+        )
+        self.paid_order = Order.objects.create(
+            order_code="LH20270112002",
+            user=self.owner,
+            status=Order.Status.PAID,
+            subtotal_amount=Decimal("500000"),
+            voucher_discount_amount=Decimal("50000"),
+            total_amount=Decimal("450000"),
+            paid_at=timezone.now(),
+        )
+        self.refunded_order = Order.objects.create(
+            order_code="LH20270112003",
+            user=self.owner,
+            status=Order.Status.PAID,
+            subtotal_amount=Decimal("200000"),
+            total_amount=Decimal("200000"),
+            paid_at=timezone.now(),
+        )
+        self.sepay_payment = Payment.objects.create(
+            order=self.paid_order,
+            provider=Payment.Provider.SEPAY,
+            method=Payment.Method.BANK_TRANSFER_QR,
+            status=Payment.Status.SUCCEEDED,
+            amount=Decimal("450000"),
+            received_amount=Decimal("450000"),
+            provider_transaction_id="SEPAY-RPT-1",
+            paid_at=timezone.now(),
+        )
+        self.wallet_payment = Payment.objects.create(
+            order=self.refunded_order,
+            provider=Payment.Provider.WALLET,
+            method=Payment.Method.WALLET,
+            status=Payment.Status.SUCCEEDED,
+            amount=Decimal("200000"),
+            received_amount=Decimal("200000"),
+            paid_at=timezone.now(),
+        )
+
+    def test_invoice_pdf_permissions_and_paid_only_guard(self):
+        url_paid = reverse("payments:order_invoice_pdf", kwargs={"order_code": self.paid_order.order_code})
+        url_pending = reverse("payments:order_invoice_pdf", kwargs={"order_code": self.pending_order.order_code})
+
+        # Other user -> 403
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(url_paid).status_code, 403)
+
+        # Owner on unpaid order -> 400
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(url_pending).status_code, 400)
+
+        # Owner on paid order -> 200 valid PDF
+        res_owner = self.client.get(url_paid)
+        self.assertEqual(res_owner.status_code, 200)
+        self.assertEqual(res_owner["Content-Type"], "application/pdf")
+        self.assertTrue(res_owner.content.startswith(b"%PDF-"))
+
+        # Admin on paid order -> 200 valid PDF
+        self.client.force_login(self.admin)
+        res_admin = self.client.get(url_paid)
+        self.assertEqual(res_admin.status_code, 200)
+        self.assertTrue(res_admin.content.startswith(b"%PDF-"))
+
+    def test_admin_transactions_excel_export_matches_filters_and_blocks_non_admin(self):
+        tx_url = reverse("payments:admin_transactions")
+        export_url = reverse("payments:admin_transactions_export")
+
+        # Non-admin blocked 403
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(tx_url).status_code, 403)
+        self.assertEqual(self.client.get(export_url).status_code, 403)
+
+        # Admin exports filtered wallet transactions
+        self.client.force_login(self.admin)
+        res_page = self.client.get(f"{tx_url}?status=succeeded&method=wallet")
+        self.assertEqual(res_page.status_code, 200)
+        self.assertContains(res_page, self.refunded_order.order_code)
+        self.assertNotContains(res_page, self.paid_order.order_code)
+
+        res_xlsx = self.client.get(f"{export_url}?status=succeeded&method=wallet")
+        self.assertEqual(res_xlsx.status_code, 200)
+        self.assertIn("spreadsheetml.sheet", res_xlsx["Content-Type"])
+
+        wb = load_workbook(BytesIO(res_xlsx.content))
+        ws = wb.active
+        rows = list(ws.iter_rows(values_only=True))
+        # 1 header row + 1 matching wallet payment row
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1][1], self.refunded_order.order_code)
+        self.assertEqual(rows[1][6], 200000)
+
+    def test_admin_revenue_chart_subtracts_refunded_orders_and_blocks_non_admin(self):
+        dash_url = reverse("payments:admin_revenue_dashboard")
+        data_url = reverse("payments:admin_revenue_data")
+
+        # Non-admin blocked 403
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(dash_url).status_code, 403)
+        self.assertEqual(self.client.get(data_url).status_code, 403)
+
+        # Refund self.refunded_order via refund_to_wallet -> net revenue must drop from 650k to 450k
+        refund_to_wallet(self.refunded_order)
+
+        self.client.force_login(self.admin)
+        for period in ("day", "week", "month"):
+            res = self.client.get(f"{data_url}?period={period}")
+            self.assertEqual(res.status_code, 200)
+            payload = res.json()
+            self.assertEqual(payload["period"], period)
+            self.assertEqual(payload["totals"]["gross_revenue"], 650000)
+            self.assertEqual(payload["totals"]["refunded_amount"], 200000)
+            self.assertEqual(payload["totals"]["net_revenue"], 450000)
+            self.assertEqual(sum(payload["net_revenue"]), 450000)
 
