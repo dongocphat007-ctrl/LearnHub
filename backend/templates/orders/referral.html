@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Giới thiệu bạn bè — LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <h1>Chương trình giới thiệu bạn bè</h1>
+
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <h2 style="margin-top: 0;">Mã giới thiệu của bạn</h2>
+      <p style="font-size: 1.5rem; font-weight: 800; letter-spacing: 0.08em; color: #2563eb;">{{ my_code.code }}</p>
+      <p style="color: #475569;">Chia sẻ mã này cho bạn bè. Khi bạn mới nhập mã và thanh toán thành công đơn đầu tiên, cả hai sẽ nhận voucher giảm giá!</p>
+    </article>
+
+    <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <h2 style="margin-top: 0;">Nhập mã từ bạn bè</h2>
+      {% if referral_received %}
+        <p>Bạn đã được giới thiệu bởi <strong>{{ referral_received.referrer.email }}</strong> (mã <code>{{ referral_received.referral_code.code }}</code>) — Trạng thái: <strong>{{ referral_received.get_status_display }}</strong>.</p>
+      {% else %}
+        <form method="post">
+          {% csrf_token %}
+          <label for="referral_code" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Mã giới thiệu</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input id="referral_code" name="referral_code" type="text" placeholder="Ví dụ: REFABC12345" required style="flex: 1; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <button type="submit" class="button button-primary button-small">Xác nhận</button>
+          </div>
+        </form>
+      {% endif %}
+    </article>
+  </div>
+
+  <section style="margin-top: 2rem;">
+    <h2>Voucher thưởng của bạn</h2>
+    {% if my_vouchers %}
+      <ul>
+        {% for v in my_vouchers %}
+          <li><code>{{ v.code }}</code> — Giảm {{ v.discount_percent }}% (tối đa {{ v.max_discount_amount }} VND) · Đã dùng {{ v.used_count }}/{{ v.usage_limit }} · HSD: {{ v.valid_until|date:"d/m/Y H:i" }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="color: #64748b;">Bạn chưa có voucher thưởng nào.</p>
+    {% endif %}
+  </section>
+
+  <section style="margin-top: 2rem;">
+    <h2>Danh sách bạn bè đã giới thiệu</h2>
+    {% if referrals_sent %}
+      <ul>
+        {% for ref in referrals_sent %}
+          <li>{{ ref.referee.email }} — {{ ref.get_status_display }}{% if ref.referrer_voucher %} · Voucher: <code>{{ ref.referrer_voucher.code }}</code>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="color: #64748b;">Chưa có lượt giới thiệu nào.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

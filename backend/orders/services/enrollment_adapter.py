@@ -61,4 +61,3 @@ def ensure_enrollments_for_order(order) -> int:
         if created:
             created_count += 1
     return created_count
-

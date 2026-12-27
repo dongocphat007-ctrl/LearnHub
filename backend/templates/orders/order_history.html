@@ -6,6 +6,16 @@
 <section class="container" style="padding: 2rem 0;">
   <h1>Lịch sử đơn hàng của bạn</h1>
 
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
   {% if orders %}
     <div style="display: grid; gap: 1rem;">
       {% for order in orders %}
@@ -19,17 +29,19 @@
             </div>
             <span style="color: #64748b; font-size: 0.9rem;">Tạo lúc: {{ order.created_at|date:"d/m/Y H:i" }}</span>
           </div>
+
           <ul style="margin: 0.75rem 0; padding-left: 1.25rem;">
             {% for item in order.items.all %}
               <li>{{ item.course_title_snapshot }} — {{ item.unit_price_snapshot }} VND</li>
             {% endfor %}
           </ul>
+
           <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
             <strong>Tổng thanh toán: {{ order.total_amount }} VND</strong>
             <div style="display: flex; gap: 0.5rem;">
               <a class="button button-small" href="{% url 'orders:order_detail' order_code=order.order_code %}">Chi tiết</a>
               {% if order.status == "pending" %}
-                <a class="button button-primary button-small" href="{% url 'payments:order_payment' order_code=order.order_code %}">Thanh toán QR</a>
+                <a class="button button-primary button-small" href="{% url 'payments:order_payment' order_code=order.order_code %}">Thanh toán QR / Ví</a>
               {% endif %}
             </div>
           </div>

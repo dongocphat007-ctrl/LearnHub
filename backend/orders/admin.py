@@ -1,6 +1,16 @@
 from django.contrib import admin
 
-from .models import Cart, CartItem, Order, OrderItem, Voucher
+from .models import (
+    Cart,
+    CartItem,
+    Combo,
+    FlashSale,
+    Order,
+    OrderItem,
+    Referral,
+    ReferralCode,
+    Voucher,
+)
 
 
 class CartItemInline(admin.TabularInline):
@@ -23,12 +33,13 @@ class VoucherAdmin(admin.ModelAdmin):
         "max_discount_amount",
         "used_count",
         "usage_limit",
+        "assigned_user",
         "is_active",
         "valid_from",
         "valid_until",
     )
     list_filter = ("is_active",)
-    search_fields = ("code",)
+    search_fields = ("code", "assigned_user__email")
 
 
 class OrderItemInline(admin.TabularInline):
@@ -57,3 +68,31 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter = ("status",)
     search_fields = ("order_code", "user__email")
     inlines = [OrderItemInline]
+
+
+@admin.register(Combo)
+class ComboAdmin(admin.ModelAdmin):
+    list_display = ("title", "slug", "combo_price", "is_active", "valid_from", "valid_until")
+    list_filter = ("is_active",)
+    search_fields = ("title", "slug")
+    filter_horizontal = ("courses",)
+
+
+@admin.register(FlashSale)
+class FlashSaleAdmin(admin.ModelAdmin):
+    list_display = ("title", "course", "sale_price", "starts_at", "ends_at", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("title", "course__title")
+
+
+@admin.register(ReferralCode)
+class ReferralCodeAdmin(admin.ModelAdmin):
+    list_display = ("code", "user", "created_at")
+    search_fields = ("code", "user__email")
+
+
+@admin.register(Referral)
+class ReferralAdmin(admin.ModelAdmin):
+    list_display = ("referrer", "referee", "referral_code", "status", "first_order", "rewarded_at")
+    list_filter = ("status",)
+    search_fields = ("referrer__email", "referee__email", "referral_code__code")

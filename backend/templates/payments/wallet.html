@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Ví LearnHub — LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <h1>Ví LearnHub của bạn</h1>
+
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <h2 style="margin-top: 0;">Số dư hiện tại</h2>
+      <p style="font-size: 2rem; font-weight: 800; color: #16a34a; margin: 0.5rem 0;">{{ wallet.balance }} VND</p>
+      <p style="color: #475569;">Dùng số dư ví để thanh toán nhanh các khóa học và combo.</p>
+    </article>
+
+    <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <h2 style="margin-top: 0;">Nạp tiền vào ví</h2>
+      <form method="post">
+        {% csrf_token %}
+        <label for="amount" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Số tiền nạp (VND)</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <input id="amount" name="amount" type="number" min="10000" step="1000" value="200000" required style="flex: 1; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          <button type="submit" class="button button-primary button-small">Tạo mã nạp NAP</button>
+        </div>
+      </form>
+    </article>
+  </div>
+
+  <section style="margin-top: 2rem;">
+    <h2>Lệnh nạp tiền gần đây</h2>
+    {% if topup_rows %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+        {% for row in topup_rows %}
+          <article style="padding: 1rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+            <p style="margin: 0;"><strong><code>{{ row.topup.topup_code }}</code></strong> — {{ row.topup.get_status_display }}</p>
+            <p style="margin: 0.25rem 0;">Số tiền: <strong>{{ row.topup.amount }} VND</strong></p>
+            {% if row.topup.status == "pending" %}
+              <img src="{{ row.qr_url }}" alt="QR nạp ví {{ row.topup.topup_code }}" style="max-width: 180px; width: 100%; margin: 0.5rem 0; border-radius: 8px; border: 1px solid #e2e8f0;">
+              {% if debug_mode %}
+                <form method="post" action="{% url 'payments:simulate_sepay_webhook' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="code" value="{{ row.topup.topup_code }}">
+                  <input type="hidden" name="amount" value="{{ row.topup.amount }}">
+                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <button type="submit" class="button button-small">Giả lập webhook nạp ví (DEBUG)</button>
+                </form>
+              {% endif %}
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color: #64748b;">Chưa có lệnh nạp tiền nào.</p>
+    {% endif %}
+  </section>
+
+  <section style="margin-top: 2rem;">
+    <h2>Lịch sử biến động ví</h2>
+    {% if transactions %}
+      <ul>
+        {% for tx in transactions %}
+          <li>
+            [{{ tx.created_at|date:"d/m/Y H:i" }}] <strong>{{ tx.get_transaction_type_display }}</strong>:
+            {{ tx.amount }} VND (Trước: {{ tx.balance_before }} → Sau: {{ tx.balance_after }}) · Mã: <code>{{ tx.reference_code }}</code>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="color: #64748b;">Chưa có biến động số dư nào.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

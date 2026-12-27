@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Combo &amp; Flash Sale — LearnHub{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 2rem 0;">
+  <h1>Ưu đãi Combo &amp; Flash Sale</h1>
+
+  {% if messages %}
+    <div style="margin: 1rem 0;">
+      {% for message in messages %}
+        <div role="alert" style="padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #2563eb;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <section style="margin-top: 1.5rem;">
+    <h2>Flash Sale đang diễn ra</h2>
+    {% if flash_sale_rows %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+        {% for row in flash_sale_rows %}
+          <article class="flash-sale-card" data-ends-at="{{ row.flash_sale.ends_at|date:'c' }}" data-original-price="{{ row.price_info.original_price }}" style="padding: 1.25rem; background: #fff; border: 1px solid #fecaca; border-radius: 12px;">
+            <div style="font-size: 0.85rem; font-weight: 700; color: #dc2626; margin-bottom: 0.25rem;">
+              FLASH SALE · Còn lại: <span class="countdown-timer">--:--:--</span>
+            </div>
+            <h3 style="margin: 0 0 0.5rem 0;">{{ row.course.title }}</h3>
+            <p class="price-display" style="margin: 0.5rem 0;">
+              <strong style="font-size: 1.2rem; color: #dc2626;">{{ row.price_info.effective_price }} VND</strong>
+              <del style="margin-left: 0.5rem; color: #94a3b8;">{{ row.price_info.original_price }} VND</del>
+            </p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color: #64748b;">Hiện chưa có chương trình Flash Sale nào đang diễn ra.</p>
+    {% endif %}
+  </section>
+
+  <section style="margin-top: 2.5rem;">
+    <h2>Combo khóa học tiết kiệm</h2>
+    {% if combos %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem;">
+        {% for combo in combos %}
+          <article style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
+            <h3 style="margin: 0 0 0.5rem 0;">{{ combo.title }}</h3>
+            {% if combo.description %}
+              <p style="color: #475569;">{{ combo.description }}</p>
+            {% endif %}
+            <ul style="padding-left: 1.25rem; margin: 0.75rem 0;">
+              {% for course in combo.courses.all %}
+                <li>{{ course.title }} ({{ course.price }} VND)</li>
+              {% endfor %}
+            </ul>
+            <p style="margin: 0.75rem 0;">
+              <strong style="font-size: 1.2rem; color: #2563eb;">{{ combo.combo_price }} VND</strong>
+              <del style="margin-left: 0.5rem; color: #94a3b8;">{{ combo.original_total_price }} VND</del>
+              <span style="margin-left: 0.5rem; color: #16a34a; font-weight: 600;">Tiết kiệm {{ combo.savings_amount }} VND</span>
+            </p>
+            {% if request.user.is_authenticated %}
+              <form method="post" action="{% url 'orders:buy_combo' slug=combo.slug %}">
+                {% csrf_token %}
+                <button type="submit" class="button button-primary button-small">Mua Combo ngay</button>
+              </form>
+            {% else %}
+              <a class="button button-primary button-small" href="{% url 'accounts:register' %}">Đăng nhập để mua Combo</a>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color: #64748b;">Hiện chưa có combo khóa học nào đang mở bán.</p>
+    {% endif %}
+  </section>
+</section>
+
+<script>
+  (function () {
+    const cards = document.querySelectorAll('.flash-sale-card[data-ends-at]');
+    function updateCountdowns() {
+      const now = Date.now();
+      cards.forEach((card) => {
+        const endsAt = Date.parse(card.dataset.endsAt);
+        const timerEl = card.querySelector('.countdown-timer');
+        const priceEl = card.querySelector('.price-display');
+        const diff = endsAt - now;
+        if (isNaN(endsAt) || diff <= 0) {
+          if (timerEl) timerEl.textContent = 'Đã kết thúc';
+          if (priceEl && card.dataset.originalPrice) {
+            priceEl.innerHTML = '<strong>' + card.dataset.originalPrice + ' VND</strong>';
+          }
+          return;
+        }
+        const hours = Math.floor(diff / 3600000);
+        const minutes = Math.floor((diff % 3600000) / 60000);
+        const seconds = Math.floor((diff % 60000) / 1000);
+        if (timerEl) {
+          timerEl.textContent =
+            String(hours).padStart(2, '0') + ':' +
+            String(minutes).padStart(2, '0') + ':' +
+            String(seconds).padStart(2, '0');
+        }
+      });
+    }
+    if (cards.length > 0) {
+      updateCountdowns();
+      setInterval(updateCountdowns, 1000);
+    }
+  })();
+</script>
+{% endblock %}

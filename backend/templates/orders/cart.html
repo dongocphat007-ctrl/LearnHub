@@ -23,7 +23,15 @@
           <article style="padding: 1rem; margin-bottom: 1rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
             <div>
               <h2 style="margin: 0 0 0.5rem 0; font-size: 1.1rem;">{{ row.course.title }}</h2>
-              <p style="margin: 0; color: #475569;"><strong>{{ row.unit_price }} VND</strong></p>
+              <p style="margin: 0; color: #475569;">
+                {% if row.price_info.is_flash_sale %}
+                  <strong style="color: #dc2626;">{{ row.price_info.effective_price }} VND</strong>
+                  <del style="margin-left: 0.5rem; color: #94a3b8;">{{ row.price_info.original_price }} VND</del>
+                  <span style="margin-left: 0.5rem; font-size: 0.85rem; color: #dc2626;">Flash Sale -{{ row.price_info.discount_percent }}%</span>
+                {% else %}
+                  <strong>{{ row.price_info.effective_price }} VND</strong>
+                {% endif %}
+              </p>
             </div>
             <form method="post" action="{% url 'orders:cart_remove' course_id=row.course.pk %}">
               {% csrf_token %}
@@ -35,9 +43,45 @@
 
       <aside style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
         <h2 style="margin-top: 0;">Tóm tắt thanh toán</h2>
-        <p style="font-size: 1.15rem; font-weight: 700;">Tổng thanh toán: {{ total_amount }} VND</p>
+
+        <form method="post" style="margin-bottom: 1rem;">
+          {% csrf_token %}
+          <label for="voucher_code" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Mã giảm giá (Voucher)</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input id="voucher_code" name="voucher_code" type="text" value="{{ applied_voucher_code }}" placeholder="Nhập mã voucher..." style="flex: 1; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <button type="submit" name="action" value="apply_voucher" class="button button-primary button-small">Áp dụng</button>
+          </div>
+          {% if applied_voucher_code %}
+            <button type="submit" name="action" value="remove_voucher" style="margin-top: 0.5rem; background: none; border: none; color: #dc2626; cursor: pointer; padding: 0;">Gỡ mã {{ applied_voucher_code }}</button>
+          {% endif %}
+        </form>
+
+        <dl style="margin: 1rem 0; line-height: 1.8;">
+          <div style="display: flex; justify-content: space-between;">
+            <dt>Tạm tính:</dt>
+            <dd style="margin: 0;">{{ pricing.subtotal_amount }} VND</dd>
+          </div>
+          {% if pricing.voucher_discount_amount > 0 %}
+            <div style="display: flex; justify-content: space-between; color: #16a34a;">
+              <dt>Giảm voucher ({{ pricing.voucher.code }}):</dt>
+              <dd style="margin: 0;">-{{ pricing.voucher_discount_amount }} VND</dd>
+            </div>
+          {% endif %}
+          {% if pricing.is_edu_eligible %}
+            <div style="display: flex; justify-content: space-between; color: #2563eb;">
+              <dt>Học bổng .edu.vn:</dt>
+              <dd style="margin: 0;">-{{ pricing.edu_discount_amount }} VND</dd>
+            </div>
+          {% endif %}
+          <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; border-top: 1px solid #e2e8f0; padding-top: 0.5rem; margin-top: 0.5rem;">
+            <dt>Tổng thanh toán:</dt>
+            <dd style="margin: 0;">{{ pricing.total_amount }} VND</dd>
+          </div>
+        </dl>
+
         <form method="post">
           {% csrf_token %}
+          <input type="hidden" name="voucher_code" value="{{ applied_voucher_code }}">
           <button type="submit" name="action" value="checkout" class="button button-primary" style="width: 100%;">Đặt hàng ngay</button>
         </form>
       </aside>
@@ -45,7 +89,7 @@
   {% else %}
     <div style="padding: 2rem; text-align: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">
       <p>Giỏ hàng của bạn đang trống.</p>
-      <a class="button button-primary" href="{% url 'ui:course_list' %}">Khám phá khóa học</a>
+      <a class="button button-primary" href="{% url 'orders:promotions' %}">Xem Combo &amp; Flash Sale</a>
     </div>
   {% endif %}
 </section>

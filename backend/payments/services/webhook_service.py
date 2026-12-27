@@ -2,7 +2,6 @@ from decimal import Decimal, InvalidOperation
 import hmac
 import os
 import re
-from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -10,33 +9,17 @@ from django.db import transaction
 from django.utils import timezone
 
 from orders.models import Order
-from orders.services.enrollment_adapter import ensure_enrollments_for_order
-from payments.models import Payment, PaymentReconciliationLog
+from payments.models import Payment, PaymentReconciliationLog, WalletTopUp
+from payments.services.wallet_service import process_topup_webhook
 from payments.signals import order_paid
 
 
+TOPUP_CODE_PATTERN = re.compile(r"\b(NAP[A-Za-z0-9]+)\b", re.IGNORECASE)
 ORDER_CODE_PATTERN = re.compile(r"\b(LH[A-Za-z0-9]+)\b", re.IGNORECASE)
 
 
-def build_vietqr_url(amount: Decimal, transfer_content: str) -> str:
-    bank_name = getattr(settings, "SEPAY_BANK_NAME", None) or os.getenv("SEPAY_BANK_NAME", "MBBank")
-    account_number = getattr(settings, "SEPAY_ACCOUNT_NUMBER", None) or os.getenv(
-        "SEPAY_ACCOUNT_NUMBER", "0000000000"
-    )
-    query = urlencode(
-        {
-            "bank": bank_name,
-            "acc": account_number,
-            "template": "compact",
-            "amount": str(int(Decimal(amount))),
-            "des": transfer_content,
-        }
-    )
-    return f"https://qr.sepay.vn/img?{query}"
-
-
 def verify_sepay_api_key(auth_header: str) -> bool:
-    """REQ-PAY-02: Verify `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>` in constant time."""
+    """Verify `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>` in constant time."""
     expected = getattr(settings, "SEPAY_WEBHOOK_API_KEY", None) or os.getenv(
         "SEPAY_WEBHOOK_API_KEY", ""
     )
@@ -49,8 +32,11 @@ def verify_sepay_api_key(auth_header: str) -> bool:
     return hmac.compare_digest(provided, expected)
 
 
-def extract_order_code(payload: dict) -> tuple[str, str]:
-    """Extract alphanumeric order code (`LH...`) from SePay payload."""
+def extract_transfer_code(payload: dict) -> tuple[str, str]:
+    """
+    Extract either a wallet topup code (`NAP...`) or order code (`LH...`)
+    from SePay webhook payload (`code` or `content`).
+    """
     candidates = [
         str(payload.get("code") or "").strip(),
         str(payload.get("content") or "").strip(),
@@ -59,17 +45,26 @@ def extract_order_code(payload: dict) -> tuple[str, str]:
     for text in candidates:
         if not text:
             continue
-        match = ORDER_CODE_PATTERN.search(text)
-        if match:
-            return ("order", match.group(1).upper())
+        topup_match = TOPUP_CODE_PATTERN.search(text)
+        if topup_match:
+            return ("topup", topup_match.group(1).upper())
+        order_match = ORDER_CODE_PATTERN.search(text)
+        if order_match:
+            return ("order", order_match.group(1).upper())
     fallback = next((text for text in candidates if text), "")
     return ("unknown", fallback[:64])
 
 
 def process_sepay_webhook(payload: dict) -> dict:
     """
-    REQ-PAY-02: Process incoming SePay webhook idempotently inside
-    transaction.atomic() + select_for_update().
+    Canonical SePay webhook processor used by BOTH the real webhook endpoint (REQ-PAY-02/03)
+    and the DEBUG=True simulator (REQ-PAY-04).
+    - Ignores outgoing transfers (`transferType != 'in'`).
+    - Deduplicates by `provider_transaction_id`.
+    - Handles wallet top-ups (`NAP...`) via `process_topup_webhook`.
+    - Matches order code (`LH...`) and exact amount inside transaction.atomic() + select_for_update().
+    - Flags underpayment, overpayment, expired order, or wrong content as `needs_reconciliation`
+      with a `PaymentReconciliationLog` entry.
     """
     if not isinstance(payload, dict):
         raise ValidationError("Payload webhook phải là đối tượng JSON.")
@@ -90,18 +85,31 @@ def process_sepay_webhook(payload: dict) -> dict:
     if received_amount <= 0:
         raise ValidationError("Số tiền giao dịch phải lớn hơn 0.")
 
-    if Payment.objects.filter(provider_transaction_id=provider_tx_id).exists():
-        return {"status": "duplicate", "provider_transaction_id": provider_tx_id}
+    if (
+        Payment.objects.filter(provider_transaction_id=provider_tx_id).exists()
+        or WalletTopUp.objects.filter(provider_transaction_id=provider_tx_id).exists()
+    ):
+        return {
+            "status": "duplicate",
+            "provider_transaction_id": provider_tx_id,
+        }
 
-    code_kind, extracted_code = extract_order_code(payload)
+    code_kind, extracted_code = extract_transfer_code(payload)
+    if code_kind == "topup":
+        return process_topup_webhook(payload, extracted_code, provider_tx_id)
+
     now = timezone.now()
-
     with transaction.atomic():
         if Payment.objects.filter(provider_transaction_id=provider_tx_id).exists():
-            return {"status": "duplicate", "provider_transaction_id": provider_tx_id}
+            return {
+                "status": "duplicate",
+                "provider_transaction_id": provider_tx_id,
+            }
 
         if code_kind != "order":
-            reason = f"Sai nội dung chuyển khoản: không tách được mã đơn hàng từ '{extracted_code}'."
+            reason = (
+                f"Sai nội dung chuyển khoản: không tách được mã đơn hàng từ '{extracted_code}'."
+            )
             payment = Payment.objects.create(
                 order=None,
                 provider=Payment.Provider.SEPAY,
@@ -238,6 +246,8 @@ def process_sepay_webhook(payload: dict) -> dict:
         order.status = Order.Status.PAID
         order.paid_at = now
         order.save(update_fields=["status", "paid_at", "updated_at"])
+
+        from orders.services.enrollment_adapter import ensure_enrollments_for_order
 
         ensure_enrollments_for_order(order)
 
