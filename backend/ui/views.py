@@ -119,7 +119,10 @@ for course in COURSES:
 
 def home(request):
     featured_courses = COURSES[:3]
-    learning_course = next(course for course in COURSES if course["progress"] > 0)
+    learning_course = next(
+        (course for course in COURSES if course["progress"] > 0),
+        COURSES[0] if COURSES else None,
+    )
     return render(
         request,
         "home.html",

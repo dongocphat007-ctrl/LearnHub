@@ -26,7 +26,11 @@
         <a href="{% url 'ui:course_list' %}#categories">Danh mục</a>
       </nav>
       <div class="header-actions">
-        <a class="text-link header-login" href="{% url 'ui:course_list' %}">Đăng nhập</a>
+        {% if request.user.is_authenticated %}
+          <span class="text-link header-login">{{ request.user.get_full_name|default:request.user.email }}</span>
+        {% else %}
+          <a class="text-link header-login" href="{% url 'accounts:register' %}">Đăng ký / Đăng nhập</a>
+        {% endif %}
         <a class="button button-primary button-small" href="{% url 'ui:course_list' %}">Khám phá ngay <span aria-hidden="true">↗</span></a>
       </div>
       <a class="mobile-menu" href="{% url 'ui:course_list' %}" aria-label="Mở danh sách khóa học">☰</a>

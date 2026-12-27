@@ -1,0 +1,58 @@
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from ui import views as ui_views
+
+User = get_user_model()
+
+
+class UiDiscoveryPagesTests(TestCase):
+    def test_home_renders_auth_link_for_anonymous_user(self):
+        response = self.client.get(reverse("ui:home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("accounts:register"))
+        self.assertContains(response, "Tiếp tục học")
+
+    def test_home_renders_authenticated_user_identity_in_header(self):
+        user = User.objects.create_user(
+            email="learner@learnhub.local",
+            password="StrongPassword123!",
+        )
+        self.client.force_login(user)
+        response = self.client.get(reverse("ui:home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "learner@learnhub.local")
+        self.assertNotContains(response, reverse("accounts:register"))
+
+    def test_home_handles_courses_without_progress_gracefully(self):
+        no_progress_courses = [{**course, "progress": 0} for course in ui_views.COURSES]
+        with patch.object(ui_views, "COURSES", no_progress_courses):
+            response = self.client.get(reverse("ui:home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["learning_course"]["id"], no_progress_courses[0]["id"])
+
+    def test_home_handles_empty_courses_without_crashing(self):
+        with patch.object(ui_views, "COURSES", []):
+            response = self.client.get(reverse("ui:home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.context["learning_course"])
+        self.assertContains(response, "Hiện chưa có khóa học nổi bật nào.")
+
+    def test_course_list_search_filter_and_pagination(self):
+        response = self.client.get(reverse("ui:course_list"), {"q": "Python", "price": "500-700"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["result_count"], 1)
+
+        empty_response = self.client.get(reverse("ui:course_list"), {"q": "khong-ton-tai-xyz"})
+        self.assertEqual(empty_response.status_code, 200)
+        self.assertEqual(empty_response.context["result_count"], 0)
+
+    def test_course_detail_happy_path_and_404(self):
+        ok_response = self.client.get(reverse("ui:course_detail", args=[1]))
+        self.assertEqual(ok_response.status_code, 200)
+
+        missing_response = self.client.get(reverse("ui:course_detail", args=[99999]))
+        self.assertEqual(missing_response.status_code, 404)
