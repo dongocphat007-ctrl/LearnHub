@@ -7,6 +7,7 @@ urlpatterns = [
     path("", include("ui.urls")),
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
+    path("notifications/", include("notifications.urls")),
 ]
 
 if settings.DEBUG:

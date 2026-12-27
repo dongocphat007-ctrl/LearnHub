@@ -15,7 +15,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "core.apps.CoreConfig",
     "accounts.apps.AccountsConfig",
+    "notifications.apps.NotificationsConfig",
     "courses.apps.CoursesConfig",
     "orders.apps.OrdersConfig",
     "payments.apps.PaymentsConfig",
@@ -38,6 +40,7 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        "notifications.context_processors.unread_notifications_count",
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"
@@ -83,4 +86,12 @@ GOOGLE_OAUTH_REDIRECT_URI = os.getenv(
     "GOOGLE_OAUTH_REDIRECT_URI",
     "http://127.0.0.1:8000/accounts/google/callback/",
 )
+
+AI_PROVIDER = os.getenv("AI_PROVIDER", "fallback")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+AI_DAILY_QUOTA = int(os.getenv("AI_DAILY_QUOTA", "20"))
+AI_REQUEST_TIMEOUT = int(os.getenv("AI_REQUEST_TIMEOUT", "15"))
 

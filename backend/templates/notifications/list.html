@@ -1,0 +1,79 @@
+{% load static %}
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thông báo | LearnHub</title>
+  <link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
+</head>
+<body class="min-h-screen bg-app text-main font-sans p-4 md:p-8">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <header class="bg-surface border border-border-subtle rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <a href="{% url 'ui:home' %}" class="w-10 h-10 rounded-lg bg-primary text-white flex items-center justify-center font-extrabold text-xl">L</a>
+        <div>
+          <h1 class="text-lg font-extrabold text-main">Thông báo LearnHub</h1>
+          <p class="text-xs text-secondary">Bạn có <strong>{{ unread_count }}</strong> thông báo chưa đọc.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'ui:home' %}" class="px-3 py-2 rounded-md border border-border-subtle text-xs font-bold text-main">Trang chủ</a>
+        <a href="{% url 'accounts:profile' %}" class="px-3 py-2 rounded-md border border-border-subtle text-xs font-bold text-main">Hồ sơ</a>
+        {% if unread_count > 0 %}
+          <form method="post" action="{% url 'notifications:mark_all_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="px-3 py-2 rounded-md bg-primary text-white text-xs font-bold">Đánh dấu tất cả đã đọc</button>
+          </form>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="space-y-2">
+        {% for message in messages %}
+          <p class="text-sm px-4 py-3 rounded-xl border border-border-subtle bg-surface text-main">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="flex items-center gap-2">
+      <a href="{% url 'notifications:list' %}" class="px-3.5 py-2 rounded-md text-xs font-bold border border-border-subtle {% if filter_mode == 'all' %}bg-primary text-white{% else %}bg-surface text-main{% endif %}">Tất cả</a>
+      <a href="{% url 'notifications:list' %}?filter=unread" class="px-3.5 py-2 rounded-md text-xs font-bold border border-border-subtle {% if filter_mode == 'unread' %}bg-primary text-white{% else %}bg-surface text-main{% endif %}">Chưa đọc ({{ unread_count }})</a>
+    </div>
+
+    <section class="space-y-3">
+      {% for item in notifications %}
+        <article class="bg-surface border border-border-subtle rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-surface-elevated text-secondary">{{ item.get_category_display }}</span>
+              {% if not item.is_read %}
+                <span class="text-xs font-bold text-primary">● Chưa đọc</span>
+              {% else %}
+                <span class="text-xs text-muted">Đã đọc</span>
+              {% endif %}
+              <span class="text-xs text-muted">{{ item.created_at|date:"d/m/Y H:i" }}</span>
+            </div>
+            <h2 class="text-sm font-extrabold text-main">{{ item.title }}</h2>
+            {% if item.message %}
+              <p class="text-xs text-secondary">{{ item.message }}</p>
+            {% endif %}
+          </div>
+          <form method="post" action="{% url 'notifications:mark_read' item.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="px-3.5 py-2 rounded-md text-xs font-bold {% if not item.is_read %}bg-primary text-white{% else %}border border-border-subtle text-main{% endif %}">
+              {% if item.link %}Xem chi tiết{% else %}Đánh dấu đã đọc{% endif %}
+            </button>
+          </form>
+        </article>
+      {% empty %}
+        <div class="bg-surface border border-border-subtle rounded-2xl p-8 text-center space-y-2">
+          <p class="text-sm font-bold text-main">Chưa có thông báo nào</p>
+          <p class="text-xs text-secondary">Khi có sự kiện thanh toán, duyệt khóa học, bình luận hoặc huy hiệu mới, thông báo sẽ xuất hiện tại đây.</p>
+        </div>
+      {% endfor %}
+    </section>
+  </div>
+</body>
+</html>

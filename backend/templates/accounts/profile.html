@@ -19,6 +19,7 @@
       </div>
       <div class="flex items-center gap-2">
         <a href="{% url 'ui:home' %}" class="px-3 py-2 rounded-md border border-border-subtle text-xs font-bold text-main">Trang chủ</a>
+        <a href="{% url 'notifications:list' %}" class="px-3 py-2 rounded-md border border-border-subtle text-xs font-bold text-main">Thông báo{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</a>
         {% if request.user.is_admin_role %}
           <a href="{% url 'accounts:admin_user_list' %}" class="px-3 py-2 rounded-md bg-primary text-white text-xs font-bold">Quản lý người dùng</a>
         {% endif %}
