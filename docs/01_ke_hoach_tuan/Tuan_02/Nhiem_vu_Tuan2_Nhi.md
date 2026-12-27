@@ -13,8 +13,9 @@
 
 ## 2. Kế hoạch chi tiết theo ngày
 
-- **Thứ Hai 28/12 — Thứ Ba 29/12 (`#27` — `REQ-COURSE-01`):**
-  - Viết `courses/services.py` (tạo/sửa khóa học, hàm `get_published_courses()`) và views/templates quản lý khóa học cho Giảng viên (áp dụng `role_required` khi Phát bàn giao 29/12).
+- **Thứ Hai 28/12 — Thứ Ba 29/12 (`#27` — `REQ-COURSE-01`, lưu ý `DEC-007`):**
+  - Viết `courses/services.py` (tạo/sửa khóa học, hàm `get_published_courses()`) và views/templates quản lý khóa học cho **Giảng viên thỉnh giảng** (áp dụng `role_required("instructor", "admin")` khi Phát bàn giao 29/12; dùng khung layout riêng LearnHub theo design tokens Quản lý văn bản, không lấy chức năng văn bản).
+  - Khi hiển thị thông tin giảng viên trên khóa học/trang quản lý, đọc từ `InstructorProfile` của Phát (**bằng cấp, trình độ, chứng chỉ, chuyên môn, số năm kinh nghiệm, tiểu sử**), KHÔNG gán phòng ban/chức vụ nhân viên công ty cho giảng viên.
   - Bảo đảm ownership ở backend: chỉ `course.instructor == request.user` mới sửa được (người khác trả 403); trạng thái mặc định `draft`; giá `>= 0`; bắt buộc đúng 1 `Category`; chặn sửa nội dung chính khi `status == pending_review`.
   - Mở PR `feature/courses-crud` vào `develop` kèm unit tests happy path & 403.
 - **Thứ Tư 30/12 — Thứ Năm 31/12 (`#28` — `REQ-COURSE-02`):**

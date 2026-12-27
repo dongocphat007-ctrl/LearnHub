@@ -3,6 +3,10 @@
 **Thời gian:** 28/12/2026–03/01/2027 *(lưu ý nghỉ Tết Dương lịch 01–03/01, ưu tiên bàn giao contract sớm trước 01/01)*
 **Mục tiêu:** Hoàn thiện toàn bộ lõi P1 end-to-end từ đăng ký/đăng nhập → tạo & duyệt khóa → tìm kiếm → mua hàng thanh toán QR/Webhook → học bài, làm quiz & đánh giá.
 
+> **Quy ước bắt buộc `DEC-007` (tránh làm lộn):**
+> - **Layout:** Chỉ lấy khung layout & design tokens từ bộ Quản lý văn bản cho **các trang riêng của LearnHub**, tuyệt đối không lấy nghiệp vụ/widget quản lý văn bản.
+> - **Đối tượng:** **Học viên (`student`)** là **nhân viên công ty** (có Phòng ban, Chức vụ); **Giảng viên (`instructor`)** là **giảng viên thỉnh giảng** công ty mời về (có Bằng cấp, Trình độ, Chứng chỉ, chuyên môn, số năm kinh nghiệm, tiểu sử — chi tiết tại `docs/learnhub/architecture/erd-user.md`).
+
 ## Demo cuối tuần (03/01/2027)
 
 Luồng E2E hoàn chỉnh trên PostgreSQL 16: Đăng ký/đăng nhập/phân quyền → Giảng viên tạo khóa & Admin duyệt → Học viên tìm kiếm bằng `SearchVector`, xem thử bài `is_preview`, thêm giỏ & thanh toán QR/Webhook cấp `Enrollment` → Vào học, đánh dấu hoàn thành, làm quiz & đánh giá.

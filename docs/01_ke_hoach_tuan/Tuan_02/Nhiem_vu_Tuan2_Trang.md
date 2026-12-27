@@ -17,8 +17,9 @@
   - Tạo app `backend/learning/`, đăng ký trong `settings.py`, định nghĩa model `Enrollment`, `LessonProgress`, `QuizAttempt`, `AttemptAnswer`, `CourseReview`, `Wishlist` khớp 100% ERD đã đồng bộ với `courses` của Nhi (`Course`, `Lesson`, `Quiz`, `Question`, `Choice`).
   - Tạo migration `learning.0001_initial`, đăng ký Django Admin, viết service `grant_enrollment(user, course)` (idempotent) và `get_progress_percent(user, course)` (trả `0` nếu khóa chưa có bài học).
   - **Mở PR `feature/learning-core-models` vào `develop` chậm nhất 30/12** để Hiếu gắn `Enrollment` vào Giỏ hàng & Webhook SePay.
-- **Thứ Năm 31/12 (`#42` — `REQ-UI-01`, `REQ-UI-02`, `REQ-UI-03`):**
-  - Thay mảng cứng `COURSES` trong `backend/ui/views.py` bằng `get_published_courses()` của Nhi.
+- **Thứ Năm 31/12 (`#42` — `REQ-UI-01`, `REQ-UI-02`, `REQ-UI-03`, lưu ý `DEC-007`):**
+  - **Quy chuẩn layout (`DEC-007`):** Chỉ kế thừa phong cách khung layout & design tokens từ bộ Quản lý văn bản (`src/styles/global.css`, `tailwind.config.js`) cho **các trang riêng của LearnHub** — tuyệt đối không bê menu/widget văn bản vào giao diện.
+  - Thay mảng cứng `COURSES` trong `backend/ui/views.py` bằng `get_published_courses()` của Nhi; ở trang chi tiết khóa học hiển thị thông tin **Giảng viên thỉnh giảng** từ `InstructorProfile` (bằng cấp, trình độ, chứng chỉ, kinh nghiệm, tiểu sử); thông tin học viên hiển thị đúng **nhân viên công ty (phòng ban, chức vụ)** từ `StudentProfile`.
   - Cài đặt tìm kiếm full-text PostgreSQL (`SearchVector('title', 'short_description', 'description')`), lọc danh mục/khoảng giá, phân trang và thông báo rỗng thân thiện; cập nhật link đăng nhập/đăng xuất trong `base.html` khớp `/accounts/login/` của Phát.
   - Mở PR `feature/ui-real-courses-search` vào `develop`.
 - **Thứ Sáu 01/01 — Thứ Bảy 02/01 (`#43` phần player & `#44` — `REQ-LEARN-02`, `REQ-LEARN-03`):**

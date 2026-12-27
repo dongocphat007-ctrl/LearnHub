@@ -19,8 +19,11 @@
   - Hoàn thiện `REQ-AUTH-01`–`04`: đăng nhập/đăng xuất (`/accounts/login/`, `/accounts/logout/`, thông báo lỗi chung không lộ email tồn tại, chặn tài khoản `is_active=False`, điều hướng theo vai trò), quên/đặt lại mật khẩu qua email có hạn **30 phút** dùng 1 lần, mật khẩu tối thiểu 8 ký tự.
   - Bàn giao `role_required` + `403.html` & `404.html`; cập nhật link `"Đăng nhập"` trong `base.html` trỏ sang `/accounts/login/` (phối hợp với Trang).
   - Mở PR `feature/accounts-auth-core` vào `develop` kèm unit tests cho login sai, user bị khóa, reset hết hạn/dùng lại và 403/404.
-- **Thứ Tư 30/12 (`#4` — P1):**
-  - Triển khai `REQ-AUTH-06`–`07`: trang xem & sửa hồ sơ (họ tên, SĐT, avatar JPG/PNG `<= 2MB`, khóa sửa email/role) và trang Admin quản lý user (tìm theo tên/email, khóa/mở khóa, đổi role, chặn Admin tự khóa/hạ quyền chính mình).
+- **Thứ Tư 30/12 (`#4` — P1, áp dụng chặt `DEC-007`):**
+  - Tạo migration `accounts.0003_+` chốt 3 vai trò chuẩn (`admin`, `instructor`, `student`) và 4 bảng hồ sơ theo `docs/learnhub/architecture/erd-user.md`:
+    - `Department` + `Position` + `StudentProfile` cho **Học viên (nhân viên công ty: mã nhân viên, phòng ban, chức vụ, đơn vị/lớp)**.
+    - `InstructorProfile` cho **Giảng viên thỉnh giảng (mã giảng viên, bằng cấp, trình độ, chứng chỉ, chuyên ngành, số năm kinh nghiệm, đơn vị công tác gốc, tiểu sử, portfolio, xác minh)**.
+  - Triển khai `REQ-AUTH-06`–`07`: trang xem & sửa hồ sơ hiển thị đúng form theo vai trò (Học viên hiện phòng ban/chức vụ; Giảng viên hiện bằng cấp/trình độ/chứng chỉ/kinh nghiệm; avatar JPG/PNG `<= 2MB`, khóa sửa email/role) và trang Admin quản lý user/phòng ban/chức vụ/giảng viên thỉnh giảng (chặn Admin tự khóa/hạ quyền chính mình).
   - Mở PR `feature/accounts-profile-admin` vào `develop`.
 - **Thứ Năm 31/12 — Thứ Sáu 01/01 (`REQ-AI-01` & `#3`):**
   - Dựng app `core` với `ask_ai(prompt, system=None)` (key lấy từ `.env`, timeout, quota/ngày, cache DB/Django cache, fallback không văng 500) để Nhi và Trang sẵn sàng dùng ngay đầu Tuần 3.

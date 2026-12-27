@@ -10,6 +10,7 @@ Không để AI hoặc thành viên tự suy đoán các điểm xung đột. Nh
 | DEC-004 | Kế hoạch ghi Gemini hoặc OpenAI; SRS không chọn provider/model. | Quota, chi phí, secrets, privacy/fallback. | Chưa chốt provider cụ thể; dùng abstraction `core/ai_service.py::ask_ai()`, key từ `.env`, có quota/cache/fallback. |
 | DEC-005 | Kế hoạch ghi tổng 32 chức năng nhưng bảng truy vết ghi 33; SRS có 71 REQ (34 Must, 32 Should, 5 Could). | Scope và nghiệm thu. | **Đã áp dụng:** Dùng mã `REQ-*` trong SRS và 44 GitHub Issues làm nguồn truy vết chuẩn. |
 | DEC-006 | Trễ tiến độ so với lịch 10 tuần ban đầu; cần nén toàn bộ phần còn lại xuống **3 tuần**. | Milestones GitHub, toàn bộ 44 issues, lịch bàn giao contract, đóng băng tính năng & báo cáo. | **Đã chốt (Phát — 27/12/2026):** Xem decision record chi tiết bên dưới. |
+| DEC-007 | Làm rõ phạm vi tái sử dụng layout từ hệ thống Quản lý văn bản và mô hình đối tượng Học viên vs Giảng viên để các thành viên không làm lộn. | Giao diện `ui`/`templates`, model `accounts` (`Department`, `Position`, `StudentProfile`, `InstructorProfile`), hiển thị hồ sơ giảng viên/học viên ở `courses`/`learning`/`orders`. | **Đã chốt (Phát — 27/12/2026):** Xem decision record chi tiết bên dưới. |
 
 ---
 
@@ -30,6 +31,26 @@ Tác động tới REQ, tuần, code và demo:
 - Giữ nguyên 71 mã REQ và acceptance của SRS; thực hiện nghiêm ngặt thứ tự ưu tiên P1 → P2 → P3.
 - Cập nhật đồng bộ: GitHub Milestones (`Week 1`–`Week 4`), 44 GitHub Issues, `Ke_hoach_3_tuan_con_lai.md`, `TIEN_DO_DU_AN.md`, `Tuan_02`–`Tuan_04/` (12 phiếu nhiệm vụ), 12 file `EPIC-*.md`, `Ma_tran_phan_cong.md`.
 - Nếu cuối Week 3 (10/01) hoặc giữa Week 4 có đầu việc P3 chưa kịp trước hạn đóng băng 14/01, ưu tiên giữ ổn định P1/P2 cho bản demo 17/01/2027.
+Ngày áp dụng: 27/12/2026
+```
+
+```text
+ID: DEC-007
+Câu hỏi: Quy ước tái sử dụng layout Quản lý văn bản và phân biệt mô hình Học viên vs Giảng viên trong LearnHub như thế nào để 4 thành viên không làm lộn?
+Người chốt / ngày: Đỗ Ngọc Phát (nhóm trưởng) / 27/12/2026
+Lựa chọn và lý do:
+1. Quy chuẩn Layout (từ dự án Quản lý văn bản / TLBM):
+   - CHỈ kế thừa phong cách giao diện, design tokens (`src/styles/global.css`, `tailwind.config.js`), khung trang riêng (Header, Sidebar, Card, Form, Auth card, Floating AI box).
+   - TUYỆT ĐỐI KHÔNG lấy bất kỳ nghiệp vụ, dữ liệu, menu hay widget nào của Quản lý văn bản (văn bản đến/đi, lịch công tác văn bản, tài liệu mật...) đưa vào LearnHub. Mỗi chức năng LearnHub xây trang riêng phục vụ đào tạo trực tuyến.
+2. Phân biệt rõ 3 vai trò & mô hình đối tượng người dùng:
+   - Học viên (`student`): Là NHÂN VIÊN / CÁN BỘ NỘI BỘ TRONG CÔNG TY. Gắn với `StudentProfile` gồm **Phòng ban (`Department`)**, **Chức vụ (`Position`)**, mã nhân viên/học viên (`employee_code`), lớp/nhóm học (nếu có).
+   - Giảng viên (`instructor`): Là GIẢNG VIÊN THỈNH GIẢNG do công ty mời từ bên ngoài về giảng dạy (KHÔNG gắn phòng ban/chức vụ nội bộ như nhân viên công ty). Gắn với `InstructorProfile` gồm: mã giảng viên (`instructor_code`), **Bằng cấp (`degree`)**, **Trình độ / Chức danh (`qualification`)**, **Chứng chỉ chuyên môn/sư phạm (`certificates`)**, **Chuyên ngành (`specialty`)**, **Số năm kinh nghiệm (`years_of_experience`)**, **Đơn vị công tác gốc (`organization`)**, **Tiểu sử & thông tin liên hệ (`bio`, `phone`, `portfolio_url`, `avatar`)**.
+   - Quản trị viên (`admin`): Quản lý tài khoản, phòng ban, chức vụ, hồ sơ giảng viên thỉnh giảng, duyệt khóa học, đối soát giao dịch và duyệt rút tiền giảng viên.
+Tác động tới REQ, tuần, code và demo:
+- Phát (`#2`, `#4`, Tuần 2): Xây dựng `Department`, `Position`, `StudentProfile` (nhân viên công ty) và `InstructorProfile` (giảng viên thỉnh giảng) trong `backend/accounts/`; tách form/hồ sơ hiển thị theo đúng vai trò.
+- Nhi (`#27`–`#30`, `#33`, `#37`): Khi hiển thị thông tin giảng viên trên khóa học/dashboard, lấy từ `InstructorProfile` (bằng cấp, trình độ, chứng chỉ, kinh nghiệm, tiểu sử), không hiển thị nhầm phòng ban/chức vụ công ty.
+- Trang (`#42`–`#45`, `#46`, `#49`, `#52`): Xây dựng trang riêng LearnHub theo design tokens & layout Quản lý văn bản (không lấy tính năng văn bản); hồ sơ học viên/chứng chỉ hiển thị đúng thông tin nhân viên công ty (phòng ban, chức vụ).
+- Hiếu (`#12`–`#21`): Người mua khóa là Học viên (nhân viên công ty), người nhận thu nhập 70% (bên Nhi) là Giảng viên thỉnh giảng.
 Ngày áp dụng: 27/12/2026
 ```
 

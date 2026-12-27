@@ -1,51 +1,86 @@
-# ERD khởi đầu cho tài khoản LearnHub
+# ERD Tài khoản, Học viên (nhân viên công ty) & Giảng viên thỉnh giảng (LearnHub)
+
+> **Quy chuẩn bắt buộc theo `DEC-007` (27/12/2026):** Không để thành viên làm lộn đối tượng người dùng!
+> - **Học viên (`student`)** là **nhân viên / cán bộ nội bộ trong công ty** → gắn với **Phòng ban (`Department`)** và **Chức vụ (`Position`)**.
+> - **Giảng viên (`instructor`)** là **giảng viên thỉnh giảng công ty mời từ bên ngoài về dạy** → KHÔNG gắn phòng ban/chức vụ nội bộ, mà có hồ sơ chuyên môn riêng gồm **bằng cấp, trình độ, chứng chỉ, chuyên ngành, số năm kinh nghiệm, đơn vị công tác gốc, tiểu sử & thông tin liên hệ**.
+> - **Quản trị viên (`admin`)** quản trị toàn hệ thống, danh mục phòng ban/chức vụ, hồ sơ giảng viên thỉnh giảng, duyệt khóa học và đối soát giao dịch.
+
+## 1. Sơ đồ ERD chuẩn (chốt triển khai Tuần 2 — app `accounts`)
 
 ```mermaid
 erDiagram
+    USER ||--o| STUDENT_PROFILE : "has (role=student)"
+    USER ||--o| INSTRUCTOR_PROFILE : "has (role=instructor)"
+    DEPARTMENT ||--o{ STUDENT_PROFILE : "contains"
+    POSITION ||--o{ STUDENT_PROFILE : "assigns"
+
     USER {
         bigint id PK
         varchar email UK
         varchar password_hash
         varchar first_name
         varchar last_name
-        varchar role
+        varchar phone
+        varchar avatar
+        varchar role "admin|instructor|student (T1 tạm: staff)"
         boolean is_active
         boolean is_staff
         boolean is_superuser
         datetime date_joined
     }
-```
 
-`role` đồng nhất với layout: `admin` (Quản trị viên tối cao) và `staff` (Cán bộ nhân viên). Đăng ký công khai mặc định là `staff`; chỉ tài khoản đặc quyền được cấp `admin` qua cấu hình quản trị. Django lưu mật khẩu đã băm trong cột `password`; không lưu mật khẩu thuần. Email duy nhất là định danh đăng nhập. `is_staff`/`is_superuser` là cờ quyền truy cập Django admin, tách biệt với role nghiệp vụ trong layout.
+    DEPARTMENT {
+        bigint id PK
+        varchar code UK
+        varchar name UK
+        text description
+    }
 
-## Thiết kế ba vai trò cho LearnHub
+    POSITION {
+        bigint id PK
+        varchar code UK
+        varchar name UK
+        text description
+    }
 
-| Giá trị | Tên hiển thị | Phạm vi dự kiến |
-|---|---|---|
-| `admin` | Quản trị viên | Quản lý tài khoản, hệ thống và duyệt nội dung. |
-| `instructor` | Giảng viên | Soạn khóa học, bài học và quiz. |
-| `student` | Học viên | Có hồ sơ học viên, phòng ban và chức vụ nếu có; theo dõi lớp, khóa học và tiến độ. |
-
-Đây là thiết kế đích. Model hiện vẫn lưu `admin` và `staff`; form đăng ký hiện gán `staff`. Khi triển khai thiết kế mới, tài khoản đăng ký thông thường dự kiến là `student`.
-
-## Thông tin tổ chức của học viên
-
-Hồ sơ của cả ba nhóm có thể ghi nhận phòng ban và chức vụ. Học viên đang làm việc tại một đơn vị có thể có chức vụ như Chuyên viên hoặc Trưởng phòng. Nếu không có, hai thông tin này có thể để trống. Lớp và mã học viên được ghi trong hồ sơ học viên.
-
-```mermaid
-erDiagram
-    DEPARTMENT o|--o{ PERSON_PROFILE : "phòng ban"
-    POSITION o|--o{ PERSON_PROFILE : "chức vụ"
-    PERSON_PROFILE ||--o| STUDENT_PROFILE : "hồ sơ học viên"
-    PERSON_PROFILE ||--o| INSTRUCTOR_PROFILE : "hồ sơ giảng viên"
     STUDENT_PROFILE {
-        string student_code
-        string class_name
+        bigint id PK
+        bigint user_id FK "UK -> accounts.User"
+        varchar employee_code UK "Mã nhân viên / học viên công ty"
+        bigint department_id FK "nullable -> Department"
+        bigint position_id FK "nullable -> Position"
+        varchar work_unit "Đơn vị / chi nhánh / lớp đào tạo"
+        date joined_company_date "nullable"
     }
+
     INSTRUCTOR_PROFILE {
-        string instructor_code
-        string specialty
+        bigint id PK
+        bigint user_id FK "UK -> accounts.User"
+        varchar instructor_code UK "Mã giảng viên thỉnh giảng"
+        varchar degree "Bằng cấp (Cử nhân, Thạc sĩ, Tiến sĩ...)"
+        varchar qualification "Trình độ / Chức danh (Chuyên gia, Giảng viên chính, PGS.TS...)"
+        text certificates "Chứng chỉ chuyên môn / sư phạm (AWS, PMP, IELTS...)"
+        varchar specialty "Chuyên ngành / lĩnh vực giảng dạy"
+        smallint years_of_experience "Số năm kinh nghiệm (>= 0)"
+        varchar organization "Đơn vị công tác gốc (ngoài công ty)"
+        text bio "Tiểu sử & thông tin giới thiệu giảng viên"
+        varchar portfolio_url "Link hồ sơ / LinkedIn / Website"
+        boolean is_verified "Admin xác minh hồ sơ thỉnh giảng"
     }
 ```
 
-Sơ đồ mô tả thiết kế dự kiến, với mỗi hồ sơ có tối đa một phòng ban và một chức vụ.
+## 2. Quy ước chuyển đổi từ Tuần 1 sang Tuần 2
+
+- **Hiện trạng Tuần 1 (migration `accounts.0001_initial`, `0002_alter_user_role`):** `User` đăng nhập bằng `email` (`username = None`), mật khẩu băm trong `password`, hiện đang lưu tạm 2 giá trị `admin` và `staff` (đăng ký công khai mặc định `staff`).
+- **Chuẩn hóa đầu Tuần 2 (`#2`, `#4` — Phát owner migration `accounts.0003_+`):**
+  - Mở rộng 3 vai trò chuẩn: `admin` (Quản trị viên), `instructor` (Giảng viên thỉnh giảng), `student` (Học viên — nhân viên công ty; đăng ký công khai mặc định `student`, migrate dữ liệu `staff` cũ sang `student`).
+  - Tạo 4 bảng hồ sơ `Department`, `Position`, `StudentProfile`, `InstructorProfile` trong `backend/accounts/`.
+  - `is_staff`/`is_superuser` là cờ quyền truy cập Django Admin, tách biệt với `role` nghiệp vụ.
+
+## 3. Bảng nhắc nhanh chống làm lộn cho cả 4 thành viên
+
+| Vai trò | Là ai? | Thông tin bắt buộc hiển thị / lưu | Tuyệt đối KHÔNG làm lộn |
+|---|---|---|---|
+| **Học viên (`student`)** | Nhân viên / cán bộ nội bộ trong công ty | Họ tên, email, SĐT, avatar, **Mã nhân viên**, **Phòng ban**, **Chức vụ** | Không gán bằng cấp/hồ sơ thỉnh giảng hay quyền tạo khóa học. |
+| **Giảng viên (`instructor`)** | Chuyên gia / giảng viên **thỉnh giảng** công ty mời về dạy | Họ tên, email, SĐT, avatar, **Mã giảng viên**, **Bằng cấp**, **Trình độ**, **Chứng chỉ**, **Chuyên ngành**, **Số năm kinh nghiệm**, **Đơn vị công tác gốc**, **Tiểu sử** | Không bắt nhập phòng ban/chức vụ nội bộ của công ty như học viên. |
+| **Quản trị viên (`admin`)** | Quản trị hệ thống / bộ phận đào tạo | Quản lý tài khoản, phòng ban, chức vụ, xác minh giảng viên thỉnh giảng, duyệt khóa, đối soát, duyệt payout | Không tự khóa hoặc tự hạ quyền chính mình (`REQ-AUTH-07`). |

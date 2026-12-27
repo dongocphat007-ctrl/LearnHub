@@ -26,8 +26,12 @@
 
 ---
 
-## 3. Quy tắc kỷ luật trong 3 tuần nước rút
+## 3. Quy tắc kỷ luật & Quy ước nghiệp vụ (`DEC-006`, `DEC-007`)
 
-1. **Ưu tiên bắt buộc:** **P1 → P2 → P3** (`#9`, `#21`, `#39`, `#40` là P3 — chỉ triển khai khi toàn bộ P1 và P2 cùng nhánh đã xanh test).
-2. **Đóng băng tính năng cuối ngày `14/01/2027`:** Từ `15/01` đến `17/01/2027` chỉ sửa lỗi regression, hoàn thiện báo cáo đồ án và tổng duyệt demo.
-3. **Tra cứu chi tiết từng tuần:** [Tuan_01/README.md](./Tuan_01/README.md) · [Tuan_02/README.md](./Tuan_02/README.md) · [Tuan_03/README.md](./Tuan_03/README.md) · [Tuan_04/README.md](./Tuan_04/README.md) · [TIEN_DO_DU_AN.md](./TIEN_DO_DU_AN.md).
+1. **Quy ước giao diện (`DEC-007`):** Chỉ lấy **khung layout và design tokens** từ dự án Quản lý văn bản (`src/styles/global.css`, `tailwind.config.js`) cho **từng trang riêng của LearnHub** — **KHÔNG** bê bất kỳ nghiệp vụ/widget/menu quản lý văn bản nào vào LearnHub.
+2. **Quy ước người dùng (`DEC-007`, không làm lộn):**
+   - **Học viên (`student`)** = nhân viên trong công ty (có **Phòng ban**, **Chức vụ**, mã nhân viên).
+   - **Giảng viên (`instructor`)** = giảng viên **thỉnh giảng** công ty mời từ bên ngoài về (có **Bằng cấp**, **Trình độ**, **Chứng chỉ**, chuyên môn, kinh nghiệm, đơn vị công tác gốc, tiểu sử — xem [erd-user.md](../learnhub/architecture/erd-user.md)).
+3. **Ưu tiên bắt buộc:** **P1 → P2 → P3** (`#9`, `#21`, `#39`, `#40` là P3 — chỉ triển khai khi toàn bộ P1 và P2 cùng nhánh đã xanh test).
+4. **Đóng băng tính năng cuối ngày `14/01/2027`:** Từ `15/01` đến `17/01/2027` chỉ sửa lỗi regression, hoàn thiện báo cáo đồ án và tổng duyệt demo.
+5. **Tra cứu chi tiết từng tuần:** [Tuan_01/README.md](./Tuan_01/README.md) · [Tuan_02/README.md](./Tuan_02/README.md) · [Tuan_03/README.md](./Tuan_03/README.md) · [Tuan_04/README.md](./Tuan_04/README.md) · [TIEN_DO_DU_AN.md](./TIEN_DO_DU_AN.md).
