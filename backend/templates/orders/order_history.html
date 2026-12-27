@@ -42,6 +42,8 @@
               <a class="button button-small" href="{% url 'orders:order_detail' order_code=order.order_code %}">Chi tiết</a>
               {% if order.status == "pending" %}
                 <a class="button button-primary button-small" href="{% url 'payments:order_payment' order_code=order.order_code %}">Thanh toán QR / Ví</a>
+              {% elif order.status == "paid" %}
+                <a class="button button-primary button-small" href="{% url 'payments:order_invoice_pdf' order_code=order.order_code %}">Tải hóa đơn PDF</a>
               {% endif %}
             </div>
           </div>

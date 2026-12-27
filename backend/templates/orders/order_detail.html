@@ -35,6 +35,9 @@
         <p>Học bổng .edu.vn: -{{ order.edu_discount_amount }} VND</p>
       {% endif %}
       <p style="font-size: 1.2rem; font-weight: 700;">Tổng thanh toán: {{ order.total_amount }} VND</p>
+      {% if order.status == "paid" %}
+        <a class="button button-primary button-small" href="{% url 'payments:order_invoice_pdf' order_code=order.order_code %}">Tải hóa đơn PDF</a>
+      {% endif %}
     </article>
 
     <aside style="padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;">

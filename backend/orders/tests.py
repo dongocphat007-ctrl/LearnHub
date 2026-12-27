@@ -2,6 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
@@ -14,6 +15,7 @@ from orders.models import (
     CartItem,
     Combo,
     FlashSale,
+    GiftCode,
     Order,
     OrderItem,
     Referral,
@@ -24,6 +26,11 @@ from orders.services.cart_service import (
     add_course_to_cart,
     get_cart_summary,
     remove_course_from_cart,
+)
+from orders.services.gift_service import (
+    GiftCodeError,
+    create_gift_order,
+    redeem_gift_code,
 )
 from orders.services.order_service import (
     create_combo_order,
@@ -520,3 +527,76 @@ class OrderCheckoutAndHistoryTests(TestCase):
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.EXPIRED)
         self.assertEqual(expire_overdue_orders(user=self.user_a), 0)
+
+
+class GiftCodeTests(TestCase):
+    def setUp(self):
+        self.purchaser = User.objects.create_user(
+            email="gifter@gmail.com",
+            password="StrongPassword123!",
+        )
+        self.recipient = User.objects.create_user(
+            email="friend@gmail.com",
+            password="StrongPassword123!",
+        )
+        self.instructor = User.objects.create_user(
+            email="gift_gv@learnhub.vn",
+            password="StrongPassword123!",
+        )
+        self.category = Category.objects.create(name="Cloud")
+        self.course = Course.objects.create(
+            category=self.category,
+            instructor=self.instructor,
+            title="Docker & Kubernetes",
+            price=Decimal("490000"),
+            status=Course.Status.PUBLISHED,
+        )
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_gift_code_lifecycle_single_use_and_no_enrollment_before_redeem(self):
+        order_enrollments = []
+        single_enrollments = []
+
+        order, gift = create_gift_order(
+            self.purchaser,
+            self.course,
+            self.recipient.email,
+            note="Chúc bạn học tốt!",
+        )
+        self.assertEqual(gift.status, GiftCode.Status.PENDING_PAYMENT)
+
+        # Unpaid gift code cannot be redeemed
+        with self.assertRaises(GiftCodeError):
+            redeem_gift_code(self.recipient, gift.code)
+
+        # Pay gift order via wallet -> activates gift code + sends email,
+        # but MUST NOT grant Enrollment to purchaser or recipient before redemption!
+        Wallet.objects.create(user=self.purchaser, balance=Decimal("1000000"))
+        with override_settings(
+            LEARNHUB_ENROLLMENT_GRANTER=lambda o: order_enrollments.append(o.order_code) or 1,
+            LEARNHUB_SINGLE_ENROLLMENT_GRANTER=lambda u, cid: single_enrollments.append((u.pk, cid)) or True,
+        ):
+            with self.captureOnCommitCallbacks(execute=True):
+                pay_order_with_wallet(self.purchaser, order)
+
+            gift.refresh_from_db()
+            self.assertEqual(gift.status, GiftCode.Status.ACTIVE)
+            self.assertIsNotNone(gift.email_sent_at)
+            # Email sent to recipient with gift code
+            self.assertEqual(len(mail.outbox), 1)
+            self.assertEqual(mail.outbox[0].to, [self.recipient.email])
+            self.assertIn(gift.code, mail.outbox[0].body)
+            # Unredeemed gift code has granted ZERO enrollments
+            self.assertEqual(order_enrollments, [])
+            self.assertEqual(single_enrollments, [])
+
+            # Recipient redeems gift code -> grants Enrollment exactly once
+            redeemed = redeem_gift_code(self.recipient, gift.code)
+            self.assertEqual(redeemed.status, GiftCode.Status.REDEEMED)
+            self.assertEqual(redeemed.recipient_user, self.recipient)
+            self.assertEqual(single_enrollments, [(self.recipient.pk, self.course.pk)])
+
+            # Re-using the same gift code a 2nd time MUST fail
+            with self.assertRaises(GiftCodeError):
+                redeem_gift_code(self.purchaser, gift.code)
+            self.assertEqual(len(single_enrollments), 1)

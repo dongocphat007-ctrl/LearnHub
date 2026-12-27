@@ -7,7 +7,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
@@ -16,10 +16,16 @@ from django.views.decorators.http import require_POST
 from orders.models import Order
 from orders.services.order_service import expire_order_if_overdue
 from payments.models import Payment, PaymentReconciliationLog
+from payments.services.invoice_service import generate_invoice_pdf
 from payments.services.reconciliation_service import (
     approve_reconciliation,
     is_admin_user,
     reject_reconciliation,
+)
+from payments.services.report_service import (
+    export_payments_to_xlsx,
+    filter_payments,
+    get_revenue_series,
 )
 from payments.services.wallet_service import (
     build_vietqr_url,
@@ -336,3 +342,120 @@ def pay_order_with_wallet_view(request, order_code):
     except ValidationError as exc:
         messages.error(request, _extract_error_message(exc))
     return redirect("orders:order_detail", order_code=order.order_code)
+
+
+@login_required
+def order_invoice_pdf_view(request, order_code):
+    """
+    REQ-PAY-08: Download invoice PDF for a PAID order.
+    - Non-owner non-admin -> HTTP 403.
+    - Non-paid order -> HTTP 400.
+    """
+    order = get_object_or_404(
+        Order.objects.select_related("user", "voucher").prefetch_related("items"),
+        order_code=order_code,
+    )
+    try:
+        pdf_bytes = generate_invoice_pdf(order, request.user)
+    except ValidationError as exc:
+        return HttpResponse(_extract_error_message(exc), status=400, content_type="text/plain; charset=utf-8")
+
+    response = HttpResponse(pdf_bytes, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="invoice-{order.order_code}.pdf"'
+    return response
+
+
+@login_required
+def admin_transactions_view(request):
+    """REQ-PAY-09: Admin-only payment transaction history with status/method/date filters."""
+    if not is_admin_user(request.user):
+        raise PermissionDenied("Chỉ Quản trị viên mới được xem lịch sử giao dịch.")
+
+    status = request.GET.get("status", "").strip()
+    method = request.GET.get("method", "").strip()
+    provider = request.GET.get("provider", "").strip()
+    date_from = request.GET.get("date_from", "").strip()
+    date_to = request.GET.get("date_to", "").strip()
+
+    payments = filter_payments(
+        status=status,
+        method=method,
+        provider=provider,
+        date_from=date_from,
+        date_to=date_to,
+    )
+
+    return render(
+        request,
+        "payments/admin_transactions.html",
+        {
+            "payments": payments,
+            "status_choices": Payment.Status.choices,
+            "selected_status": status,
+            "selected_method": method,
+            "selected_provider": provider,
+            "date_from": date_from,
+            "date_to": date_to,
+            "export_querystring": request.GET.urlencode(),
+        },
+    )
+
+
+@login_required
+def admin_transactions_export_view(request):
+    """REQ-PAY-09: Admin-only Excel (.xlsx) export matching the exact active filters."""
+    if not is_admin_user(request.user):
+        raise PermissionDenied("Chỉ Quản trị viên mới được xuất Excel lịch sử giao dịch.")
+
+    payments = filter_payments(
+        status=request.GET.get("status", ""),
+        method=request.GET.get("method", ""),
+        provider=request.GET.get("provider", ""),
+        date_from=request.GET.get("date_from", ""),
+        date_to=request.GET.get("date_to", ""),
+    )
+    xlsx_bytes = export_payments_to_xlsx(payments)
+    response = HttpResponse(
+        xlsx_bytes,
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = 'attachment; filename="learnhub-transactions.xlsx"'
+    return response
+
+
+@login_required
+def admin_revenue_dashboard_view(request):
+    """REQ-PAY-10: Admin-only Chart.js revenue dashboard (day/week/month, net of refunds)."""
+    if not is_admin_user(request.user):
+        raise PermissionDenied("Chỉ Quản trị viên mới được xem biểu đồ doanh thu.")
+
+    period = request.GET.get("period", "day").strip().lower()
+    if period not in {"day", "week", "month"}:
+        period = "day"
+    revenue_data = get_revenue_series(
+        period=period,
+        date_from=request.GET.get("date_from", ""),
+        date_to=request.GET.get("date_to", ""),
+    )
+    return render(
+        request,
+        "payments/revenue_dashboard.html",
+        {
+            "selected_period": period,
+            "revenue_data": revenue_data,
+        },
+    )
+
+
+@login_required
+def admin_revenue_data_view(request):
+    """REQ-PAY-10: Admin-only JSON data endpoint for Chart.js."""
+    if not is_admin_user(request.user):
+        raise PermissionDenied("Chỉ Quản trị viên mới được truy cập dữ liệu doanh thu.")
+
+    data = get_revenue_series(
+        period=request.GET.get("period", "day"),
+        date_from=request.GET.get("date_from", ""),
+        date_to=request.GET.get("date_to", ""),
+    )
+    return JsonResponse(data, status=200)

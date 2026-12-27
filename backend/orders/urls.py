@@ -13,5 +13,7 @@ urlpatterns = [
     path("promotions/", views.promotions_view, name="promotions"),
     path("combos/<slug:slug>/buy/", views.buy_combo_view, name="buy_combo"),
     path("referral/", views.referral_view, name="referral"),
+    path("gift/", views.gift_purchase_view, name="gift_purchase"),
+    path("gift/redeem/", views.gift_redeem_view, name="gift_redeem"),
     path("<str:order_code>/", views.order_detail_view, name="order_detail"),
 ]

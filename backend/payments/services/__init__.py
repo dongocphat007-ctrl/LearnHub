@@ -1,7 +1,16 @@
+from payments.services.invoice_service import (
+    can_download_invoice,
+    generate_invoice_pdf,
+)
 from payments.services.reconciliation_service import (
     approve_reconciliation,
     is_admin_user,
     reject_reconciliation,
+)
+from payments.services.report_service import (
+    export_payments_to_xlsx,
+    filter_payments,
+    get_revenue_series,
 )
 from payments.services.wallet_service import (
     InsufficientWalletBalanceError,
@@ -25,10 +34,15 @@ __all__ = [
     "WalletError",
     "approve_reconciliation",
     "build_vietqr_url",
+    "can_download_invoice",
     "create_topup_request",
+    "export_payments_to_xlsx",
     "extract_transfer_code",
+    "filter_payments",
+    "generate_invoice_pdf",
     "generate_topup_code",
     "get_or_create_wallet",
+    "get_revenue_series",
     "is_admin_user",
     "pay_order_with_wallet",
     "process_sepay_webhook",
