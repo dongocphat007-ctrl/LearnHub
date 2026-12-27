@@ -101,7 +101,8 @@ erDiagram
 ## Ràng buộc & quy ước
 - `COURSE.price`: thống nhất đơn vị **VND nguyên** (`DecimalField(max_digits=12, decimal_places=0)`) kèm check `price >= 0`.
 - `COURSE.status`: mặc định `draft` (`REQ-COURSE-01`); `pending_review` / `published` / `rejected` (`rejection_reason`) / `archived` phục vụ `REQ-COURSE-03` & `REQ-COURSE-04`.
-- `TOPIC`: unique theo `(course, name)`; `QUESTION.topic` cho phép `NULL` (`REQ-RADAR-01`) và kiểm tra cùng `course` trong `clean()`.
+- `CATEGORY.slug`, `COURSE.slug`: tự sinh từ tên/tiêu đề tiếng Việt và tự thêm hậu tố `-2`, `-3`, ... nếu trùng để tránh `IntegrityError`.
+- `TOPIC`: unique theo `(course, name)` (`uniq_topic_course_name`) và `(course, slug)` (`uniq_topic_course_slug`), tự chống trùng `slug` trong phạm vi từng khóa học; `QUESTION.topic` cho phép `NULL` (`REQ-RADAR-01`) và kiểm tra cùng `course` trong `clean()`.
 - `QUIZ.pass_score`: check `0..100`; `QUIZ.lesson` cho phép `NULL` và kiểm tra cùng `course` trong `clean()`.
 - `QUESTION.points`: check `>= 1`.
 - `COURSE.instructor`: FK tới `settings.AUTH_USER_MODEL` (`accounts.User`, đăng nhập bằng `email`, `username = None`).
