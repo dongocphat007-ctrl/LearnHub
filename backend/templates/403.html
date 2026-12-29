@@ -1,21 +1,18 @@
-{% load static %}
-<!doctype html>
-<html lang="vi" data-theme="light">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>403 — Không có quyền truy cập | LearnHub</title>
-  <link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
-</head>
-<body class="min-h-screen bg-app flex items-center justify-center p-6 font-sans">
-  <main class="max-w-md w-full bg-surface border border-border-subtle rounded-2xl p-8 text-center shadow-lg space-y-4">
-    <p class="text-sm font-extrabold text-danger">403 · KHÔNG CÓ QUYỀN TRUY CẬP</p>
-    <h1 class="text-2xl font-extrabold text-main">Bạn không được phép mở trang này</h1>
-    <p class="text-sm text-secondary">{{ message|default:"Vai trò hiện tại của bạn không đủ quyền truy cập chức năng này." }}</p>
-    <div class="flex justify-center gap-3 pt-2">
-      <a href="{% url 'ui:home' %}" class="px-4 py-2.5 rounded-md bg-primary text-white text-sm font-bold">Về trang chủ</a>
-      <a href="{% url 'accounts:profile' %}" class="px-4 py-2.5 rounded-md border border-border-subtle text-main text-sm font-bold">Xem hồ sơ</a>
+{% extends "base.html" %}
+{% block title %}403 — Không có quyền truy cập | LearnHub{% endblock %}
+{% block page_heading %}Lỗi 403{% endblock %}
+{% block page_subheading %}Truy cập bị từ chối{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-14">
+  <main class="bg-surface border border-border-subtle rounded-2xl p-8 text-center shadow-lg space-y-4">
+    <div class="text-4xl font-extrabold text-danger">403</div>
+    <h1 class="text-xl font-extrabold text-main">Bạn không có quyền truy cập trang này</h1>
+    <p class="text-sm text-secondary">Tài khoản hiện tại không đủ vai trò để thực hiện thao tác này. Vui lòng quay lại trang chủ hoặc đăng nhập bằng tài khoản có quyền phù hợp.</p>
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      <a href="{% url 'ui:home' %}" class="px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-bold">Về trang chủ</a>
+      <a href="{% url 'accounts:login' %}" class="px-4 py-2.5 rounded-lg border border-border-subtle text-sm font-bold text-main">Đổi tài khoản</a>
     </div>
   </main>
-</body>
-</html>
+</div>
+{% endblock %}

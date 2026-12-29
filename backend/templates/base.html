@@ -1,60 +1,304 @@
 {% load static %}
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f1f4f9">
-  <title>{% block title %}LearnHub — Học điều mới, mở lối tương lai{% endblock %}</title>
+  <title>{% block title %}LearnHub — Hệ thống đào tạo trực tuyến{% endblock %}</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('learnhub-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
   <link rel="stylesheet" href="{% static 'css/learnhub.css' %}">
   {% block extra_head %}{% endblock %}
+  <style>
+    .lh-shell-sidebar { width: 260px; transition: width 180ms ease, transform 200ms ease; }
+    .lh-shell-sidebar.is-collapsed { width: 72px; }
+    .lh-shell-sidebar.is-collapsed .lh-nav-label,
+    .lh-shell-sidebar.is-collapsed .lh-nav-section-title,
+    .lh-shell-sidebar.is-collapsed .lh-brand-text,
+    .lh-shell-sidebar.is-collapsed .lh-nav-badge-full { display: none; }
+    .lh-shell-sidebar.is-collapsed .lh-nav-link { justify-content: center; padding-left: 0; padding-right: 0; }
+    .lh-shell-sidebar.is-collapsed .lh-sidebar-head { justify-content: center; }
+    @media (max-width: 1023px) {
+      .lh-shell-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        width: 268px !important;
+        transform: translateX(-100%);
+      }
+      .lh-shell-sidebar.is-mobile-open { transform: translateX(0); }
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen bg-app text-main font-sans antialiased">
   <a class="skip-link" href="#main-content">Đến nội dung chính</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="{% url 'ui:home' %}" aria-label="LearnHub — Trang chủ">
-        <span class="brand-mark" aria-hidden="true">L</span>
-        <span>learn<span class="brand-accent">hub</span><small>HỌC ĐỂ TIẾN XA</small></span>
-      </a>
-      <nav class="main-nav" aria-label="Điều hướng chính">
-        <a href="{% url 'ui:home' %}" class="{% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">Trang chủ</a>
-        <a href="{% url 'ui:course_list' %}" class="{% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' %}is-active{% endif %}">Khóa học</a>
-        <a href="{% url 'ui:course_list' %}#categories">Danh mục</a>
-      </nav>
-      <div class="header-actions">
-        {% if request.user.is_authenticated %}
-          <span class="text-link header-login">{{ request.user.get_full_name|default:request.user.email }}</span>
-        {% else %}
-          <a class="text-link header-login" href="{% url 'accounts:register' %}">Đăng ký / Đăng nhập</a>
-        {% endif %}
-        <a class="button button-primary button-small" href="{% url 'ui:course_list' %}">Khám phá ngay <span aria-hidden="true">↗</span></a>
-      </div>
-      <a class="mobile-menu" href="{% url 'ui:course_list' %}" aria-label="Mở danh sách khóa học">☰</a>
-    </div>
-  </header>
 
-  <main id="main-content">
-    {% block content %}{% endblock %}
-  </main>
+  <!-- Mobile backdrop -->
+  <div id="lh-sidebar-backdrop" class="fixed inset-0 bg-backdrop z-40 hidden lg:hidden" aria-hidden="true"></div>
 
-  <footer class="site-footer">
-    <div class="container footer-main">
-      <div class="footer-brand-block">
-        <a class="brand footer-brand" href="{% url 'ui:home' %}">
-          <span class="brand-mark" aria-hidden="true">L</span>
-          <span>learn<span class="brand-accent">hub</span><small>HỌC ĐỂ TIẾN XA</small></span>
+  <div class="min-h-screen flex bg-app text-main">
+    <!-- LEFT SIDEBAR (Khung vỏ AppSidebar từ layout cũ — 100% menu LearnHub, Admin giữ lại Phân quyền) -->
+    <aside id="lh-sidebar" class="lh-shell-sidebar shrink-0 bg-sidebar border-r border-border-subtle flex flex-col select-none" aria-label="Điều hướng chính LearnHub">
+      <!-- Brand / Collapse head -->
+      <div class="lh-sidebar-head h-16 px-4 border-b border-border-subtle flex items-center justify-between gap-2 shrink-0">
+        <a href="{% url 'ui:home' %}" class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0" aria-hidden="true">L</span>
+          <div class="lh-brand-text min-w-0">
+            <div class="text-sm font-extrabold text-main leading-tight truncate">LearnHub</div>
+            <div class="text-[11px] font-bold text-primary leading-tight truncate">Đào tạo trực tuyến</div>
+          </div>
         </a>
-        <p>Nền tảng học trực tuyến giúp bạn phát triển kỹ năng và tự tin bước tới mục tiêu mới.</p>
+        <button id="lh-mobile-close" type="button" class="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-secondary hover:text-main hover:bg-surface-hover cursor-pointer" aria-label="Đóng menu">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <div class="footer-column"><h2>Khám phá</h2><a href="{% url 'ui:course_list' %}">Tất cả khóa học</a><a href="{% url 'ui:course_list' %}?category=Lập%20trình">Lập trình</a><a href="{% url 'ui:course_list' %}?category=Thiết%20kế">Thiết kế</a></div>
-      <div class="footer-column"><h2>LearnHub</h2><a href="{% url 'ui:home' %}#about">Về chúng tôi</a><a href="{% url 'ui:home' %}#instructors">Trở thành giảng viên</a><a href="{% url 'ui:home' %}#help">Trung tâm trợ giúp</a></div>
-      <div class="footer-column footer-contact"><h2>Kết nối</h2><a href="mailto:hello@learnhub.vn">hello@learnhub.vn</a><span>Học tập linh hoạt, mỗi ngày</span><div class="social-links" aria-label="Mạng xã hội"><a href="{% url 'ui:home' %}" aria-label="Facebook">f</a><a href="{% url 'ui:home' %}" aria-label="LinkedIn">in</a><a href="{% url 'ui:home' %}" aria-label="YouTube">▶</a></div></div>
+
+      <!-- Navigation links -->
+      <nav class="flex-1 overflow-y-auto px-2.5 py-4 space-y-5" aria-label="Danh mục trang LearnHub">
+        <div class="space-y-1">
+          <div class="lh-nav-section-title px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted">Học tập</div>
+
+          <a href="{% url 'ui:home' %}" title="Trang chủ" class="lh-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors {% if request.resolver_match.url_name == 'home' %}bg-primary-subtle text-primary border border-primary-border{% else %}text-secondary hover:text-main hover:bg-surface-hover{% endif %}">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+            <span class="lh-nav-label truncate">Trang chủ</span>
+          </a>
+
+          <a href="{% url 'ui:course_list' %}" title="Danh sách khóa học" class="lh-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' %}bg-primary-subtle text-primary border border-primary-border{% else %}text-secondary hover:text-main hover:bg-surface-hover{% endif %}">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span class="lh-nav-label truncate">Khóa học</span>
+          </a>
+
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'notifications:list' %}" title="Thông báo" class="lh-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors {% if request.resolver_match.app_name == 'notifications' %}bg-primary-subtle text-primary border border-primary-border{% else %}text-secondary hover:text-main hover:bg-surface-hover{% endif %}">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="lh-nav-label flex-1 truncate">Thông báo</span>
+              {% if unread_notifications_count %}
+                <span class="lh-nav-badge-full px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary text-white">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </a>
+
+            <a href="{% url 'accounts:profile' %}" title="Hồ sơ cá nhân" class="lh-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors {% if request.resolver_match.url_name == 'profile' %}bg-primary-subtle text-primary border border-primary-border{% else %}text-secondary hover:text-main hover:bg-surface-hover{% endif %}">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+              <span class="lh-nav-label truncate">Hồ sơ cá nhân</span>
+            </a>
+          {% endif %}
+        </div>
+
+        {% if request.user.is_authenticated and request.user.is_admin_role %}
+          <div class="space-y-1 pt-2 border-t border-border-subtle">
+            <div class="lh-nav-section-title px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted">Quản trị &amp; Phân quyền</div>
+
+            <a href="{% url 'accounts:admin_user_list' %}" title="Phân quyền & Tài khoản" class="lh-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors {% if request.resolver_match.url_name == 'admin_user_list' %}bg-primary-subtle text-primary border border-primary-border{% else %}text-secondary hover:text-main hover:bg-surface-hover{% endif %}">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="lh-nav-label truncate">Phân quyền &amp; Tài khoản</span>
+            </a>
+
+            <a href="{% url 'accounts:admin_user_list' %}#org-directory" title="Phòng ban & Chức vụ" class="lh-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-secondary hover:text-main hover:bg-surface-hover transition-colors">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span class="lh-nav-label truncate">Phòng ban &amp; Chức vụ</span>
+            </a>
+
+            <a href="/admin/" title="Django Admin" class="lh-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-secondary hover:text-main hover:bg-surface-hover transition-colors">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span class="lh-nav-label truncate">Django Admin</span>
+            </a>
+          </div>
+        {% endif %}
+      </nav>
+
+      <!-- Sidebar footer toggle (Thu gọn / Mở rộng giống AppSidebar cũ) -->
+      <div class="p-2.5 border-t border-border-subtle hidden lg:block">
+        <button id="lh-sidebar-toggle" type="button" class="lh-nav-link w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-secondary hover:text-main hover:bg-surface-hover transition-colors cursor-pointer" title="Thu gọn / mở rộng thanh điều hướng">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          <span class="lh-nav-label truncate">Thu gọn thanh bên</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE COLUMN (AppHeader + Main + AppFooter) -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+      <!-- TOP HEADER (Khung AppHeader từ layout cũ) -->
+      <header class="h-16 px-4 sm:px-6 bg-header border-b border-border-subtle flex items-center justify-between gap-3 sticky top-0 z-30 backdrop-blur-md shrink-0">
+        <!-- Left: Mobile menu trigger & Quick page title -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="lh-mobile-open" type="button" class="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-secondary hover:text-main hover:bg-surface-hover cursor-pointer" aria-label="Mở menu điều hướng">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-main truncate">{% block page_heading %}LearnHub{% endblock %}</div>
+            <div class="hidden sm:block text-[11px] text-muted truncate">{% block page_subheading %}Hệ thống đào tạo trực tuyến{% endblock %}</div>
+          </div>
+        </div>
+
+        <!-- Right: Notification Bell + Theme Switcher + User Menu / Auth -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'notifications:list' %}" class="relative w-9 h-9 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover flex items-center justify-center text-secondary hover:text-main transition-colors" title="Thông báo" aria-label="Thông báo">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              {% if unread_notifications_count %}
+                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold flex items-center justify-center">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </a>
+          {% endif %}
+
+          <!-- Theme Selector (1-chạm Sáng / Tối theo ThemeSelector.tsx cũ) -->
+          <button id="lh-theme-toggle" type="button" class="relative w-9 h-9 rounded-lg border border-warning-border bg-warning-subtle flex items-center justify-center transition-all cursor-pointer" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+            <svg id="lh-icon-sun" class="w-4 h-4 text-warning-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="lh-icon-moon" class="w-4 h-4 text-info hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          {% if request.user.is_authenticated %}
+            <!-- User Dropdown -->
+            <div class="relative">
+              <button id="lh-user-menu-btn" type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover transition-colors cursor-pointer" aria-expanded="false" aria-haspopup="true">
+                <span class="w-7 h-7 rounded-md bg-primary text-white text-xs font-extrabold flex items-center justify-center uppercase">{{ request.user.email|slice:":1" }}</span>
+                <div class="hidden md:block text-left leading-tight max-w-[170px]">
+                  <div class="text-xs font-bold text-main truncate">{{ request.user.get_full_name|default:request.user.email }}</div>
+                  <div class="text-[10px] text-muted truncate">{{ request.user.get_role_display }}</div>
+                </div>
+                <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+
+              <div id="lh-user-dropdown" class="hidden absolute right-0 mt-2 w-60 rounded-xl border border-border-subtle bg-surface-elevated shadow-lg p-1.5 z-50">
+                <div class="px-3 py-2 border-b border-border-subtle mb-1">
+                  <div class="text-xs font-bold text-main truncate">{{ request.user.get_full_name|default:request.user.email }}</div>
+                  <div class="text-[11px] text-secondary truncate">{{ request.user.email }}</div>
+                  <div class="text-[11px] font-semibold text-primary mt-0.5">{{ request.user.get_role_display }}</div>
+                </div>
+                <a href="{% url 'accounts:profile' %}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-main hover:bg-surface-hover">Hồ sơ cá nhân</a>
+                <a href="{% url 'notifications:list' %}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-main hover:bg-surface-hover">Thông báo{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</a>
+                {% if request.user.is_admin_role %}
+                  <a href="{% url 'accounts:admin_user_list' %}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-primary hover:bg-surface-hover">Phân quyền &amp; Tài khoản</a>
+                {% endif %}
+                <form method="post" action="{% url 'accounts:logout' %}" class="mt-1 pt-1 border-t border-border-subtle">
+                  {% csrf_token %}
+                  <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-danger hover:bg-danger-subtle cursor-pointer">Đăng xuất</button>
+                </form>
+              </div>
+            </div>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="px-3 py-2 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover text-xs font-bold text-main transition-colors">Đăng nhập</a>
+            <a href="{% url 'accounts:register' %}" class="px-3 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition-colors">Đăng ký</a>
+          {% endif %}
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main id="main-content" class="flex-1 min-w-0 bg-app">
+        {% if messages %}
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 space-y-2">
+            {% for message in messages %}
+              <p class="text-xs sm:text-sm px-4 py-3 rounded-xl border border-border-subtle bg-surface text-main shadow-xs">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+
+      <!-- FOOTER (Khung AppFooter từ layout cũ, thương hiệu LearnHub) -->
+      <footer class="app-footer px-6 py-3 border-t border-border-subtle bg-surface text-xs text-muted flex flex-wrap justify-between items-center gap-3 select-none">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-md bg-primary text-white text-xs font-extrabold flex items-center justify-center" aria-hidden="true">L</span>
+          <strong class="text-main">LearnHub</strong>
+          <span class="hidden sm:inline">— Nền tảng bán &amp; học khóa học trực tuyến</span>
+        </div>
+        <div>© {% now "Y" %} LearnHub · Django + PostgreSQL 16</div>
+      </footer>
     </div>
-    <div class="container footer-bottom"><span>© {% now "Y" %} LearnHub. Học điều mới, mở lối tương lai.</span><div><a href="{% url 'ui:home' %}">Điều khoản</a><a href="{% url 'ui:home' %}">Quyền riêng tư</a></div></div>
-  </footer>
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var sidebar = document.getElementById('lh-sidebar');
+      var backdrop = document.getElementById('lh-sidebar-backdrop');
+      var desktopToggle = document.getElementById('lh-sidebar-toggle');
+      var mobileOpen = document.getElementById('lh-mobile-open');
+      var mobileClose = document.getElementById('lh-mobile-close');
+      var themeBtn = document.getElementById('lh-theme-toggle');
+      var sunIcon = document.getElementById('lh-icon-sun');
+      var moonIcon = document.getElementById('lh-icon-moon');
+      var userBtn = document.getElementById('lh-user-menu-btn');
+      var userDropdown = document.getElementById('lh-user-dropdown');
+
+      function syncThemeUI() {
+        var isDark = html.getAttribute('data-theme') === 'dark';
+        if (sunIcon && moonIcon) {
+          sunIcon.classList.toggle('hidden', isDark);
+          moonIcon.classList.toggle('hidden', !isDark);
+        }
+        if (themeBtn) {
+          themeBtn.className = isDark
+            ? 'relative w-9 h-9 rounded-lg border border-info-border bg-info-subtle flex items-center justify-center transition-all cursor-pointer'
+            : 'relative w-9 h-9 rounded-lg border border-warning-border bg-warning-subtle flex items-center justify-center transition-all cursor-pointer';
+        }
+      }
+      syncThemeUI();
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          html.setAttribute('data-theme', next);
+          try { localStorage.setItem('learnhub-theme', next); } catch (e) {}
+          syncThemeUI();
+        });
+      }
+
+      try {
+        if (localStorage.getItem('learnhub-sidebar-collapsed') === '1' && sidebar) {
+          sidebar.classList.add('is-collapsed');
+        }
+      } catch (e) {}
+
+      if (desktopToggle && sidebar) {
+        desktopToggle.addEventListener('click', function () {
+          sidebar.classList.toggle('is-collapsed');
+          try {
+            localStorage.setItem('learnhub-sidebar-collapsed', sidebar.classList.contains('is-collapsed') ? '1' : '0');
+          } catch (e) {}
+        });
+      }
+
+      function closeMobileMenu() {
+        if (sidebar) sidebar.classList.remove('is-mobile-open');
+        if (backdrop) backdrop.classList.add('hidden');
+      }
+      if (mobileOpen && sidebar && backdrop) {
+        mobileOpen.addEventListener('click', function () {
+          sidebar.classList.add('is-mobile-open');
+          backdrop.classList.remove('hidden');
+        });
+      }
+      if (mobileClose) mobileClose.addEventListener('click', closeMobileMenu);
+      if (backdrop) backdrop.addEventListener('click', closeMobileMenu);
+
+      if (userBtn && userDropdown) {
+        userBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var hidden = userDropdown.classList.toggle('hidden');
+          userBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+        });
+        document.addEventListener('click', function () {
+          userDropdown.classList.add('hidden');
+          userBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

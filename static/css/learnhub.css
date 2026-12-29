@@ -1,19 +1,46 @@
 :root {
   color-scheme: light;
-  --lh-canvas: #f1f4f9;
-  --lh-surface: #fff;
-  --lh-primary: #3b82f6;
-  --lh-primary-hover: #2563eb;
-  --lh-ink: #0f172a;
-  --lh-muted: #64748b;
-  --lh-secondary: #475569;
-  --lh-border: #e2e8f0;
-  --lh-green: #10b981;
+  --lh-canvas: var(--bg-app, #f1f4f9);
+  --lh-surface: var(--bg-surface, #fff);
+  --lh-primary: var(--color-primary, #3b82f6);
+  --lh-primary-hover: var(--color-primary-hover, #2563eb);
+  --lh-ink: var(--text-main, #0f172a);
+  --lh-muted: var(--text-muted, #64748b);
+  --lh-secondary: var(--text-secondary, #475569);
+  --lh-border: var(--border-subtle, #e2e8f0);
+  --lh-green: var(--color-success, #10b981);
   --lh-radius: 18px;
-  --lh-shadow: 0 10px 30px rgba(15, 23, 42, .07);
+  --lh-shadow: var(--shadow-md, 0 10px 30px rgba(15, 23, 42, .07));
   font-family: "Be Vietnam Pro", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+[data-theme='dark'] .section-courses,
+[data-theme='dark'] .learning-section,
+[data-theme='dark'] .trust-strip {
+  background: var(--bg-app);
+  border-color: var(--border-subtle);
+}
+[data-theme='dark'] .course-card,
+[data-theme='dark'] .learning-progress-card,
+[data-theme='dark'] .detail-panel,
+[data-theme='dark'] .detail-side-card,
+[data-theme='dark'] .purchase-card,
+[data-theme='dark'] .hero-search,
+[data-theme='dark'] .catalog-search,
+[data-theme='dark'] .floating-note,
+[data-theme='dark'] .benefit-grid article,
+[data-theme='dark'] .category-filter select,
+[data-theme='dark'] .button-outline {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+[data-theme='dark'] .learning-banner {
+  background: var(--bg-surface-elevated);
 }
 
 * { box-sizing: border-box; }

@@ -5,6 +5,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}LearnHub{% endblock %}</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('learnhub-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
 </head>
 <body class="min-h-screen w-full flex flex-col items-center justify-start md:justify-center pt-8 pb-8 px-3 sm:px-4 md:p-6 bg-app bg-auth-backdrop relative font-sans">
