@@ -74,6 +74,7 @@ class Command(BaseCommand):
         specs = [
             ("STAFF", "Chuyên viên", "Nhân viên chuyên môn thuộc các phòng ban."),
             ("LEAD", "Trưởng nhóm", "Phụ trách điều phối nhóm công việc."),
+            ("HEAD", "Trưởng phòng", "Quản lý phòng ban và phát triển đội ngũ."),
             ("MANAGER", "Quản lý bộ phận", "Quản lý vận hành và đào tạo bộ phận."),
         ]
         result = {}

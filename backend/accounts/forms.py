@@ -1,8 +1,8 @@
 from django import forms
-from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm, UserCreationForm
+from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
 
 from .models import Department, InstructorProfile, Position, StudentProfile, User
-from .services import ensure_role_profile, normalize_email, validate_avatar_upload
+from .services import normalize_email, validate_avatar_upload
 
 INPUT_CLASSES = (
     "w-full px-3.5 py-2.5 rounded-md border border-border-subtle bg-surface "
@@ -17,67 +17,60 @@ def _apply_input_classes(form: forms.BaseForm) -> None:
         field.widget.attrs["class"] = f"{existing} {INPUT_CLASSES}".strip()
 
 
-class RegisterForm(UserCreationForm):
+class AdminCreateUserForm(forms.Form):
+    """Form cho Quản trị viên cấp tài khoản mới và gán vai trò / phòng ban / chức vụ."""
+
+    email = forms.EmailField(label="Email tài khoản (*)")
+    password = forms.CharField(
+        label="Mật khẩu cấp ban đầu (>= 8 ký tự) (*)",
+        min_length=8,
+        widget=forms.PasswordInput(attrs={"placeholder": "Tối thiểu 8 ký tự"}),
+    )
+    last_name = forms.CharField(max_length=150, required=False, label="Họ")
+    first_name = forms.CharField(max_length=150, required=False, label="Tên")
+    phone = forms.CharField(max_length=20, required=False, label="Số điện thoại")
+    role = forms.ChoiceField(
+        choices=User.Role.choices,
+        initial=User.Role.STUDENT,
+        label="Vai trò được cấp (*)",
+    )
+    employee_code = forms.CharField(
+        max_length=50,
+        required=False,
+        label="Mã nhân viên (nếu là Học viên công ty)",
+    )
     department = forms.ModelChoiceField(
         queryset=Department.objects.all(),
         required=False,
-        label="Phòng ban (tùy chọn)",
+        label="Phòng ban (Học viên)",
         empty_label="-- Chọn phòng ban --",
     )
     position = forms.ModelChoiceField(
         queryset=Position.objects.all(),
         required=False,
-        label="Chức vụ (tùy chọn)",
+        label="Chức vụ hiện tại (Học viên)",
         empty_label="-- Chọn chức vụ --",
     )
-    employee_code = forms.CharField(
-        max_length=50,
+    degree = forms.CharField(
+        max_length=120,
         required=False,
-        label="Mã nhân viên (tùy chọn)",
+        label="Bằng cấp (nếu là Giảng viên thỉnh giảng)",
     )
-
-    class Meta:
-        model = User
-        fields = ("email", "first_name", "last_name", "phone")
-        labels = {
-            "email": "Email",
-            "first_name": "Tên",
-            "last_name": "Họ",
-            "phone": "Số điện thoại",
-        }
+    specialty = forms.CharField(
+        max_length=200,
+        required=False,
+        label="Chuyên ngành (Giảng viên thỉnh giảng)",
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _apply_input_classes(self)
-        self.fields["password1"].label = "Mật khẩu"
-        self.fields["password2"].label = "Nhập lại mật khẩu"
 
     def clean_email(self):
         email = normalize_email(self.cleaned_data["email"])
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("Email này đã được đăng ký.")
+            raise forms.ValidationError("Email này đã tồn tại trong hệ thống.")
         return email
-
-    def clean_employee_code(self):
-        code = (self.cleaned_data.get("employee_code") or "").strip()
-        if code and StudentProfile.objects.filter(employee_code__iexact=code).exists():
-            raise forms.ValidationError("Mã nhân viên này đã tồn tại trong hệ thống.")
-        return code
-
-    def save(self, commit=True):
-        user = super().save(commit=False)
-        user.email = normalize_email(user.email)
-        user.role = User.Role.STUDENT
-        if commit:
-            user.save()
-            profile = ensure_role_profile(user)
-            if isinstance(profile, StudentProfile):
-                code = self.cleaned_data.get("employee_code") or None
-                profile.employee_code = code
-                profile.department = self.cleaned_data.get("department")
-                profile.position = self.cleaned_data.get("position")
-                profile.save()
-        return user
 
 
 class LoginForm(forms.Form):
@@ -87,6 +80,9 @@ class LoginForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _apply_input_classes(self)
+        self.fields["email"].widget.attrs["placeholder"] = "Nhập email được cấp..."
+        self.fields["password"].widget.attrs["placeholder"] = "Nhập mật khẩu..."
+        self.fields["password"].widget.attrs["class"] += " pr-10"
 
 
 class LearnHubPasswordResetForm(PasswordResetForm):
@@ -220,6 +216,7 @@ class DepartmentForm(forms.ModelForm):
         model = Department
         fields = ("code", "name", "description")
         labels = {"code": "Mã phòng ban", "name": "Tên phòng ban", "description": "Mô tả"}
+        widgets = {"description": forms.Textarea(attrs={"rows": 2})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -231,6 +228,7 @@ class PositionForm(forms.ModelForm):
         model = Position
         fields = ("code", "name", "description")
         labels = {"code": "Mã chức vụ", "name": "Tên chức vụ", "description": "Mô tả"}
+        widgets = {"description": forms.Textarea(attrs={"rows": 2})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

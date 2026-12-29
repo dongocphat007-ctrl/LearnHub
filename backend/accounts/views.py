@@ -16,17 +16,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-from django.views.generic import CreateView, TemplateView
 
 from .decorators import role_required
 from .forms import (
+    AdminCreateUserForm,
     DepartmentForm,
     InstructorProfileForm,
     LearnHubPasswordResetForm,
     LearnHubSetPasswordForm,
     LoginForm,
     PositionForm,
-    RegisterForm,
     StudentProfileForm,
     UserProfileForm,
 )
@@ -40,6 +39,7 @@ from .oauth import (
 from .services import (
     AccountLockedError,
     AuthenticationFailed,
+    admin_create_user,
     admin_update_user,
     authenticate_user,
     ensure_role_profile,
@@ -59,18 +59,19 @@ def _safe_next_url(request, candidate: str | None) -> str | None:
     return None
 
 
-class RegisterView(CreateView):
-    form_class = RegisterForm
-    template_name = "accounts/register.html"
-
-    def form_valid(self, form):
-        self.object = form.save()
-        messages.success(self.request, "Tạo tài khoản học viên thành công.")
-        return redirect("accounts:register_complete")
-
-
-class RegistrationCompleteView(TemplateView):
-    template_name = "accounts/register_complete.html"
+def register_disabled_view(request):
+    """Chặn tự đăng ký công khai: chỉ Quản trị viên được phép cấp tài khoản mới."""
+    return render(
+        request,
+        "403.html",
+        {
+            "message": (
+                "Học viên không được tự tạo tài khoản. "
+                "Vui lòng liên hệ Quản trị viên để được cấp tài khoản và phân quyền học tập."
+            )
+        },
+        status=403,
+    )
 
 
 def login_view(request):
@@ -159,7 +160,7 @@ def google_oauth_callback(request):
 
     try:
         userinfo = exchange_code_for_userinfo(request.GET.get("code", ""))
-        user, created = resolve_google_oauth_user(
+        user, _ = resolve_google_oauth_user(
             email=userinfo.get("email", ""),
             google_sub=userinfo.get("sub", ""),
             first_name=userinfo.get("given_name", ""),
@@ -170,10 +171,7 @@ def google_oauth_callback(request):
         return redirect("accounts:login")
 
     login(request, user)
-    if created:
-        messages.success(request, "Đã tạo tài khoản học viên mới qua Google.")
-    else:
-        messages.success(request, f"Đã đăng nhập bằng Google ({user.email}).")
+    messages.success(request, f"Đã đăng nhập bằng Google ({user.email}).")
     return redirect(get_role_redirect_url(user))
 
 
@@ -266,10 +264,44 @@ def admin_user_list_view(request):
             "status_filter": status_filter,
             "departments": Department.objects.all(),
             "positions": Position.objects.all(),
+            "create_user_form": AdminCreateUserForm(),
             "department_form": DepartmentForm(),
             "position_form": PositionForm(),
         },
     )
+
+
+@role_required(User.Role.ADMIN)
+@require_POST
+def admin_user_create_view(request):
+    form = AdminCreateUserForm(request.POST)
+    if form.is_valid():
+        try:
+            created_user = admin_create_user(
+                request.user,
+                email=form.cleaned_data["email"],
+                password=form.cleaned_data["password"],
+                first_name=form.cleaned_data["first_name"],
+                last_name=form.cleaned_data["last_name"],
+                phone=form.cleaned_data["phone"],
+                role=form.cleaned_data["role"],
+                employee_code=form.cleaned_data["employee_code"],
+                department=form.cleaned_data["department"],
+                position=form.cleaned_data["position"],
+                degree=form.cleaned_data["degree"],
+                specialty=form.cleaned_data["specialty"],
+            )
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+        else:
+            messages.success(
+                request,
+                f"Đã cấp tài khoản mới {created_user.email} ({created_user.get_role_display()}).",
+            )
+    else:
+        first_err = next(iter(form.errors.values()))[0]
+        messages.error(request, f"Không thể cấp tài khoản: {first_err}")
+    return redirect("accounts:admin_user_list")
 
 
 @role_required(User.Role.ADMIN)
@@ -288,6 +320,17 @@ def admin_user_update_view(request, user_id: int):
     if "is_verified" in request.POST:
         is_verified = request.POST.get("is_verified") == "true"
 
+    update_org = "department_id" in request.POST or "position_id" in request.POST
+    dept = None
+    pos = None
+    if update_org:
+        dept_id = (request.POST.get("department_id") or "").strip()
+        pos_id = (request.POST.get("position_id") or "").strip()
+        if dept_id.isdigit():
+            dept = Department.objects.filter(pk=int(dept_id)).first()
+        if pos_id.isdigit():
+            pos = Position.objects.filter(pk=int(pos_id)).first()
+
     try:
         admin_update_user(
             request.user,
@@ -295,13 +338,16 @@ def admin_user_update_view(request, user_id: int):
             role=new_role,
             is_active=is_active,
             is_verified=is_verified,
+            department=dept,
+            position=pos,
+            update_org=update_org,
         )
     except ValidationError as exc:
         messages.error(request, exc.messages[0])
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return HttpResponseBadRequest(exc.messages[0])
     else:
-        messages.success(request, f"Đã cập nhật tài khoản {target_user.email}.")
+        messages.success(request, f"Đã cập nhật phân quyền & hồ sơ cho {target_user.email}.")
 
     return redirect("accounts:admin_user_list")
 

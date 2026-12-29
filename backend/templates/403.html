@@ -7,11 +7,17 @@
 <div class="max-w-lg mx-auto px-4 py-14">
   <main class="bg-surface border border-border-subtle rounded-2xl p-8 text-center shadow-lg space-y-4">
     <div class="text-4xl font-extrabold text-danger">403</div>
-    <h1 class="text-xl font-extrabold text-main">Bạn không có quyền truy cập trang này</h1>
-    <p class="text-sm text-secondary">Tài khoản hiện tại không đủ vai trò để thực hiện thao tác này. Vui lòng quay lại trang chủ hoặc đăng nhập bằng tài khoản có quyền phù hợp.</p>
+    <h1 class="text-xl font-extrabold text-main">Bạn không có quyền thực hiện thao tác này</h1>
+    <p class="text-sm text-secondary">
+      {% if message %}
+        {{ message }}
+      {% else %}
+        Tài khoản hiện tại không đủ vai trò để truy cập trang này. Vui lòng quay lại trang chủ hoặc đăng nhập bằng tài khoản phù hợp.
+      {% endif %}
+    </p>
     <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
       <a href="{% url 'ui:home' %}" class="px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-bold">Về trang chủ</a>
-      <a href="{% url 'accounts:login' %}" class="px-4 py-2.5 rounded-lg border border-border-subtle text-sm font-bold text-main">Đổi tài khoản</a>
+      <a href="{% url 'accounts:login' %}" class="px-4 py-2.5 rounded-lg border border-border-subtle text-sm font-bold text-main">Đăng nhập</a>
     </div>
   </main>
 </div>

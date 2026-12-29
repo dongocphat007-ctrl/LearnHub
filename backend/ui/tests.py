@@ -13,7 +13,8 @@ class UiDiscoveryPagesTests(TestCase):
     def test_home_renders_auth_link_for_anonymous_user(self):
         response = self.client.get(reverse("ui:home"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, reverse("accounts:register"))
+        self.assertContains(response, reverse("accounts:login"))
+        self.assertNotContains(response, reverse("accounts:register"))
         self.assertContains(response, "Tiếp tục học")
 
     def test_home_renders_authenticated_user_identity_in_header(self):
@@ -25,6 +26,7 @@ class UiDiscoveryPagesTests(TestCase):
         response = self.client.get(reverse("ui:home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "learner@learnhub.local")
+        self.assertContains(response, reverse("accounts:logout"))
         self.assertNotContains(response, reverse("accounts:register"))
 
     def test_home_handles_courses_without_progress_gracefully(self):

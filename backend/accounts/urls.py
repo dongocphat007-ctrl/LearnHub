@@ -4,8 +4,8 @@ from . import views
 
 app_name = "accounts"
 urlpatterns = [
-    path("register/", views.RegisterView.as_view(), name="register"),
-    path("register/complete/", views.RegistrationCompleteView.as_view(), name="register_complete"),
+    path("register/", views.register_disabled_view, name="register"),
+    path("register/complete/", views.register_disabled_view, name="register_complete"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
     path(
@@ -32,6 +32,7 @@ urlpatterns = [
     path("google/callback/", views.google_oauth_callback, name="google_callback"),
     path("profile/", views.profile_view, name="profile"),
     path("admin/users/", views.admin_user_list_view, name="admin_user_list"),
+    path("admin/users/create/", views.admin_user_create_view, name="admin_user_create"),
     path(
         "admin/users/<int:user_id>/update/",
         views.admin_user_update_view,

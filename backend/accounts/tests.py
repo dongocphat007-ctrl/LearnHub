@@ -21,50 +21,104 @@ VALID_PNG_BYTES = (
 
 
 class AccountRegistrationTests(TestCase):
-    def test_register_page_renders_styled_template(self):
-        response = self.client.get(reverse("accounts:register"))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "accounts/auth.css")
+    def test_public_register_is_blocked_with_403(self):
+        resp_get = self.client.get(reverse("accounts:register"))
+        self.assertEqual(resp_get.status_code, 403)
+        self.assertContains(resp_get, "Học viên không được tự tạo tài khoản", status_code=403)
 
-    def test_register_creates_student_user_with_company_profile_and_hashed_password(self):
-        dept = Department.objects.create(code="IT", name="Phòng Công nghệ")
-        pos = Position.objects.create(code="DEV", name="Chuyên viên")
-        response = self.client.post(
+        resp_post = self.client.post(
             reverse("accounts:register"),
+            {
+                "email": "selfsignup@learnhub.vn",
+                "password1": "StrongPass123!",
+                "password2": "StrongPass123!",
+            },
+        )
+        self.assertEqual(resp_post.status_code, 403)
+        self.assertFalse(User.objects.filter(email="selfsignup@learnhub.vn").exists())
+
+    def test_admin_can_provision_student_with_position_and_promote_position(self):
+        admin = User.objects.create_user(
+            email="boss.admin@learnhub.vn",
+            password="StrongPass123!",
+            role=User.Role.ADMIN,
+        )
+        dept = Department.objects.create(code="IT", name="Phòng Công nghệ")
+        pos_staff = Position.objects.create(code="DEV", name="Chuyên viên")
+        pos_head = Position.objects.create(code="HEAD", name="Trưởng phòng")
+
+        # Non-admin blocked from provisioning accounts
+        student = User.objects.create_user(
+            email="regular@learnhub.vn",
+            password="StrongPass123!",
+            role=User.Role.STUDENT,
+        )
+        self.client.force_login(student)
+        resp_forbidden = self.client.post(
+            reverse("accounts:admin_user_create"),
+            {"email": "blocked@learnhub.vn", "password": "StrongPass123!", "role": User.Role.STUDENT},
+        )
+        self.assertEqual(resp_forbidden.status_code, 403)
+        self.assertFalse(User.objects.filter(email="blocked@learnhub.vn").exists())
+
+        # Admin provisions new employee as student (e.g., Trưởng phòng assigned role student to learn)
+        self.client.force_login(admin)
+        resp_create = self.client.post(
+            reverse("accounts:admin_user_create"),
             {
                 "email": "NewUser@LearnHub.VN",
                 "first_name": "Phát",
                 "last_name": "Đỗ",
                 "phone": "0901234567",
+                "password": "StrongPass123!",
+                "role": User.Role.STUDENT,
                 "employee_code": "NV-001",
                 "department": dept.pk,
-                "position": pos.pk,
-                "password1": "StrongPass123!",
-                "password2": "StrongPass123!",
+                "position": pos_staff.pk,
             },
         )
-        self.assertRedirects(response, reverse("accounts:register_complete"))
+        self.assertRedirects(resp_create, reverse("accounts:admin_user_list"))
         user = User.objects.get(email="newuser@learnhub.vn")
         self.assertEqual(user.role, User.Role.STUDENT)
         self.assertTrue(user.check_password("StrongPass123!"))
         self.assertEqual(user.student_profile.employee_code, "NV-001")
         self.assertEqual(user.student_profile.department, dept)
-        self.assertEqual(user.student_profile.position, pos)
+        self.assertEqual(user.student_profile.position, pos_staff)
 
-    def test_register_rejects_duplicate_email_case_insensitive(self):
+        # Admin promotes position from Chuyên viên -> Trưởng phòng while keeping role student
+        resp_promote = self.client.post(
+            reverse("accounts:admin_user_update", args=[user.pk]),
+            {
+                "action": "save_role",
+                "role": User.Role.STUDENT,
+                "department_id": dept.pk,
+                "position_id": pos_head.pk,
+            },
+        )
+        self.assertRedirects(resp_promote, reverse("accounts:admin_user_list"))
+        user.student_profile.refresh_from_db()
+        self.assertEqual(user.student_profile.position, pos_head)
+
+    def test_admin_create_rejects_duplicate_email_case_insensitive(self):
+        admin = User.objects.create_user(
+            email="admin.dup@learnhub.vn",
+            password="StrongPass123!",
+            role=User.Role.ADMIN,
+        )
         User.objects.create_user(email="dup@learnhub.vn", password="StrongPass123!")
+        self.client.force_login(admin)
         response = self.client.post(
-            reverse("accounts:register"),
+            reverse("accounts:admin_user_create"),
             {
                 "email": "DUP@learnhub.vn",
                 "first_name": "Test",
                 "last_name": "User",
-                "password1": "StrongPass123!",
-                "password2": "StrongPass123!",
+                "password": "StrongPass123!",
+                "role": User.Role.STUDENT,
             },
+            follow=True,
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Email này đã được đăng ký.")
+        self.assertContains(response, "Email này đã tồn tại trong hệ thống.")
         self.assertEqual(User.objects.filter(email="dup@learnhub.vn").count(), 1)
 
 
@@ -258,7 +312,7 @@ class GoogleOAuthTests(TestCase):
         self.assertEqual(existing.role, User.Role.INSTRUCTOR)
         self.client.logout()
 
-        # 2. New Google user defaults to student + StudentProfile
+        # 2. Unprovisioned Google user is blocked (no public self-signup)
         self.client.get(reverse("accounts:google_login"))
         state2 = self.client.session["google_oauth_state"]
         with patch(
@@ -273,12 +327,11 @@ class GoogleOAuthTests(TestCase):
             resp2 = self.client.get(
                 reverse("accounts:google_callback"),
                 {"state": state2, "code": "code-2"},
+                follow=True,
             )
-        self.assertRedirects(resp2, reverse("ui:home"))
-        created = User.objects.get(email="newgoogle@learnhub.vn")
-        self.assertEqual(created.role, User.Role.STUDENT)
-        self.assertTrue(StudentProfile.objects.filter(user=created).exists())
-        self.client.logout()
+        self.assertRedirects(resp2, reverse("accounts:login"))
+        self.assertContains(resp2, "Tài khoản chưa được Quản trị viên cấp")
+        self.assertFalse(User.objects.filter(email="newgoogle@learnhub.vn").exists())
 
         # 3. Locked user blocked even via Google OAuth
         self.client.get(reverse("accounts:google_login"))

@@ -4,7 +4,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.urls import reverse
 
-from .models import InstructorProfile, StudentProfile, User
+from .models import Department, InstructorProfile, Position, StudentProfile, User
 
 MAX_AVATAR_BYTES = 2 * 1024 * 1024  # 2 MB
 ALLOWED_AVATAR_EXTENSIONS = {".jpg", ".jpeg", ".png"}
@@ -120,6 +120,69 @@ def update_user_profile(
 
 
 @transaction.atomic
+def admin_create_user(
+    actor: User,
+    *,
+    email: str,
+    password: str,
+    first_name: str = "",
+    last_name: str = "",
+    phone: str = "",
+    role: str = User.Role.STUDENT,
+    employee_code: str = "",
+    department: Department | None = None,
+    position: Position | None = None,
+    degree: str = "",
+    specialty: str = "",
+) -> User:
+    """Only Admin can provision new accounts and assign initial role/department/position."""
+    if not (actor.is_authenticated and actor.is_active and actor.role == User.Role.ADMIN):
+        raise PermissionDenied("Chỉ quản trị viên mới có quyền cấp tài khoản mới.")
+
+    normalized = normalize_email(email)
+    if not normalized:
+        raise ValidationError("Email là bắt buộc.")
+    if User.objects.filter(email__iexact=normalized).exists():
+        raise ValidationError("Email này đã tồn tại trong hệ thống.")
+    if not password or len(password) < 8:
+        raise ValidationError("Mật khẩu cấp ban đầu phải có tối thiểu 8 ký tự.")
+
+    valid_roles = {choice[0] for choice in User.Role.choices}
+    if role not in valid_roles:
+        raise ValidationError("Vai trò không hợp lệ.")
+
+    cleaned_emp_code = (employee_code or "").strip() or None
+    if cleaned_emp_code and StudentProfile.objects.filter(employee_code__iexact=cleaned_emp_code).exists():
+        raise ValidationError("Mã nhân viên này đã tồn tại trong hệ thống.")
+
+    user = User.objects.create_user(
+        email=normalized,
+        password=password,
+        first_name=(first_name or "").strip(),
+        last_name=(last_name or "").strip(),
+        phone=(phone or "").strip(),
+        role=role,
+        is_staff=(role == User.Role.ADMIN),
+    )
+
+    if role == User.Role.STUDENT or department is not None or position is not None or cleaned_emp_code:
+        profile, _ = StudentProfile.objects.get_or_create(user=user)
+        profile.employee_code = cleaned_emp_code
+        profile.department = department
+        profile.position = position
+        profile.save()
+
+    if role == User.Role.INSTRUCTOR:
+        inst_profile, _ = InstructorProfile.objects.get_or_create(user=user)
+        inst_profile.degree = (degree or "").strip()
+        inst_profile.specialty = (specialty or "").strip()
+        inst_profile.is_verified = True
+        inst_profile.save()
+
+    return user
+
+
+@transaction.atomic
 def admin_update_user(
     actor: User,
     target_user: User,
@@ -127,8 +190,11 @@ def admin_update_user(
     role: str | None = None,
     is_active: bool | None = None,
     is_verified: bool | None = None,
+    department: Department | None = None,
+    position: Position | None = None,
+    update_org: bool = False,
 ) -> User:
-    """Admin user management with strict self-lock and self-demotion protection (REQ-AUTH-07)."""
+    """Admin user role, lock/unlock, instructor verify, and company promotion/position update."""
     if not (actor.is_authenticated and actor.is_active and actor.role == User.Role.ADMIN):
         raise PermissionDenied("Chỉ quản trị viên mới có quyền thực hiện thao tác này.")
 
@@ -154,6 +220,12 @@ def admin_update_user(
         target_user.save(update_fields=update_fields)
 
     profile = ensure_role_profile(target_user)
+    if update_org and target_user.role == User.Role.STUDENT:
+        student_profile, _ = StudentProfile.objects.get_or_create(user=target_user)
+        student_profile.department = department
+        student_profile.position = position
+        student_profile.save(update_fields=["department", "position"])
+
     if (
         is_verified is not None
         and target_user.role == User.Role.INSTRUCTOR
@@ -173,7 +245,7 @@ def resolve_google_oauth_user(
     first_name: str = "",
     last_name: str = "",
 ) -> tuple[User, bool]:
-    """Link existing User by email/sub or create default student account (REQ-AUTH-05)."""
+    """Link & sign in existing Admin-provisioned user only (no public self-signup)."""
     normalized = normalize_email(email)
     if not normalized or not google_sub:
         raise ValidationError("Thông tin tài khoản Google không hợp lệ.")
@@ -182,24 +254,18 @@ def resolve_google_oauth_user(
     if user is None:
         user = User.objects.filter(email__iexact=normalized).first()
 
-    if user is not None:
-        if not user.is_active:
-            raise AccountLockedError(
-                "Tài khoản của bạn đang bị khóa. Vui lòng liên hệ quản trị viên."
-            )
-        if not user.google_sub:
-            user.google_sub = google_sub
-            user.save(update_fields=["google_sub"])
-        ensure_role_profile(user)
-        return user, False
+    if user is None:
+        raise ValidationError(
+            "Tài khoản chưa được Quản trị viên cấp trong hệ thống. "
+            "Học viên không thể tự tạo tài khoản mới."
+        )
 
-    user = User.objects.create_user(
-        email=normalized,
-        password=None,
-        first_name=(first_name or "").strip(),
-        last_name=(last_name or "").strip(),
-        role=User.Role.STUDENT,
-        google_sub=google_sub,
-    )
+    if not user.is_active:
+        raise AccountLockedError(
+            "Tài khoản của bạn đang bị khóa. Vui lòng liên hệ quản trị viên."
+        )
+    if not user.google_sub:
+        user.google_sub = google_sub
+        user.save(update_fields=["google_sub"])
     ensure_role_profile(user)
-    return user, True
+    return user, False

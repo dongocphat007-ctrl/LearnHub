@@ -184,10 +184,21 @@
           {% endif %}
         </nav>
 
-        <!-- Phiên bản chân Sidebar -->
-        <div class="px-4 py-2.5 border-t border-border-subtle flex items-center justify-between text-[11px] text-muted">
-          <span>LearnHub Portal</span>
-          <span class="font-mono font-bold px-1.5 py-0.5 rounded bg-surface border border-border-subtle">v2.0</span>
+        <!-- Nút Đăng xuất nhanh ở chân Sidebar (khi đã đăng nhập) + Phiên bản -->
+        <div class="px-3 py-2.5 border-t border-border-subtle space-y-2">
+          {% if request.user.is_authenticated %}
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-danger-border bg-danger-subtle text-danger hover:bg-danger hover:text-white text-xs font-bold transition-colors cursor-pointer">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Đăng xuất</span>
+              </button>
+            </form>
+          {% endif %}
+          <div class="flex items-center justify-between text-[11px] text-muted px-1">
+            <span>LearnHub Portal</span>
+            <span class="font-mono font-bold px-1.5 py-0.5 rounded bg-surface border border-border-subtle">v2.0</span>
+          </div>
         </div>
       </aside>
     </div>
@@ -237,51 +248,62 @@
           </button>
 
           {% if request.user.is_authenticated %}
-            <!-- UserDropdown -->
-            <div class="relative">
-              <button id="lh-user-menu-btn" type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover transition-colors cursor-pointer" aria-expanded="false" aria-haspopup="true">
-                <span class="w-7 h-7 rounded-md bg-primary text-white text-xs font-extrabold flex items-center justify-center uppercase">{{ request.user.email|slice:":1" }}</span>
-                <div class="hidden md:block text-left leading-tight max-w-[170px]">
-                  <div class="text-xs font-bold text-main truncate">{{ request.user.get_full_name|default:request.user.email }}</div>
-                  <div class="text-[10px] text-muted truncate">{{ request.user.get_role_display }}</div>
-                </div>
-                <i class="fa-solid fa-chevron-down text-[10px] text-muted"></i>
-              </button>
+            <div class="flex items-center gap-2">
+              <!-- UserDropdown -->
+              <div class="relative">
+                <button id="lh-user-menu-btn" type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover transition-colors cursor-pointer" aria-expanded="false" aria-haspopup="true">
+                  <span class="w-7 h-7 rounded-md bg-primary text-white text-xs font-extrabold flex items-center justify-center uppercase">{{ request.user.email|slice:":1" }}</span>
+                  <div class="hidden md:block text-left leading-tight max-w-[170px]">
+                    <div class="text-xs font-bold text-main truncate">{{ request.user.get_full_name|default:request.user.email }}</div>
+                    <div class="text-[10px] text-muted truncate">{{ request.user.get_role_display }}</div>
+                  </div>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-muted"></i>
+                </button>
 
-              <div id="lh-user-dropdown" class="hidden absolute right-0 mt-2 w-60 rounded-xl border border-border-subtle bg-surface-elevated shadow-lg p-1.5 z-50">
-                <div class="px-3 py-2 border-b border-border-subtle mb-1">
-                  <div class="text-xs font-bold text-main truncate">{{ request.user.get_full_name|default:request.user.email }}</div>
-                  <div class="text-[11px] text-secondary truncate">{{ request.user.email }}</div>
-                  <div class="text-[11px] font-semibold text-primary mt-0.5">{{ request.user.get_role_display }}</div>
-                </div>
-                <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-main hover:bg-surface-hover">
-                  <i class="fa-solid fa-user-circle w-4 text-center text-secondary"></i>
-                  <span>Hồ sơ cá nhân</span>
-                </a>
-                <a href="{% url 'notifications:list' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-main hover:bg-surface-hover">
-                  <i class="fa-solid fa-bell w-4 text-center text-secondary"></i>
-                  <span>Thông báo{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</span>
-                </a>
-                {% if request.user.is_admin_role %}
-                  <a href="{% url 'accounts:admin_user_list' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-primary hover:bg-surface-hover">
-                    <i class="fa-solid fa-shield-halved w-4 text-center"></i>
-                    <span>Phân quyền &amp; Tài khoản</span>
+                <div id="lh-user-dropdown" class="hidden absolute right-0 mt-2 w-60 rounded-xl border border-border-subtle bg-surface-elevated shadow-lg p-1.5 z-50">
+                  <div class="px-3 py-2 border-b border-border-subtle mb-1">
+                    <div class="text-xs font-bold text-main truncate">{{ request.user.get_full_name|default:request.user.email }}</div>
+                    <div class="text-[11px] text-secondary truncate">{{ request.user.email }}</div>
+                    <div class="text-[11px] font-semibold text-primary mt-0.5">{{ request.user.get_role_display }}</div>
+                  </div>
+                  <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-main hover:bg-surface-hover">
+                    <i class="fa-solid fa-user-circle w-4 text-center text-secondary"></i>
+                    <span>Hồ sơ cá nhân</span>
                   </a>
-                {% endif %}
-                <form method="post" action="{% url 'accounts:logout' %}" class="mt-1 pt-1 border-t border-border-subtle">
-                  {% csrf_token %}
-                  <button type="submit" class="w-full flex items-center gap-2 text-left px-3 py-2 rounded-lg text-xs font-bold text-danger hover:bg-danger-subtle cursor-pointer">
-                    <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
-                    <span>Đăng xuất</span>
-                  </button>
-                </form>
+                  <a href="{% url 'notifications:list' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-main hover:bg-surface-hover">
+                    <i class="fa-solid fa-bell w-4 text-center text-secondary"></i>
+                    <span>Thông báo{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</span>
+                  </a>
+                  {% if request.user.is_admin_role %}
+                    <a href="{% url 'accounts:admin_user_list' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-primary hover:bg-surface-hover">
+                      <i class="fa-solid fa-shield-halved w-4 text-center"></i>
+                      <span>Phân quyền &amp; Tài khoản</span>
+                    </a>
+                  {% endif %}
+                  <form method="post" action="{% url 'accounts:logout' %}" class="mt-1 pt-1 border-t border-border-subtle">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full flex items-center gap-2 text-left px-3 py-2 rounded-lg text-xs font-bold text-danger hover:bg-danger-subtle cursor-pointer">
+                      <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                      <span>Đăng xuất</span>
+                    </button>
+                  </form>
+                </div>
               </div>
+
+              <!-- Nút Đăng xuất trực tiếp 1-chạm trên Header -->
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="px-3 py-2 rounded-lg border border-danger-border bg-danger-subtle text-danger hover:bg-danger hover:text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer" title="Đăng xuất">
+                  <i class="fa-solid fa-right-from-bracket"></i>
+                  <span class="hidden sm:inline">Đăng xuất</span>
+                </button>
+              </form>
             </div>
           {% else %}
-            <a href="{% url 'accounts:login' %}" class="px-3 py-2 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover text-xs font-bold text-main transition-colors">
-              <i class="fa-solid fa-right-to-bracket mr-1 text-primary"></i>Đăng nhập
+            <a href="{% url 'accounts:login' %}" class="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>Đăng nhập</span>
             </a>
-            <a href="{% url 'accounts:register' %}" class="px-3 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition-colors">Đăng ký</a>
           {% endif %}
         </div>
       </header>
