@@ -36,7 +36,7 @@
 ### REQ-LEARN-04 — Must/P1
 
 - **Actor/mục tiêu:** Là Học viên, tôi muốn đánh giá sao và bình luận khóa học đã học.
-- **Owner / lịch:** Trang / T2 (28/12–03/01)
+- **Owner / lịch:** Giang Anh *(app `community` theo `DEC-008`)* / T2 (28/12–03/01)
 - **Điều kiện nghiệm thu:** Chỉ học viên đã mua được đánh giá; mỗi người một đánh giá cho mỗi khóa và được sửa lại; điểm trung bình cập nhật ngay.
 - **Trình tự:** Actor bắt đầu hành động → validate tiền điều kiện/quyền → xử lý đúng rule trong tiêu chí → ghi dữ liệu/event một lần khi cần → trả kết quả hoặc nhánh lỗi phù hợp.
 - **Nhánh thay thế/lỗi:** thiếu quyền, dữ liệu sai/thiếu, trạng thái không cho phép; provider/AI timeout hoặc trùng request khi liên quan. Chỉ bật nhánh nào phù hợp với REQ.
@@ -44,7 +44,7 @@
 ### REQ-LEARN-05 — Must/P1
 
 - **Actor/mục tiêu:** Là Học viên, tôi muốn lưu khóa học vào danh sách yêu thích để xem lại sau.
-- **Owner / lịch:** Trang / T2 (28/12–03/01)
+- **Owner / lịch:** Giang Anh *(app `community` theo `DEC-008`)* / T2 (28/12–03/01)
 - **Điều kiện nghiệm thu:** Thêm và bỏ yêu thích bằng một thao tác; trang yêu thích chỉ hiện khóa của mình; khóa đã mua hiển thị trạng thái «đã sở hữu».
 - **Trình tự:** Actor bắt đầu hành động → validate tiền điều kiện/quyền → xử lý đúng rule trong tiêu chí → ghi dữ liệu/event một lần khi cần → trả kết quả hoặc nhánh lỗi phù hợp.
 - **Nhánh thay thế/lỗi:** thiếu quyền, dữ liệu sai/thiếu, trạng thái không cho phép; provider/AI timeout hoặc trùng request khi liên quan. Chỉ bật nhánh nào phù hợp với REQ.

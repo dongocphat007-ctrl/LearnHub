@@ -1,6 +1,11 @@
 # LearnHub – Chức năng, phân công và quy tắc làm việc nhóm
 
-Nhóm 4 người · Công nghệ: Django · Nhóm trưởng: Đỗ Ngọc Phát · Đề tài: Nhóm B – Đào tạo trực tuyến thương mại
+Nhóm 4 người (**Đỗ Ngọc Phát, Nguyễn Thị Yến Nhi, Huỳnh Thị Kim Trang, Giang Anh**) · Công nghệ: Django + PostgreSQL 16 · Nhóm trưởng: Đỗ Ngọc Phát · Đề tài: Nhóm B – Đào tạo trực tuyến thương mại. Người học mua khóa học, giảng viên cung cấp nội dung, nền tảng kinh doanh khóa học.
+
+> **Lưu ý cập nhật hiện hành (`DEC-006`, `DEC-008`, `DEC-010` — ngày `29/12/2026`):** File này là tài liệu phân công gốc 10 tuần ban đầu. Theo quyết định nhóm mới nhất:
+> 1. Bổ sung **Giang Anh** phụ trách `ui`, `community` (Review, Wishlist, Q&A), `gamification` (XP, Huy hiệu, Streak, Leaderboard), `lecturer` (Dashboard GV 70%, Payout) & QA/Báo cáo (`DEC-008`).
+> 2. Thành viên cũ **Nguyễn Phan Minh Hiếu** rút khỏi nhóm từ `29/12/2026`; nhóm trưởng **Đỗ Ngọc Phát** trực tiếp tiếp quản toàn bộ `orders` & `payments` (`DEC-010`).
+> 3. Lộ trình thực thi hiện hành là **3 tuần nước rút (`Week 2`–`Week 4`, kết thúc `17/01/2027`)** — tra cứu bản chuẩn tại [`docs/01_ke_hoach_tuan/Ke_hoach_3_tuan_con_lai.md`](../01_ke_hoach_tuan/Ke_hoach_3_tuan_con_lai.md) và [`docs/04_quy_trinh_nhom/Ma_tran_phan_cong.md`](../04_quy_trinh_nhom/Ma_tran_phan_cong.md).
 
 ## 1. Tổng quan
 
@@ -22,28 +27,28 @@ LearnHub là website bán và học khóa học trực tuyến, có 3 vai trò: 
 | 6 | Danh mục, khóa học, chương, bài học, upload | Cốt lõi | Nhi | P1 |
 | 7 | Duyệt khóa học (Admin), học thử miễn phí | Cốt lõi | Nhi | P1 |
 | 8 | AI sinh quiz và tóm tắt bài học | Nổi bật | Nhi | P1 |
-| 9 | Dashboard giảng viên, ví thu nhập, yêu cầu rút tiền | Nổi bật | Nhi | P2 |
-| 10 | Hỏi đáp (Q&A) dưới mỗi bài học | Cốt lõi | Nhi | P2 |
-| 11 | Giỏ hàng, đặt hàng, lịch sử đơn | Cốt lõi | Hiếu | P1 |
-| 12 | Thanh toán VNPay, MoMo, VietQR | Cốt lõi | Hiếu | P1 |
-| 13 | Voucher, học bổng sinh viên | Cốt lõi | Hiếu | P1 |
-| 14 | Ví LearnHub (nạp tiền, thanh toán, nhận hoàn tiền) | Nổi bật | Hiếu | P2 |
-| 15 | Hóa đơn PDF, đối soát giao dịch, dashboard doanh thu (Admin) | Nổi bật | Hiếu | P2 |
+| 9 | Dashboard giảng viên, ví thu nhập, yêu cầu rút tiền | Nổi bật | Giang Anh | P2 |
+| 10 | Hỏi đáp (Q&A) dưới mỗi bài học | Cốt lõi | Giang Anh | P2 |
+| 11 | Giỏ hàng, đặt hàng, lịch sử đơn | Cốt lõi | Phát | P1 |
+| 12 | Thanh toán SePay, VietQR | Cốt lõi | Phát | P1 |
+| 13 | Voucher, học bổng sinh viên `.edu.vn` | Cốt lõi | Phát | P1 |
+| 14 | Ví LearnHub (nạp tiền, thanh toán, nhận hoàn tiền) | Nổi bật | Phát | P2 |
+| 15 | Hóa đơn PDF, đối soát giao dịch, dashboard doanh thu (Admin) | Nổi bật | Phát | P2 |
 | 16 | Trang học bài, tiến độ %, đánh dấu hoàn thành | Cốt lõi | Trang | P1 |
-| 17 | Làm quiz, đánh giá và bình luận, wishlist | Cốt lõi | Trang | P1 |
-| 18 | XP, cấp độ, huy hiệu, streak, bảng xếp hạng | Nổi bật | Trang | P2 |
+| 17 | Làm quiz (Trang); đánh giá, bình luận & wishlist (Giang Anh) | Cốt lõi | Trang / Giang Anh | P1 |
+| 18 | XP, cấp độ, huy hiệu, streak, bảng xếp hạng | Nổi bật | Giang Anh | P2 |
 | 19 | Chứng chỉ PDF có mã QR xác thực | Nổi bật | Trang | P2 |
 | 20 | Hoàn tiền thông minh (kiểm tra tiến độ học) | Nổi bật | Trang | P2 |
-| 21 | Tích hợp layout, giao diện chat, responsive, kiểm thử, báo cáo | Cốt lõi | Trang | P1 |
+| 21 | Tích hợp layout, giao diện chat, responsive, kiểm thử, báo cáo | Cốt lõi | Giang Anh / Trang | P1 |
 | 22 | Đăng nhập bằng Google (OAuth) | Cốt lõi | Phát | P2 |
 | 23 | Gia sư AI trong bài học: hỏi đáp theo nội dung bài đang học | Nổi bật | Phát | P2 |
 | 24 | Gợi ý khóa học liên quan và mục khóa học hot | Nổi bật | Phát | P3 |
 | 25 | Flashcard AI sinh từ bài học, ôn tập lặp lại ngắt quãng | Nổi bật | Nhi | P2 |
 | 26 | Bài tập nộp bài, giảng viên chấm, AI nhận xét gợi ý | Nổi bật | Nhi | P3 |
 | 27 | Lớp học live: đặt lịch, link buổi học, email nhắc lịch | Nổi bật | Nhi | P3 |
-| 28 | Combo khóa học và flash sale có đồng hồ đếm ngược | Nổi bật | Hiếu | P2 |
-| 29 | Giới thiệu bạn bè: mã giới thiệu, cả hai nhận voucher | Nổi bật | Hiếu | P2 |
-| 30 | Tặng khóa học cho bạn qua email | Nổi bật | Hiếu | P3 |
+| 28 | Combo khóa học và flash sale có đồng hồ đếm ngược | Nổi bật | Phát | P2 |
+| 29 | Giới thiệu bạn bè: mã giới thiệu, cả hai nhận voucher | Nổi bật | Phát | P2 |
+| 30 | Tặng khóa học cho bạn qua email | Nổi bật | Phát | P3 |
 | 31 | Ghi chú theo mốc thời gian video | Nổi bật | Trang | P2 |
 | 32 | Kế hoạch học cá nhân và email nhắc học | Nổi bật | Trang | P2 |
 
@@ -92,7 +97,7 @@ LearnHub là website bán và học khóa học trực tuyến, có 3 vai trò: 
 
 **Phụ thuộc:** `ai_service` từ Phát (T3); signal `order_paid` từ Hiếu (T5) để ghi nhận thu nhập.
 
-### 3.3 Nguyễn Phan Minh Hiếu
+### 3.3 Phân hệ Đơn hàng & Thanh toán — Đỗ Ngọc Phát tiếp quản *(theo `DEC-010`, trước đó Nguyễn Phan Minh Hiếu khởi tạo Tuần 1)*
 
 **App phụ trách:** `orders`, `payments`
 
