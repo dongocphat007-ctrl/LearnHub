@@ -52,9 +52,31 @@ class UiDiscoveryPagesTests(TestCase):
         self.assertEqual(empty_response.status_code, 200)
         self.assertEqual(empty_response.context["result_count"], 0)
 
+        live_response = self.client.get(reverse("ui:course_list"), {"delivery": "live_meet"})
+        self.assertEqual(live_response.status_code, 200)
+        self.assertContains(live_response, "Học trực tiếp")
+        self.assertEqual(live_response.context["result_count"], 3)
+
+        recorded_response = self.client.get(reverse("ui:course_list"), {"delivery": "recorded_youtube"})
+        self.assertEqual(recorded_response.status_code, 200)
+        self.assertContains(recorded_response, "Video có sẵn")
+        self.assertEqual(recorded_response.context["result_count"], 3)
+
     def test_course_detail_happy_path_and_404(self):
-        ok_response = self.client.get(reverse("ui:course_detail", args=[1]))
-        self.assertEqual(ok_response.status_code, 200)
+        recorded_response = self.client.get(reverse("ui:course_detail", args=[1]))
+        self.assertEqual(recorded_response.status_code, 200)
+        self.assertContains(recorded_response, "Video có sẵn")
+        self.assertContains(recorded_response, "youtube.com/embed/")
+
+        live_anon = self.client.get(reverse("ui:course_detail", args=[2]))
+        self.assertEqual(live_anon.status_code, 200)
+        self.assertContains(live_anon, "Học trực tiếp")
+        self.assertNotContains(live_anon, "meet.google.com/learnhub-uiux-live")
+
+        user = User.objects.create_user(email="meet.student@learnhub.local", password="StrongPassword123!")
+        self.client.force_login(user)
+        live_auth = self.client.get(reverse("ui:course_detail", args=[2]))
+        self.assertContains(live_auth, "meet.google.com/learnhub-uiux-live")
 
         missing_response = self.client.get(reverse("ui:course_detail", args=[99999]))
         self.assertEqual(missing_response.status_code, 404)

@@ -11,6 +11,7 @@ Không để AI hoặc thành viên tự suy đoán các điểm xung đột. Nh
 | DEC-005 | Kế hoạch ghi tổng 32 chức năng nhưng bảng truy vết ghi 33; SRS có 71 REQ (34 Must, 32 Should, 5 Could). | Scope và nghiệm thu. | **Đã áp dụng:** Dùng mã `REQ-*` trong SRS và 44 GitHub Issues làm nguồn truy vết chuẩn. |
 | DEC-006 | Trễ tiến độ so với lịch 10 tuần ban đầu; cần nén toàn bộ phần còn lại xuống **3 tuần**. | Milestones GitHub, toàn bộ 44 issues, lịch bàn giao contract, đóng băng tính năng & báo cáo. | **Đã chốt (Phát — 27/12/2026):** Xem decision record chi tiết bên dưới. |
 | DEC-007 | Làm rõ phạm vi tái sử dụng layout từ hệ thống Quản lý văn bản và mô hình đối tượng Học viên vs Giảng viên để các thành viên không làm lộn. | Giao diện `ui`/`templates`, model `accounts` (`Department`, `Position`, `StudentProfile`, `InstructorProfile`), hiển thị hồ sơ giảng viên/học viên ở `courses`/`learning`/`orders`. | **Đã chốt (Phát — 27/12/2026):** Xem decision record chi tiết bên dưới. |
+| DEC-009 | Khóa tự đăng ký công khai (chỉ Admin cấp tài khoản, gán vai trò Học viên & thăng chức/đổi chức vụ) + gắn mác hình thức học **`Video có sẵn` (YouTube)** và **`Học trực tiếp` (Google Meet)**. | `REQ-AUTH-01/05/07`, `REQ-COURSE-02/08`, `REQ-UI-01/02`, `REQ-LEARN-02`; app `accounts`, `courses`, `ui`, `learning`. | **Đã chốt (Phát — 29/12/2026):** Xem decision record chi tiết bên dưới. |
 
 ---
 
@@ -35,6 +36,24 @@ Ngày áp dụng: 27/12/2026
 ```
 
 ```text
+ID: DEC-009
+Câu hỏi: Quy tắc cấp tài khoản học viên và phân loại nhãn hình thức học (YouTube vs Google Meet) được áp dụng như thế nào trên LearnHub?
+Người chốt / ngày: Đỗ Ngọc Phát (nhóm trưởng) / 29/12/2026
+Lựa chọn và lý do:
+1. Quy tắc cấp tài khoản & thăng chức (`accounts` — điều chỉnh REQ-AUTH-01/05/07):
+   - Học viên KHÔNG được tự đăng ký tài khoản ngoài trang công khai (`/accounts/register/` trả HTTP 403; Google OAuth chỉ liên kết và đăng nhập các tài khoản đã được Admin cấp sẵn, không tự tạo user mới).
+   - Chỉ Quản trị viên (Admin) cấp tài khoản mới tại `/accounts/admin/users/`, gán vai trò `Học viên` (cho nhân sự ở mọi cấp bậc, ví dụ Trưởng phòng/Chuyên viên học đào tạo để nâng trình độ hoặc thăng chức) và trực tiếp điều chuyển Phòng ban / thăng chức (Chức vụ) ngay trên bảng quản trị.
+2. Phân loại & gắn mác 2 hình thức học (`courses`, `ui`, `learning` — bổ sung REQ-COURSE-02/08, REQ-UI-01/02):
+   - Khóa học / bài học lấy video bài giảng từ **YouTube** phải gắn mác rõ **`Video có sẵn`** (nhúng / mở video YouTube học mọi lúc).
+   - Khóa học / buổi học tương tác trực tuyến phải gắn mác **`Học trực tiếp`** và học qua **Google Meet** (hiển thị lịch học; ẩn link Google Meet ở backend với người chưa đăng nhập hoặc chưa có quyền học/`Enrollment`).
+Tác động tới REQ, tuần, code và demo:
+- Phát (`accounts`, `core`): Đã triển khai khóa `/accounts/register/` (403), Admin cấp tài khoản & đổi vai trò/chức vụ, và cập nhật `seed_demo` có bài `[Video có sẵn]` YouTube & `[Học trực tiếp]` Google Meet.
+- Nhi (`courses` — Tuần 2–4, `#27`, `#28`, `#39`): Khi mở rộng schema `courses.0003_+`, thêm lựa chọn hình thức học (`Video có sẵn` YouTube / `Học trực tiếp` Google Meet) và `LiveSession` gắn link Google Meet (ẩn link với người chưa có `Enrollment`).
+- Giang Anh (`ui` — Tuần 2, `#42`): Khi nối `ui` vào `courses.Course` thật, giữ nguyên badge **`Video có sẵn`** (YouTube) / **`Học trực tiếp`** (Google Meet) và bộ lọc theo hình thức học trên `/courses/`.
+Ngày áp dụng: 29/12/2026
+```
+
+```text
 ID: DEC-007
 Câu hỏi: Quy ước tái sử dụng layout Quản lý văn bản và phân biệt mô hình Học viên vs Giảng viên trong LearnHub như thế nào để 4 thành viên không làm lộn?
 Người chốt / ngày: Đỗ Ngọc Phát (nhóm trưởng) / 27/12/2026
@@ -52,6 +71,24 @@ Tác động tới REQ, tuần, code và demo:
 - Trang (`#42`–`#45`, `#46`, `#49`, `#52`): Xây dựng trang riêng LearnHub theo design tokens & layout Quản lý văn bản (không lấy tính năng văn bản); hồ sơ học viên/chứng chỉ hiển thị đúng thông tin nhân viên công ty (phòng ban, chức vụ).
 - Hiếu (`#12`–`#21`): Người mua khóa là Học viên (nhân viên công ty), người nhận thu nhập 70% (bên Nhi) là Giảng viên thỉnh giảng.
 Ngày áp dụng: 27/12/2026
+```
+
+```text
+ID: DEC-009
+Câu hỏi: Quy tắc cấp tài khoản học viên và phân loại nhãn hình thức học (YouTube vs Google Meet) được áp dụng như thế nào trên LearnHub?
+Người chốt / ngày: Đỗ Ngọc Phát (nhóm trưởng) / 29/12/2026
+Lựa chọn và lý do:
+1. Quy tắc cấp tài khoản & thăng chức (`accounts` — điều chỉnh REQ-AUTH-01/05/07):
+   - Học viên KHÔNG được tự đăng ký tài khoản ngoài trang công khai (`/accounts/register/` trả HTTP 403; Google OAuth chỉ liên kết và đăng nhập các tài khoản đã được Admin cấp sẵn, không tự tạo user mới).
+   - Chỉ Quản trị viên (Admin) cấp tài khoản mới tại `/accounts/admin/users/`, gán vai trò `Học viên` (cho nhân sự ở mọi cấp bậc, ví dụ Trưởng phòng/Chuyên viên học đào tạo để nâng trình độ hoặc thăng chức) và trực tiếp điều chuyển Phòng ban / thăng chức (Chức vụ) ngay trên bảng quản trị.
+2. Phân loại & gắn mác 2 hình thức học (`courses`, `ui`, `learning` — bổ sung REQ-COURSE-02/08, REQ-UI-01/02):
+   - Khóa học / bài học lấy video bài giảng từ **YouTube** phải gắn mác rõ **`Video có sẵn`** (nhúng / mở video YouTube học mọi lúc).
+   - Khóa học / buổi học tương tác trực tuyến phải gắn mác **`Học trực tiếp`** và học qua **Google Meet** (hiển thị lịch học; ẩn link Google Meet ở backend với người chưa đăng nhập hoặc chưa có quyền học/`Enrollment`).
+Tác động tới REQ, tuần, code và demo:
+- Phát (`accounts`, `core`): Đã triển khai khóa `/accounts/register/` (403), Admin cấp tài khoản & đổi vai trò/chức vụ, và cập nhật `seed_demo` có bài `[Video có sẵn]` YouTube & `[Học trực tiếp]` Google Meet.
+- Nhi (`courses` — Tuần 2–4, `#27`, `#28`, `#39`): Khi mở rộng schema `courses.0003_+`, thêm lựa chọn hình thức học (`Video có sẵn` YouTube / `Học trực tiếp` Google Meet) và `LiveSession` gắn link Google Meet (ẩn link với người chưa có `Enrollment`).
+- Giang Anh (`ui` — Tuần 2, `#42`): Khi nối `ui` vào `courses.Course` thật, giữ nguyên badge **`Video có sẵn`** (YouTube) / **`Học trực tiếp`** (Google Meet) và bộ lọc theo hình thức học trên `/courses/`.
+Ngày áp dụng: 29/12/2026
 ```
 
 ## Mẫu decision record

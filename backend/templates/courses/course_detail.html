@@ -1,7 +1,201 @@
 {% extends "base.html" %}
 {% block title %}{{ course.name }} | LearnHub{% endblock %}
+{% block page_heading %}{{ course.name }}{% endblock %}
+{% block page_subheading %}{{ course.delivery_label }} ({{ course.delivery_platform }}) · {{ course.category }}{% endblock %}
+
 {% block content %}
-<div class="detail-breadcrumb"><div class="container"><a href="{% url 'ui:home' %}">Trang chủ</a><span>/</span><a href="{% url 'ui:course_list' %}">Khóa học</a><span>/</span><span>{{ course.category }}</span></div></div>
-<section class="detail-hero"><div class="container detail-layout"><div class="detail-main"><span class="eyebrow">{{ course.category }} <span class="eyebrow-separator">/</span> {{ course.level }}</span><h1>{{ course.name }}</h1><p class="detail-description">{{ course.description }}</p><div class="detail-rating"><span>★ {{ course.rating }}</span><span>({{ course.students }} học viên)</span><span class="detail-dot">·</span><span>{{ course.lessons }} bài học</span><span class="detail-dot">·</span><span>{{ course.hours }} giờ học</span></div><div class="detail-instructor"><div class="instructor-avatar">{{ course.instructor|slice:":1" }}</div><div><small>GIẢNG VIÊN</small><strong>{{ course.instructor }}</strong><span>{{ course.title }}</span></div></div></div><aside class="purchase-card"><div class="purchase-cover cover-{{ course.accent }}"><img src="{{ course.image }}" alt="Ảnh khóa {{ course.name }}"><span class="play-overlay">▶</span></div><div class="purchase-card-content"><div class="purchase-price">{{ course.price_display }} <span>₫</span></div><a class="button button-primary button-full" href="#curriculum">Đăng ký học <span>→</span></a><p class="purchase-caption">Học trọn đời · Truy cập mọi thiết bị</p><div class="included-list"><strong>Khóa học bao gồm</strong><span>▤ {{ course.lessons }} bài học trực tuyến</span><span>◷ {{ course.hours }} giờ nội dung</span><span>↻ Cập nhật nội dung miễn phí</span><span>♧ Chứng nhận hoàn thành</span></div></div></aside></div></section>
-<section class="section detail-content-section"><div class="container detail-content-grid"><div class="detail-content-main"><div class="detail-panel"><span class="eyebrow">BẠN SẼ HỌC ĐƯỢC</span><h2>Kỹ năng để tiến xa hơn</h2><div class="outcome-grid"><span>✓ Nắm vững kiến thức nền tảng và thuật ngữ</span><span>✓ Thực hành qua ví dụ gần với công việc</span><span>✓ Hoàn thành dự án áp dụng được</span><span>✓ Tự tin tiếp tục học ở cấp độ tiếp theo</span></div></div><div class="detail-panel curriculum-panel" id="curriculum"><div class="curriculum-heading"><div><span class="eyebrow">LỘ TRÌNH HỌC</span><h2>Nội dung khóa học</h2></div><span>{{ course.chapters|length }} chương · {{ course.lessons }} bài</span></div><div class="chapter-list">{% for chapter in course.chapters %}<details class="chapter-item" {% if forloop.first %}open{% endif %}><summary><span class="chapter-number">{% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}</span><strong>{{ chapter }}</strong><span class="chapter-lesson-count">{{ forloop.counter|add:"3" }} bài</span><span class="chapter-chevron">⌄</span></summary><div class="chapter-lessons"><div><span class="lesson-play">▷</span><span>{{ chapter }} — bài học trọng tâm</span><span>12 phút</span></div><div><span class="lesson-play">▷</span><span>Ví dụ và hướng dẫn thực hành</span><span>18 phút</span></div></div></details>{% endfor %}</div></div><div class="detail-panel instructor-panel"><span class="eyebrow">CHUYÊN GIA ĐỒNG HÀNH</span><h2>Gặp giảng viên của bạn</h2><div class="instructor-bio"><div class="instructor-avatar instructor-avatar-large">{{ course.instructor|slice:":1" }}</div><div><h3>{{ course.instructor }}</h3><p>{{ course.title }}</p><p>Chia sẻ kinh nghiệm thực tế và hướng dẫn bạn đi từ kiến thức đến kỹ năng có thể ứng dụng.</p></div></div></div></div><aside class="detail-side"><div class="detail-side-card"><span class="side-icon">✦</span><h3>Học theo nhịp của bạn</h3><p>Lưu lại tiến độ và tiếp tục bài học khi bạn sẵn sàng.</p><div class="sample-progress-label"><span>Tiến độ học viên mẫu</span><strong>{{ course.progress }}%</strong></div><div class="progress-track"><span style="width: {{ course.progress }}%"></span></div></div><div class="detail-side-card side-help"><h3>Cần hỗ trợ?</h3><p>Nhóm LearnHub luôn sẵn sàng giúp bạn chọn khóa học phù hợp.</p><a href="mailto:hello@learnhub.vn">Liên hệ LearnHub <span>→</span></a></div></aside></div></section>
+<div class="detail-breadcrumb">
+  <div class="container">
+    <a href="{% url 'ui:home' %}">Trang chủ</a><span>/</span>
+    <a href="{% url 'ui:course_list' %}">Khóa học</a><span>/</span>
+    <span>{{ course.category }}</span>
+  </div>
+</div>
+
+<section class="detail-hero">
+  <div class="container detail-layout">
+    <div class="detail-main">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <span class="eyebrow">{{ course.category }} <span class="eyebrow-separator">/</span> {{ course.level }}</span>
+        {% if course.delivery_mode == 'live_meet' %}
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-subtle border border-success-border text-success text-xs font-bold">
+            <i class="fa-solid fa-video"></i>Học trực tiếp · Google Meet
+          </span>
+        {% else %}
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-danger-subtle border border-danger-border text-danger text-xs font-bold">
+            <i class="fa-brands fa-youtube"></i>Video có sẵn · YouTube
+          </span>
+        {% endif %}
+      </div>
+      <h1>{{ course.name }}</h1>
+      <p class="detail-description">{{ course.description }}</p>
+      <div class="detail-rating">
+        <span>★ {{ course.rating }}</span>
+        <span>({{ course.students }} học viên)</span>
+        <span class="detail-dot">·</span>
+        <span>{{ course.lessons }} bài học</span>
+        <span class="detail-dot">·</span>
+        <span>{{ course.hours }} giờ học</span>
+      </div>
+      <div class="detail-instructor">
+        <div class="instructor-avatar">{{ course.instructor|slice:":1" }}</div>
+        <div>
+          <small>GIẢNG VIÊN</small>
+          <strong>{{ course.instructor }}</strong>
+          <span>{{ course.title }}</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="purchase-card">
+      <div class="purchase-cover cover-{{ course.accent }}">
+        <img src="{{ course.image }}" alt="Ảnh khóa {{ course.name }}">
+        <span class="play-overlay">{% if course.delivery_mode == 'live_meet' %}<i class="fa-solid fa-video"></i>{% else %}▶{% endif %}</span>
+      </div>
+      <div class="purchase-card-content">
+        <div class="purchase-price">{{ course.price_display }} <span>₫</span></div>
+        {% if course.delivery_mode == 'live_meet' %}
+          {% if request.user.is_authenticated %}
+            <a class="button button-primary button-full" href="{{ course.meet_url }}" target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-video"></i> Tham gia học trực tiếp (Google Meet)
+            </a>
+            <p class="purchase-caption">{{ course.live_schedule }}</p>
+          {% else %}
+            <a class="button button-primary button-full" href="{% url 'accounts:login' %}?next={{ request.path }}">
+              Đăng nhập để nhận link Google Meet <span>→</span>
+            </a>
+            <p class="purchase-caption">Link Google Meet chỉ hiển thị cho học viên được cấp quyền</p>
+          {% endif %}
+        {% else %}
+          <a class="button button-primary button-full" href="#video-preview">
+            <i class="fa-brands fa-youtube"></i> Xem video có sẵn (YouTube)
+          </a>
+          <p class="purchase-caption">Video bài giảng YouTube có sẵn · Học mọi lúc mọi nơi</p>
+        {% endif %}
+        <div class="included-list">
+          <strong>Hình thức &amp; quyền lợi</strong>
+          {% if course.delivery_mode == 'live_meet' %}
+            <span>● Hình thức: Học trực tiếp qua Google Meet</span>
+            <span>● Lịch học: {{ course.live_schedule }}</span>
+          {% else %}
+            <span>● Hình thức: Video có sẵn từ YouTube</span>
+            <span>● Chủ động xem lại bài giảng không giới hạn</span>
+          {% endif %}
+          <span>▤ {{ course.lessons }} bài học trực tuyến</span>
+          <span>◷ {{ course.hours }} giờ nội dung</span>
+          <span>♧ Chứng nhận hoàn thành</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section detail-content-section">
+  <div class="container detail-content-grid">
+    <div class="detail-content-main">
+      {% if course.delivery_mode == 'recorded_youtube' and course.youtube_embed_url %}
+        <div class="detail-panel space-y-3" id="video-preview">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="eyebrow">VIDEO CÓ SẴN TỪ YOUTUBE</span>
+              <h2>Bài giảng video học thử</h2>
+            </div>
+            <a href="{{ course.youtube_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-primary hover:underline">
+              <i class="fa-brands fa-youtube text-danger mr-1"></i>Mở trên YouTube ↗
+            </a>
+          </div>
+          <div class="w-full overflow-hidden rounded-xl border border-border-subtle bg-black" style="aspect-ratio: 16 / 9;">
+            <iframe class="w-full h-full" src="{{ course.youtube_embed_url }}" title="Video bài giảng {{ course.name }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+      {% elif course.delivery_mode == 'live_meet' %}
+        <div class="detail-panel space-y-3" id="live-room">
+          <span class="eyebrow">HỌC TRỰC TIẾP QUA GOOGLE MEET</span>
+          <h2>Phòng học trực tuyến tương tác với giảng viên</h2>
+          <p class="text-xs text-secondary">Lịch học cố định: <strong>{{ course.live_schedule }}</strong>. Học viên tương tác hỏi–đáp trực tiếp với giảng viên trong giờ học qua Google Meet.</p>
+          {% if request.user.is_authenticated %}
+            <a href="{{ course.meet_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-success text-white text-xs font-bold shadow-sm">
+              <i class="fa-solid fa-video"></i>
+              <span>Vào phòng Google Meet ngay</span>
+            </a>
+          {% else %}
+            <div class="p-3 rounded-xl bg-surface-elevated border border-border-subtle text-xs text-secondary">
+              Vui lòng <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="text-primary font-bold hover:underline">đăng nhập bằng tài khoản được Admin cấp</a> để xem liên kết tham gia Google Meet.
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="detail-panel">
+        <span class="eyebrow">BẠN SẼ HỌC ĐƯỢC</span>
+        <h2>Kỹ năng để tiến xa hơn</h2>
+        <div class="outcome-grid">
+          <span>✓ Nắm vững kiến thức nền tảng và thuật ngữ</span>
+          <span>✓ Thực hành qua ví dụ gần với công việc</span>
+          <span>✓ Hoàn thành dự án áp dụng được</span>
+          <span>✓ Tự tin tiếp tục học ở cấp độ tiếp theo</span>
+        </div>
+      </div>
+
+      <div class="detail-panel curriculum-panel" id="curriculum">
+        <div class="curriculum-heading">
+          <div><span class="eyebrow">LỘ TRÌNH HỌC</span><h2>Nội dung khóa học</h2></div>
+          <span>{{ course.chapters|length }} chương · {{ course.lessons }} bài</span>
+        </div>
+        <div class="chapter-list">
+          {% for chapter in course.chapters %}
+            <details class="chapter-item" {% if forloop.first %}open{% endif %}>
+              <summary>
+                <span class="chapter-number">{% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}</span>
+                <strong>{{ chapter }}</strong>
+                <span class="chapter-lesson-count">{{ forloop.counter|add:"3" }} bài</span>
+                <span class="chapter-chevron">⌄</span>
+              </summary>
+              <div class="chapter-lessons">
+                <div>
+                  <span class="lesson-play">▷</span>
+                  <span>{{ chapter }} — {% if course.delivery_mode == 'live_meet' %}Buổi học trực tiếp Google Meet{% else %}Video YouTube có sẵn{% endif %}</span>
+                  <span>12 phút</span>
+                </div>
+                <div>
+                  <span class="lesson-play">▷</span>
+                  <span>Ví dụ và hướng dẫn thực hành</span>
+                  <span>18 phút</span>
+                </div>
+              </div>
+            </details>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="detail-panel instructor-panel">
+        <span class="eyebrow">CHUYÊN GIA ĐỒNG HÀNH</span>
+        <h2>Gặp giảng viên của bạn</h2>
+        <div class="instructor-bio">
+          <div class="instructor-avatar instructor-avatar-large">{{ course.instructor|slice:":1" }}</div>
+          <div>
+            <h3>{{ course.instructor }}</h3>
+            <p>{{ course.title }}</p>
+            <p>Chia sẻ kinh nghiệm thực tế và hướng dẫn bạn đi từ kiến thức đến kỹ năng có thể ứng dụng.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="detail-side">
+      <div class="detail-side-card">
+        <span class="side-icon">✦</span>
+        <h3>Học theo nhịp của bạn</h3>
+        <p>Lưu lại tiến độ và tiếp tục bài học khi bạn sẵn sàng.</p>
+        <div class="sample-progress-label"><span>Tiến độ học viên mẫu</span><strong>{{ course.progress }}%</strong></div>
+        <div class="progress-track"><span style="width: {{ course.progress }}%"></span></div>
+      </div>
+      <div class="detail-side-card side-help">
+        <h3>Cần hỗ trợ?</h3>
+        <p>Nhóm LearnHub luôn sẵn sàng hỗ trợ phân quyền học tập và chọn khóa phù hợp.</p>
+        <a href="mailto:hello@learnhub.vn">Liên hệ LearnHub <span>→</span></a>
+      </div>
+    </aside>
+  </div>
+</section>
 {% endblock %}

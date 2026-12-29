@@ -631,6 +631,9 @@ video {
 .ml-1 {
   margin-left: 0.25rem;
 }
+.mr-1 {
+  margin-right: 0.25rem;
+}
 .mt-0\.5 {
   margin-top: 0.125rem;
 }
@@ -975,6 +978,10 @@ video {
 .bg-backdrop {
   background-color: var(--bg-backdrop);
 }
+.bg-black {
+  --tw-bg-opacity: 1;
+  background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1));
+}
 .bg-danger {
   background-color: var(--color-danger);
 }
@@ -1001,6 +1008,9 @@ video {
 }
 .bg-sidebar {
   background-color: var(--bg-sidebar);
+}
+.bg-success {
+  background-color: var(--color-success);
 }
 .bg-success-subtle {
   background-color: var(--color-success-subtle);
@@ -1045,6 +1055,9 @@ video {
 }
 .p-2\.5 {
   padding: 0.625rem;
+}
+.p-3 {
+  padding: 0.75rem;
 }
 .p-4 {
   padding: 1rem;
