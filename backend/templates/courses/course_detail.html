@@ -94,38 +94,43 @@
   <div id="lh-detail-content-grid" class="container detail-content-grid">
     <div class="detail-content-main">
       {% if course.delivery_mode == 'recorded_youtube' and course.youtube_embed_url %}
-        <div class="detail-panel detail-panel-video space-y-3" id="video-preview">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
+        <div class="detail-panel detail-panel-video" id="video-preview">
+          <div class="lh-video-header">
+            <div style="min-width: 0; flex: 1;">
+              <div class="lh-video-header-meta">
                 <span class="eyebrow">VIDEO CÓ SẴN TỪ YOUTUBE</span>
                 {% if total_split_lessons %}
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-subtle text-primary text-[11px] font-bold border border-primary/20">
+                  <span class="lh-video-chip">
                     <i class="fa-solid fa-scissors"></i>Tự chia {{ total_split_lessons }} bài theo mốc thời gian
                   </span>
                 {% endif %}
               </div>
               {% if active_lesson %}
                 <h2 id="lh-active-lesson-heading">Bài {{ active_lesson.index }}/{{ total_split_lessons }}: {{ active_lesson.title }}</h2>
-                <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-elevated border border-border-subtle font-mono text-[11px] text-main font-semibold">
-                    <i class="fa-regular fa-clock text-primary"></i><span id="lh-active-lesson-range">{{ active_lesson.time_range }}</span>
+                <div class="lh-video-subbar">
+                  <span class="lh-video-timepill">
+                    <i class="fa-regular fa-clock" style="color: #2563eb;"></i>
+                    <span id="lh-active-lesson-range">{{ active_lesson.time_range }}</span>
                   </span>
                   <span id="lh-active-lesson-duration">{{ active_lesson.duration_label }}</span>
+                  <span id="lh-real-watch-badge" style="color: #64748b;">· Đã xem thực tế: 0%</span>
                 </div>
               {% else %}
                 <h2>Bài giảng video học thử</h2>
               {% endif %}
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" id="lh-theater-toggle" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border-subtle bg-surface-elevated text-xs font-semibold text-main hover:border-primary hover:text-primary cursor-pointer transition-colors" title="Phóng rộng khung video toàn chiều ngang">
-                <i class="fa-solid fa-up-right-and-down-left-from-center text-[11px]"></i><span id="lh-theater-label">Mở rộng khung</span>
+            <div class="lh-video-actions">
+              <button type="button" id="lh-theater-toggle" class="lh-video-action-btn" title="Phóng rộng khung video toàn chiều ngang">
+                <i id="lh-theater-icon" class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                <span id="lh-theater-label">Mở rộng khung</span>
               </button>
-              <a id="lh-youtube-watch-link" href="{% if active_lesson %}{{ active_lesson.watch_url }}{% else %}{{ course.youtube_url }}{% endif %}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-primary hover:underline">
-                <i class="fa-brands fa-youtube text-danger mr-1"></i>{% if active_lesson %}Mở trên YouTube ↗{% else %}Mở trên YouTube ↗{% endif %}
+              <a id="lh-youtube-watch-link" href="{% if active_lesson %}{{ active_lesson.watch_url }}{% else %}{{ course.youtube_url }}{% endif %}" target="_blank" rel="noopener noreferrer" class="lh-video-action-btn" style="color: #2563eb;">
+                <i class="fa-brands fa-youtube" style="color: #ef4444;"></i>
+                <span>Mở YouTube ↗</span>
               </a>
             </div>
           </div>
+
           <div id="lh-player-shell" class="lh-player-shell" data-course-id="{{ course.id }}" {% if active_lesson %}data-video-id="{{ active_lesson.video_id }}"{% endif %}>
             <div class="lh-video-stage">
               <iframe id="lh-youtube-player"
@@ -137,22 +142,22 @@
               {% if active_lesson %}
                 <div id="lh-video-click-shield" class="lh-video-click-shield" title="Bấm để phát / tạm dừng · Bấm đúp để toàn màn hình"></div>
                 <div id="lh-segment-end-overlay" class="lh-segment-end-overlay" aria-live="polite">
-                  <div class="w-12 h-12 rounded-full bg-success/20 border border-success/40 flex items-center justify-center text-success text-xl">
-                    <i class="fa-solid fa-circle-check"></i>
+                  <div id="lh-end-icon-wrap" style="width: 48px; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: rgba(34, 197, 94, .2); border: 1px solid rgba(34, 197, 94, .45); color: #4ade80; font-size: 20px;">
+                    <i id="lh-end-icon" class="fa-solid fa-circle-check"></i>
                   </div>
-                  <div class="space-y-1 max-w-md">
-                    <div id="lh-end-title" class="text-base font-bold text-white">Đã hoàn thành đoạn bài học!</div>
-                    <div id="lh-end-subtitle" class="text-xs text-slate-300"></div>
+                  <div style="max-width: 460px;">
+                    <div id="lh-end-title" style="font-size: 16px; font-weight: 700; color: #fff;">Đã xem xong bài học!</div>
+                    <div id="lh-end-subtitle" style="margin-top: 4px; font-size: 13px; color: #cbd5e1;"></div>
                   </div>
-                  <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding-top: 4px;">
                     <button type="button" id="lh-replay-lesson-btn" class="lh-ctrl-btn">
-                      <i class="fa-solid fa-rotate-left"></i>Xem lại bài này
+                      <i class="fa-solid fa-rotate-left"></i><span>Xem lại từ đầu</span>
                     </button>
                     <button type="button" id="lh-advance-now-btn" class="lh-ctrl-btn is-primary">
                       <span>Qua bài tiếp theo</span><i class="fa-solid fa-forward-step"></i>
                     </button>
-                    <button type="button" id="lh-cancel-autonext-btn" class="lh-ctrl-btn hidden">
-                      Hủy tự chuyển
+                    <button type="button" id="lh-cancel-autonext-btn" class="lh-ctrl-btn" style="display: none;">
+                      <span>Hủy tự chuyển</span>
                     </button>
                   </div>
                 </div>
@@ -188,7 +193,7 @@
                     </span>
                   </div>
                   <div class="lh-ctrl-group">
-                    <label class="lh-ctrl-autonext" title="Tự động chuyển sang bài tiếp theo khi hết đoạn video của bài này">
+                    <label class="lh-ctrl-autonext" title="Tự động chuyển sang bài tiếp theo khi xem xong đoạn video">
                       <input type="checkbox" id="lh-autonext-checkbox" checked>
                       <span>Tự qua bài</span>
                     </label>
@@ -203,31 +208,32 @@
                       <i id="lh-mute-icon" class="fa-solid fa-volume-high"></i>
                     </button>
                     <button type="button" id="lh-fullscreen-btn" class="lh-ctrl-btn" title="Toàn màn hình (Phím F)">
-                      <i class="fa-solid fa-expand"></i>
+                      <i id="lh-fullscreen-icon" class="fa-solid fa-expand"></i>
                     </button>
                   </div>
                 </div>
               </div>
             {% endif %}
           </div>
+
           {% if active_lesson %}
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div class="flex items-center gap-2">
+            <div class="lh-player-nav">
+              <div class="lh-player-nav-group">
                 <a id="lh-prev-lesson-btn"
                    href="{% if prev_lesson %}?lesson={{ prev_lesson.index }}#video-preview{% else %}#video-preview{% endif %}"
                    data-target-lesson="{% if prev_lesson %}{{ prev_lesson.index }}{% endif %}"
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-subtle bg-surface-elevated text-xs font-semibold text-main hover:border-primary hover:text-primary transition-colors {% if not prev_lesson %}opacity-40 pointer-events-none{% endif %}">
-                  <i class="fa-solid fa-chevron-left text-[10px]"></i>Bài trước
+                   class="lh-nav-btn {% if not prev_lesson %}is-disabled{% endif %}">
+                  <i class="fa-solid fa-chevron-left" style="font-size: 10px;"></i><span>Bài trước</span>
                 </a>
                 <a id="lh-next-lesson-btn"
                    href="{% if next_lesson %}?lesson={{ next_lesson.index }}#video-preview{% else %}#video-preview{% endif %}"
                    data-target-lesson="{% if next_lesson %}{{ next_lesson.index }}{% endif %}"
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:opacity-90 transition-opacity {% if not next_lesson %}opacity-40 pointer-events-none{% endif %}">
-                  Bài tiếp theo<i class="fa-solid fa-chevron-right text-[10px]"></i>
+                   class="lh-nav-btn is-next {% if not next_lesson %}is-disabled{% endif %}">
+                  <span>Bài tiếp theo</span><i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i>
                 </a>
               </div>
-              <a href="#curriculum" class="text-xs font-semibold text-secondary hover:text-primary">
-                <i class="fa-solid fa-list-ol mr-1"></i>Chọn nhanh trong {{ total_split_lessons }} bài ↓
+              <a href="#curriculum" style="font-size: 12px; font-weight: 600; color: #475569;">
+                <i class="fa-solid fa-list-ol" style="margin-right: 5px;"></i>Chọn nhanh trong {{ total_split_lessons }} bài ↓
               </a>
             </div>
           {% endif %}
@@ -279,7 +285,7 @@
                   <span class="chapter-lesson-count">{{ section.lesson_count }} bài · {{ section.time_range }}</span>
                   <span class="chapter-chevron">⌄</span>
                 </summary>
-                <div class="space-y-1.5 pb-4 pl-2 sm:pl-6">
+                <div class="lh-lesson-list">
                   {% for lesson in section.lessons %}
                     <a href="?lesson={{ lesson.index }}#video-preview"
                        data-lesson-item
@@ -294,20 +300,20 @@
                        data-embed-url="{{ lesson.autoplay_embed_url }}"
                        data-player-embed-url="{{ lesson.player_embed_url }}"
                        data-watch-url="{{ lesson.watch_url }}"
-                       class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg border text-xs transition-colors {% if active_lesson and active_lesson.index == lesson.index %}bg-primary-subtle border-primary/40 text-primary font-semibold{% else %}bg-surface border-border-subtle/70 text-secondary hover:border-primary/40 hover:bg-surface-elevated{% endif %}">
-                      <span class="flex items-center gap-2.5 min-w-0">
-                        <span data-lesson-icon class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] {% if active_lesson and active_lesson.index == lesson.index %}bg-primary text-white{% else %}bg-surface-elevated text-primary{% endif %}">
+                       class="lh-lesson-row {% if active_lesson and active_lesson.index == lesson.index %}is-active{% endif %}">
+                      <span class="lh-lesson-left">
+                        <span data-lesson-icon class="lh-lesson-icon">
                           {% if active_lesson and active_lesson.index == lesson.index %}▶{% else %}▷{% endif %}
                         </span>
-                        <span class="truncate">
-                          <span class="font-mono text-[11px] opacity-70 mr-1">{% if lesson.index < 10 %}0{% endif %}{{ lesson.index }}.</span>{{ lesson.title }}
+                        <span class="lh-lesson-title">
+                          <span class="lh-lesson-num">{% if lesson.index < 10 %}0{% endif %}{{ lesson.index }}.</span>{{ lesson.title }}
                         </span>
                       </span>
-                      <span class="flex items-center gap-2 shrink-0 text-[11px]">
-                        <span data-lesson-done class="hidden px-1.5 py-0.5 rounded bg-success-subtle text-success border border-success-border text-[10px] font-bold">✓ Đã xem</span>
-                        <span data-lesson-badge class="{% if active_lesson and active_lesson.index == lesson.index %}inline-flex{% else %}hidden{% endif %} px-1.5 py-0.5 rounded bg-primary text-white text-[10px] font-bold">Đang phát</span>
-                        <span class="font-mono text-muted">{{ lesson.time_range }}</span>
-                        <span class="hidden sm:inline text-muted">· {{ lesson.duration_label }}</span>
+                      <span class="lh-lesson-right">
+                        <span data-lesson-status class="lh-status-pill {% if active_lesson and active_lesson.index == lesson.index %}is-playing{% else %}is-unopened{% endif %}">
+                          {% if active_lesson and active_lesson.index == lesson.index %}Đang phát{% else %}Chưa mở{% endif %}
+                        </span>
+                        <span class="lh-lesson-meta">{{ lesson.time_range }} · {{ lesson.duration_label }}</span>
                       </span>
                     </a>
                   {% endfor %}
@@ -359,9 +365,12 @@
       <div class="detail-side-card">
         <span class="side-icon">✦</span>
         <h3>Học theo nhịp của bạn</h3>
-        <p>Lưu lại tiến độ và tiếp tục bài học khi bạn sẵn sàng.</p>
-        <div class="sample-progress-label"><span id="lh-progress-caption">Tiến độ học viên mẫu</span><strong id="lh-progress-percent">{{ course.progress }}%</strong></div>
-        <div class="progress-track"><span id="lh-progress-bar" style="width: {{ course.progress }}%"></span></div>
+        <p>Bài học chỉ được tính là đã xem xong khi bạn thực sự xem hết video (tối thiểu 90% thời lượng bài, không tua bỏ qua).</p>
+        <div class="sample-progress-label">
+          <span id="lh-progress-caption">Đã xem xong 0/{% if total_split_lessons %}{{ total_split_lessons }}{% else %}{{ course.lessons }}{% endif %} bài</span>
+          <strong id="lh-progress-percent">0%</strong>
+        </div>
+        <div class="progress-track"><span id="lh-progress-bar" style="width: 0%"></span></div>
       </div>
       <div class="detail-side-card side-help">
         <h3>Cần hỗ trợ?</h3>
@@ -377,11 +386,17 @@
   (function () {
     var theaterBtn = document.getElementById('lh-theater-toggle');
     var theaterLabel = document.getElementById('lh-theater-label');
+    var theaterIcon = document.getElementById('lh-theater-icon');
     var contentGrid = document.getElementById('lh-detail-content-grid');
     if (theaterBtn && contentGrid) {
       theaterBtn.addEventListener('click', function () {
         var expanded = contentGrid.classList.toggle('is-theater');
         if (theaterLabel) theaterLabel.textContent = expanded ? 'Thu gọn khung' : 'Mở rộng khung';
+        if (theaterIcon) {
+          theaterIcon.className = expanded
+            ? 'fa-solid fa-down-left-and-up-right-to-center'
+            : 'fa-solid fa-up-right-and-down-left-from-center';
+        }
       });
     }
 
@@ -390,6 +405,8 @@
     var playerShell = document.getElementById('lh-player-shell');
     var clickShield = document.getElementById('lh-video-click-shield');
     var endOverlay = document.getElementById('lh-segment-end-overlay');
+    var endIconWrap = document.getElementById('lh-end-icon-wrap');
+    var endIcon = document.getElementById('lh-end-icon');
     var endTitle = document.getElementById('lh-end-title');
     var endSubtitle = document.getElementById('lh-end-subtitle');
     var replayBtn = document.getElementById('lh-replay-lesson-btn');
@@ -403,11 +420,13 @@
     var seekFwdBtn = document.getElementById('lh-seek-fwd-btn');
     var segElapsedEl = document.getElementById('lh-seg-elapsed');
     var segTotalEl = document.getElementById('lh-seg-total');
+    var realWatchBadge = document.getElementById('lh-real-watch-badge');
     var autoNextCheckbox = document.getElementById('lh-autonext-checkbox');
     var speedSelect = document.getElementById('lh-speed-select');
     var muteBtn = document.getElementById('lh-mute-btn');
     var muteIcon = document.getElementById('lh-mute-icon');
     var fullscreenBtn = document.getElementById('lh-fullscreen-btn');
+    var fullscreenIcon = document.getElementById('lh-fullscreen-icon');
     var heading = document.getElementById('lh-active-lesson-heading');
     var rangeEl = document.getElementById('lh-active-lesson-range');
     var durationEl = document.getElementById('lh-active-lesson-duration');
@@ -422,9 +441,8 @@
 
     var total = lessonLinks.length;
     var courseId = playerShell ? playerShell.dataset.courseId : '1';
-    var storageKey = 'lh_completed_lessons_' + courseId;
-    var activeClasses = ['bg-primary-subtle', 'border-primary/40', 'text-primary', 'font-semibold'];
-    var inactiveClasses = ['bg-surface', 'border-border-subtle/70', 'text-secondary'];
+    var storageKey = 'lh_verified_completed_v2_' + courseId;
+    var REQUIRED_WATCH_RATIO = 0.90;
 
     var lessons = lessonLinks.map(function (el) {
       return {
@@ -450,9 +468,13 @@
     var ytPlayer = null;
     var ytReady = false;
     var isScrubbing = false;
-    var segmentCompletedLock = false;
+    var segmentEndedLock = false;
     var autoNextTimer = null;
     var completedSet = new Set();
+
+    // Theo dõi từng giây thực sự đã xem (chống kéo thanh tua đến cuối để ăn gian hoàn thành)
+    var watchedBucketsByLesson = {};
+    var lastVerifiedTickTime = null;
 
     try {
       var savedDone = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -460,6 +482,13 @@
         savedDone.forEach(function (n) { completedSet.add(Number(n)); });
       }
     } catch (e) {}
+
+    function getWatchedBucket(lessonIndex) {
+      if (!watchedBucketsByLesson[lessonIndex]) {
+        watchedBucketsByLesson[lessonIndex] = new Set();
+      }
+      return watchedBucketsByLesson[lessonIndex];
+    }
 
     function fmtTime(sec) {
       var safe = Math.max(0, Math.floor(Number(sec) || 0));
@@ -492,6 +521,25 @@
       return lesson.durationSec || 600;
     }
 
+    function getRealWatchRatio(lesson) {
+      if (completedSet.has(lesson.index)) return 1;
+      var segDur = Math.max(1, Math.floor(getSegmentDuration(lesson)));
+      var watched = getWatchedBucket(lesson.index).size;
+      return Math.min(1, watched / segDur);
+    }
+
+    function updateRealWatchIndicator(lesson) {
+      if (!realWatchBadge) return;
+      var pct = Math.round(getRealWatchRatio(lesson) * 100);
+      if (completedSet.has(lesson.index)) {
+        realWatchBadge.textContent = '· Đã xem xong (100%)';
+        realWatchBadge.style.color = '#15803d';
+      } else {
+        realWatchBadge.textContent = '· Đã xem thực tế: ' + pct + '%';
+        realWatchBadge.style.color = '#64748b';
+      }
+    }
+
     function paintScrubber(elapsed, segDur) {
       if (!scrubber) return;
       var maxVal = Math.max(1, segDur);
@@ -519,28 +567,54 @@
       }
     }
 
-    function renderCompletedBadges() {
+    function renderLessonStates() {
+      var activeIdx = currentLesson.index;
       lessons.forEach(function (item) {
-        var doneBadge = item.el.querySelector('[data-lesson-done]');
-        if (!doneBadge) return;
+        var isCurrent = item.index === activeIdx;
         var isDone = completedSet.has(item.index);
-        doneBadge.classList.toggle('inline-flex', isDone);
-        doneBadge.classList.toggle('hidden', !isDone);
+        var el = item.el;
+        var icon = el.querySelector('[data-lesson-icon]');
+        var statusPill = el.querySelector('[data-lesson-status]');
+
+        el.classList.toggle('is-active', isCurrent);
+        el.classList.toggle('is-completed', isDone);
+
+        if (icon) {
+          icon.textContent = isCurrent ? '▶' : (isDone ? '✓' : '▷');
+        }
+        if (statusPill) {
+          statusPill.classList.remove('is-playing', 'is-completed', 'is-unopened');
+          if (isCurrent) {
+            statusPill.textContent = 'Đang phát';
+            statusPill.classList.add('is-playing');
+          } else if (isDone) {
+            statusPill.textContent = 'Đã xem xong';
+            statusPill.classList.add('is-completed');
+          } else {
+            statusPill.textContent = 'Chưa mở';
+            statusPill.classList.add('is-unopened');
+          }
+        }
+        if (isCurrent) {
+          var parentDetails = el.closest('details');
+          if (parentDetails) parentDetails.open = true;
+        }
       });
-      if (completedSet.size > 0 && progressPercent && progressBar && progressCaption) {
-        var pct = Math.round((completedSet.size / total) * 100);
-        progressCaption.textContent = 'Đã hoàn thành ' + completedSet.size + '/' + total + ' bài';
-        progressPercent.textContent = pct + '%';
-        progressBar.style.width = pct + '%';
-      }
+
+      var doneCount = completedSet.size;
+      var pct = Math.round((doneCount / total) * 100);
+      if (progressCaption) progressCaption.textContent = 'Đã xem xong ' + doneCount + '/' + total + ' bài';
+      if (progressPercent) progressPercent.textContent = pct + '%';
+      if (progressBar) progressBar.style.width = pct + '%';
+      updateRealWatchIndicator(currentLesson);
     }
 
-    function markLessonCompleted(lessonIndex) {
+    function markLessonVerifiedCompleted(lessonIndex) {
       completedSet.add(Number(lessonIndex));
       try {
         localStorage.setItem(storageKey, JSON.stringify(Array.from(completedSet)));
       } catch (e) {}
-      renderCompletedBadges();
+      renderLessonStates();
     }
 
     function clearAutoNext() {
@@ -548,42 +622,67 @@
         clearInterval(autoNextTimer);
         autoNextTimer = null;
       }
-      if (cancelAutoBtn) cancelAutoBtn.classList.add('hidden');
+      if (cancelAutoBtn) cancelAutoBtn.style.display = 'none';
     }
 
     function hideEndOverlay() {
       clearAutoNext();
-      segmentCompletedLock = false;
+      segmentEndedLock = false;
       if (endOverlay) endOverlay.classList.remove('is-visible');
     }
 
-    function handleSegmentCompleted() {
-      if (segmentCompletedLock) return;
-      segmentCompletedLock = true;
+    function handleSegmentReachedEnd() {
+      if (segmentEndedLock) return;
+      segmentEndedLock = true;
+      lastVerifiedTickTime = null;
       if (ytReady && ytPlayer) {
         try { ytPlayer.pauseVideo(); } catch (e) {}
       }
       syncPlayButton(false);
-      markLessonCompleted(currentLesson.index);
+
       var segDur = getSegmentDuration(currentLesson);
       paintScrubber(segDur, segDur);
 
+      var ratio = getRealWatchRatio(currentLesson);
+      var trulyWatched = ratio >= REQUIRED_WATCH_RATIO;
       var hasNext = currentLesson.index < total;
       var nextLesson = hasNext ? getLessonByIndex(currentLesson.index + 1) : null;
-      if (endTitle) {
-        endTitle.textContent = 'Đã hoàn thành Bài ' + currentLesson.index + ': ' + currentLesson.title;
+
+      if (trulyWatched) {
+        markLessonVerifiedCompleted(currentLesson.index);
+        if (endIconWrap) {
+          endIconWrap.style.background = 'rgba(34, 197, 94, .2)';
+          endIconWrap.style.borderColor = 'rgba(34, 197, 94, .45)';
+          endIconWrap.style.color = '#4ade80';
+        }
+        if (endIcon) endIcon.className = 'fa-solid fa-circle-check';
+        if (endTitle) {
+          endTitle.textContent = 'Đã xem xong Bài ' + currentLesson.index + ': ' + currentLesson.title;
+        }
+      } else {
+        var watchedPct = Math.round(ratio * 100);
+        if (endIconWrap) {
+          endIconWrap.style.background = 'rgba(245, 158, 11, .2)';
+          endIconWrap.style.borderColor = 'rgba(245, 158, 11, .45)';
+          endIconWrap.style.color = '#fbbf24';
+        }
+        if (endIcon) endIcon.className = 'fa-solid fa-clock';
+        if (endTitle) {
+          endTitle.textContent = 'Chưa tính hoàn thành Bài ' + currentLesson.index + ' (' + watchedPct + '%)';
+        }
       }
+
       if (advanceNowBtn) {
-        advanceNowBtn.classList.toggle('hidden', !hasNext);
+        advanceNowBtn.style.display = hasNext ? 'inline-flex' : 'none';
       }
       if (endOverlay) endOverlay.classList.add('is-visible');
 
-      if (hasNext && autoNextCheckbox && autoNextCheckbox.checked) {
+      if (trulyWatched && hasNext && autoNextCheckbox && autoNextCheckbox.checked) {
         var remaining = 3;
         if (endSubtitle) {
           endSubtitle.textContent = 'Tự chuyển sang Bài ' + nextLesson.index + ' (' + nextLesson.title + ') sau ' + remaining + ' giây...';
         }
-        if (cancelAutoBtn) cancelAutoBtn.classList.remove('hidden');
+        if (cancelAutoBtn) cancelAutoBtn.style.display = 'inline-flex';
         autoNextTimer = setInterval(function () {
           remaining -= 1;
           if (remaining <= 0) {
@@ -596,64 +695,44 @@
           }
         }, 1000);
       } else if (endSubtitle) {
-        endSubtitle.textContent = hasNext
-          ? 'Bài tiếp theo: Bài ' + nextLesson.index + ' — ' + nextLesson.title
-          : 'Chúc mừng! Bạn đã học xong toàn bộ ' + total + ' bài trong video khóa học này.';
+        if (!trulyWatched) {
+          endSubtitle.textContent = 'Bạn đã tua bỏ qua một phần video. Hãy xem thực tế tối thiểu 90% thời lượng bài học để được tính là Đã xem xong.';
+        } else {
+          endSubtitle.textContent = hasNext
+            ? 'Bài tiếp theo: Bài ' + nextLesson.index + ' — ' + nextLesson.title
+            : 'Chúc mừng! Bạn đã xem xong toàn bộ ' + total + ' bài trong khóa học này.';
+        }
       }
     }
 
-    function updateLessonUI(lesson) {
+    function updateLessonHeaderAndNav(lesson) {
       var idx = lesson.index;
       if (heading) heading.textContent = 'Bài ' + idx + '/' + total + ': ' + lesson.title;
       if (rangeEl) rangeEl.textContent = lesson.range;
       if (durationEl) durationEl.textContent = lesson.durationLabel;
       if (watchLink) watchLink.href = lesson.watchUrl;
-      playerFrame.title = 'Video bài giảng ' + lesson.title;
-
-      lessons.forEach(function (item) {
-        var isCurrent = item.index === idx;
-        var el = item.el;
-        var icon = el.querySelector('[data-lesson-icon]');
-        var badge = el.querySelector('[data-lesson-badge]');
-        activeClasses.forEach(function (c) { el.classList.toggle(c, isCurrent); });
-        inactiveClasses.forEach(function (c) { el.classList.toggle(c, !isCurrent); });
-        if (icon) {
-          icon.textContent = isCurrent ? '▶' : '▷';
-          icon.classList.toggle('bg-primary', isCurrent);
-          icon.classList.toggle('text-white', isCurrent);
-          icon.classList.toggle('bg-surface-elevated', !isCurrent);
-          icon.classList.toggle('text-primary', !isCurrent);
-        }
-        if (badge) {
-          badge.classList.toggle('inline-flex', isCurrent);
-          badge.classList.toggle('hidden', !isCurrent);
-        }
-        if (isCurrent) {
-          var parentDetails = el.closest('details');
-          if (parentDetails) parentDetails.open = true;
-        }
-      });
+      if (playerFrame) playerFrame.title = 'Video bài giảng ' + lesson.title;
 
       if (prevBtn) {
         var hasPrev = idx > 1;
         prevBtn.dataset.targetLesson = hasPrev ? String(idx - 1) : '';
         prevBtn.href = hasPrev ? ('?lesson=' + (idx - 1) + '#video-preview') : '#video-preview';
-        prevBtn.classList.toggle('opacity-40', !hasPrev);
-        prevBtn.classList.toggle('pointer-events-none', !hasPrev);
+        prevBtn.classList.toggle('is-disabled', !hasPrev);
       }
       if (nextBtn) {
         var hasNext = idx < total;
         nextBtn.dataset.targetLesson = hasNext ? String(idx + 1) : '';
         nextBtn.href = hasNext ? ('?lesson=' + (idx + 1) + '#video-preview') : '#video-preview';
-        nextBtn.classList.toggle('opacity-40', !hasNext);
-        nextBtn.classList.toggle('pointer-events-none', !hasNext);
+        nextBtn.classList.toggle('is-disabled', !hasNext);
       }
 
+      renderLessonStates();
       paintScrubber(0, getSegmentDuration(lesson));
     }
 
     function loadLessonIntoPlayer(lesson, autoPlay) {
       hideEndOverlay();
+      lastVerifiedTickTime = null;
       if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
         var payload = {
           videoId: lesson.videoId,
@@ -669,7 +748,7 @@
         }
         return;
       }
-      if (lesson.fallbackEmbedUrl) {
+      if (lesson.fallbackEmbedUrl && playerFrame) {
         playerFrame.src = lesson.fallbackEmbedUrl;
       }
     }
@@ -678,7 +757,7 @@
       var target = getLessonByIndex(index);
       if (!target) return;
       currentLesson = target;
-      updateLessonUI(target);
+      updateLessonHeaderAndNav(target);
       loadLessonIntoPlayer(target, autoPlay !== false);
 
       try {
@@ -695,7 +774,7 @@
 
     function togglePlayPause() {
       if (!ytReady || !ytPlayer) return;
-      if (segmentCompletedLock) {
+      if (segmentEndedLock) {
         loadLessonIntoPlayer(currentLesson, true);
         return;
       }
@@ -715,6 +794,7 @@
     function seekRelative(deltaSeconds) {
       if (!ytReady || !ytPlayer) return;
       hideEndOverlay();
+      lastVerifiedTickTime = null;
       var segDur = getSegmentDuration(currentLesson);
       var currentRel = Math.max(0, Number(ytPlayer.getCurrentTime() || currentLesson.startSec) - currentLesson.startSec);
       var nextRel = Math.max(0, Math.min(segDur - 0.5, currentRel + deltaSeconds));
@@ -722,12 +802,34 @@
       paintScrubber(nextRel, segDur);
     }
 
+    function toggleFullscreen() {
+      if (!playerShell) return;
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } else if (playerShell.requestFullscreen) {
+        playerShell.requestFullscreen().catch(function () {});
+      } else if (playerShell.webkitRequestFullscreen) {
+        playerShell.webkitRequestFullscreen();
+      } else if (theaterBtn) {
+        theaterBtn.click();
+      }
+    }
+
+    document.addEventListener('fullscreenchange', function () {
+      if (!fullscreenIcon) return;
+      var isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      fullscreenIcon.className = isFs ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+    });
+
     if (playPauseBtn) playPauseBtn.addEventListener('click', togglePlayPause);
     if (clickShield) {
       clickShield.addEventListener('click', togglePlayPause);
-      clickShield.addEventListener('dblclick', function () {
-        if (fullscreenBtn) fullscreenBtn.click();
-      });
+      clickShield.addEventListener('dblclick', toggleFullscreen);
     }
     if (seekBackBtn) seekBackBtn.addEventListener('click', function () { seekRelative(-10); });
     if (seekFwdBtn) seekFwdBtn.addEventListener('click', function () { seekRelative(10); });
@@ -752,12 +854,13 @@
       });
       scrubber.addEventListener('change', function () {
         var val = Number(scrubber.value || 0);
-        var wasCompleted = segmentCompletedLock;
+        var wasEnded = segmentEndedLock;
         isScrubbing = false;
+        lastVerifiedTickTime = null;
         hideEndOverlay();
         if (ytReady && ytPlayer) {
           var targetSec = currentLesson.startSec + val;
-          if (wasCompleted && typeof ytPlayer.loadVideoById === 'function') {
+          if (wasEnded && typeof ytPlayer.loadVideoById === 'function') {
             var payload = { videoId: currentLesson.videoId, startSeconds: Math.floor(targetSec) };
             if (currentLesson.endSec !== null) payload.endSeconds = currentLesson.endSec;
             ytPlayer.loadVideoById(payload);
@@ -790,29 +893,27 @@
       });
     }
 
-    if (fullscreenBtn && playerShell) {
-      fullscreenBtn.addEventListener('click', function () {
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(function () {});
-        } else if (playerShell.requestFullscreen) {
-          playerShell.requestFullscreen().catch(function () {});
-        }
-      });
-    }
+    if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
 
     document.addEventListener('keydown', function (ev) {
       var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (!ytReady) return;
-      if (ev.code === 'Space' && playerShell && playerShell.matches(':hover')) {
+      if (!ytReady || !playerShell || !playerShell.matches(':hover')) return;
+      if (ev.code === 'Space') {
         ev.preventDefault();
         togglePlayPause();
-      } else if (ev.key === 'ArrowLeft' && playerShell && playerShell.matches(':hover')) {
+      } else if (ev.key === 'ArrowLeft') {
         ev.preventDefault();
         seekRelative(-5);
-      } else if (ev.key === 'ArrowRight' && playerShell && playerShell.matches(':hover')) {
+      } else if (ev.key === 'ArrowRight') {
         ev.preventDefault();
         seekRelative(5);
+      } else if (ev.key === 'f' || ev.key === 'F') {
+        ev.preventDefault();
+        toggleFullscreen();
+      } else if (ev.key === 'm' || ev.key === 'M') {
+        ev.preventDefault();
+        if (muteBtn) muteBtn.click();
       }
     });
 
@@ -836,28 +937,53 @@
     setInterval(function () {
       if (!ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
       var state = ytPlayer.getPlayerState();
-      if (state !== window.YT.PlayerState.PLAYING) return;
+      if (state !== window.YT.PlayerState.PLAYING) {
+        lastVerifiedTickTime = null;
+        return;
+      }
 
       var now = Number(ytPlayer.getCurrentTime() || 0);
       var effEnd = getEffectiveEndSec(currentLesson);
+      var segDur = getSegmentDuration(currentLesson);
 
       if (now < currentLesson.startSec - 0.75) {
+        lastVerifiedTickTime = null;
         ytPlayer.seekTo(currentLesson.startSec, true);
         return;
       }
+
+      // Chỉ ghi nhận giây thực sự đã xem nếu phát liên tục (không nhảy cóc/tua bỏ qua)
+      var relSec = Math.max(0, now - currentLesson.startSec);
+      if (lastVerifiedTickTime !== null) {
+        var delta = now - lastVerifiedTickTime;
+        if (delta > 0 && delta <= 2.5) {
+          var bucket = getWatchedBucket(currentLesson.index);
+          var fromSec = Math.max(0, Math.floor(lastVerifiedTickTime - currentLesson.startSec));
+          var toSec = Math.min(Math.floor(segDur) - 1, Math.floor(relSec));
+          for (var s = fromSec; s <= toSec; s++) {
+            bucket.add(s);
+          }
+          if (!completedSet.has(currentLesson.index) && getRealWatchRatio(currentLesson) >= REQUIRED_WATCH_RATIO) {
+            markLessonVerifiedCompleted(currentLesson.index);
+          } else {
+            updateRealWatchIndicator(currentLesson);
+          }
+        }
+      }
+      lastVerifiedTickTime = now;
+
       if (effEnd !== null && now >= effEnd - 0.25) {
-        handleSegmentCompleted();
+        handleSegmentReachedEnd();
         return;
       }
-      paintScrubber(now - currentLesson.startSec, getSegmentDuration(currentLesson));
-    }, 200);
+      paintScrubber(relSec, segDur);
+    }, 250);
 
     function initYouTubeApiPlayer() {
       if (!window.YT || !window.YT.Player || ytPlayer) return;
       var stage = playerFrame ? playerFrame.parentNode : null;
       if (!stage) return;
 
-      // Thay iframe SSR bằng mount node sạch để tránh race condition onReady và truyền đúng origin
       var mountEl = document.createElement('div');
       mountEl.id = 'lh-yt-mount';
       stage.insertBefore(mountEl, playerFrame);
@@ -902,9 +1028,10 @@
               hideEndOverlay();
               syncPlayButton(true);
             } else if (ev.data === window.YT.PlayerState.PAUSED) {
+              lastVerifiedTickTime = null;
               syncPlayButton(false);
             } else if (ev.data === window.YT.PlayerState.ENDED) {
-              handleSegmentCompleted();
+              handleSegmentReachedEnd();
             }
           },
           onError: function () {
@@ -929,15 +1056,14 @@
       document.head.appendChild(tag);
     }
 
-    // Fallback: nếu sau 5 giây YouTube JSAPI không tải được (mất mạng/chặn script), bật lại controls gốc
+    // Fallback: nếu sau 5 giây YouTube JSAPI không tải được, bật lại controls chuẩn của YouTube
     setTimeout(function () {
-      if (!ytReady && currentLesson && currentLesson.fallbackEmbedUrl) {
+      if (!ytReady && currentLesson && currentLesson.fallbackEmbedUrl && playerFrame) {
         playerFrame.src = currentLesson.fallbackEmbedUrl.replace('&autoplay=1', '').replace('autoplay=1&', '');
       }
     }, 5000);
 
-    renderCompletedBadges();
-    paintScrubber(0, getSegmentDuration(currentLesson));
+    updateLessonHeaderAndNav(currentLesson);
   })();
 </script>
 {% endif %}

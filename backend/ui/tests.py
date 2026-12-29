@@ -82,8 +82,13 @@ class UiDiscoveryPagesTests(TestCase):
         self.assertContains(recorded_response, 'referrerpolicy="strict-origin-when-cross-origin"')
         self.assertContains(recorded_response, 'id="lh-lesson-scrubber"')
         self.assertContains(recorded_response, 'id="lh-play-pause-btn"')
+        self.assertContains(recorded_response, 'id="lh-fullscreen-btn"')
         self.assertContains(recorded_response, 'id="lh-autonext-checkbox"')
         self.assertContains(recorded_response, 'id="lh-segment-end-overlay"')
+        self.assertContains(recorded_response, 'id="lh-real-watch-badge"')
+        self.assertContains(recorded_response, "Đang phát")
+        self.assertContains(recorded_response, "Chưa mở")
+        self.assertContains(recorded_response, "learnhub.css?v=20261229d")
         self.assertEqual(recorded_response.context["total_split_lessons"], 31)
         self.assertEqual(recorded_response.context["active_lesson"]["index"], 1)
 
