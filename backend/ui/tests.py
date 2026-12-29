@@ -62,11 +62,24 @@ class UiDiscoveryPagesTests(TestCase):
         self.assertContains(recorded_response, "Video có sẵn")
         self.assertEqual(recorded_response.context["result_count"], 3)
 
+    def test_youtube_embed_url_helper_normalizes_supported_links(self):
+        self.assertEqual(
+            ui_views.build_youtube_embed_url("https://youtu.be/cZQ6m3W4OU4?si=azwfLMjik3QhN4qG"),
+            "https://www.youtube.com/embed/cZQ6m3W4OU4",
+        )
+        self.assertEqual(
+            ui_views.build_youtube_embed_url("https://www.youtube.com/watch?v=cZQ6m3W4OU4&t=30s"),
+            "https://www.youtube.com/embed/cZQ6m3W4OU4",
+        )
+        self.assertEqual(ui_views.build_youtube_embed_url("https://example.com/watch?v=cZQ6m3W4OU4"), "")
+        self.assertEqual(ui_views.build_youtube_embed_url("javascript:alert(1)"), "")
+
     def test_course_detail_happy_path_and_404(self):
         recorded_response = self.client.get(reverse("ui:course_detail", args=[1]))
         self.assertEqual(recorded_response.status_code, 200)
         self.assertContains(recorded_response, "Video có sẵn")
-        self.assertContains(recorded_response, "youtube.com/embed/")
+        self.assertContains(recorded_response, "https://www.youtube.com/embed/cZQ6m3W4OU4")
+        self.assertContains(recorded_response, 'referrerpolicy="strict-origin-when-cross-origin"')
 
         live_anon = self.client.get(reverse("ui:course_detail", args=[2]))
         self.assertEqual(live_anon.status_code, 200)

@@ -297,10 +297,10 @@ class Command(BaseCommand):
             section=sec1,
             order=1,
             defaults={
-                "title": "[Video có sẵn] Tổng quan kiến trúc Django & Service Layer (Học thử YouTube)",
+                "title": "[Video có sẵn] Lập trình Python cơ bản cho người mới bắt đầu (Học thử YouTube)",
                 "lesson_type": Lesson.LessonType.VIDEO,
-                "video_url": "https://www.youtube.com/watch?v=F5mRW0jo-U4",
-                "content": "Video có sẵn từ YouTube: hướng dẫn tách logic nghiệp vụ ra services.py và kiểm soát phân quyền backend.",
+                "video_url": "https://youtu.be/cZQ6m3W4OU4",
+                "content": "Video có sẵn từ YouTube: bài giảng Python cơ bản giúp học viên nắm vững nền tảng trước khi thực hành Django.",
                 "duration_minutes": 15,
                 "is_preview": True,
             },

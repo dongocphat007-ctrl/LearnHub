@@ -1,3 +1,6 @@
+from urllib.parse import parse_qs, urlparse
+import re
+
 from django.core.paginator import Paginator
 from django.http import Http404
 from django.shortcuts import render
@@ -11,6 +14,44 @@ DELIVERY_MODE_CHOICES = [
     (DELIVERY_MODE_LIVE, "Học trực tiếp (Google Meet)"),
 ]
 
+YOUTUBE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+YOUTUBE_ALLOWED_HOSTS = {
+    "youtu.be",
+    "www.youtu.be",
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "youtube-nocookie.com",
+    "www.youtube-nocookie.com",
+}
+
+
+def extract_youtube_video_id(url: str) -> str:
+    """Trích xuất mã video YouTube (11 ký tự) từ link youtu.be hoặc youtube.com."""
+    if not url:
+        return ""
+    parsed = urlparse(url.strip())
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme not in {"http", "https"} or host not in YOUTUBE_ALLOWED_HOSTS:
+        return ""
+
+    path_parts = [part for part in parsed.path.split("/") if part]
+    video_id = ""
+    if host.endswith("youtu.be") and path_parts:
+        video_id = path_parts[0]
+    elif path_parts and path_parts[0] == "watch":
+        video_id = parse_qs(parsed.query).get("v", [""])[0]
+    elif len(path_parts) >= 2 and path_parts[0] in {"embed", "shorts", "live"}:
+        video_id = path_parts[1]
+
+    return video_id if YOUTUBE_VIDEO_ID_RE.match(video_id) else ""
+
+
+def build_youtube_embed_url(url: str) -> str:
+    """Chuẩn hóa link YouTube sang URL nhúng iframe an toàn."""
+    video_id = extract_youtube_video_id(url)
+    return f"https://www.youtube.com/embed/{video_id}" if video_id else ""
+
 
 COURSES = [
     {
@@ -21,8 +62,8 @@ COURSES = [
         "delivery_mode": DELIVERY_MODE_RECORDED,
         "delivery_label": "Video có sẵn",
         "delivery_platform": "YouTube",
-        "youtube_url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
-        "youtube_embed_url": "https://www.youtube.com/embed/rfscVS0vtbw",
+        "youtube_url": "https://youtu.be/cZQ6m3W4OU4",
+        "youtube_embed_url": "",
         "meet_url": "",
         "live_schedule": "",
         "instructor": "Nguyễn Minh Anh",
@@ -166,6 +207,8 @@ COURSES = [
 ]
 for course in COURSES:
     course["price_display"] = f"{course['price']:,}".replace(",", ".")
+    if course.get("youtube_url") and not course.get("youtube_embed_url"):
+        course["youtube_embed_url"] = build_youtube_embed_url(course["youtube_url"])
 
 
 def home(request):
