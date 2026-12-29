@@ -18,6 +18,14 @@ from core.ai_service import (
     get_remaining_ai_quota,
 )
 from core.models import AICacheEntry, AIUsageRecord
+from core.youtube import (
+    PYTHON_BASIC_SECTION_GROUPS,
+    PYTHON_BASIC_YOUTUBE_CHAPTERS,
+    PYTHON_BASIC_YOUTUBE_URL,
+    build_youtube_embed_url,
+    parse_youtube_chapters,
+    split_youtube_video_into_sections,
+)
 from courses.models import Category, Choice, Course, Lesson, Question, Quiz, Section, Topic
 from notifications.models import Notification
 from orders.models import Order, OrderItem, Voucher
@@ -219,10 +227,21 @@ class SeedDemoCommandTests(TestCase):
         self.assertEqual(snapshot_first["users"], 5)
         self.assertEqual(snapshot_first["student_profiles"], 2)
         self.assertEqual(snapshot_first["instructor_profiles"], 2)
-        self.assertEqual(snapshot_first["courses"], 2)
+        self.assertEqual(snapshot_first["courses"], 3)
         self.assertEqual(snapshot_first["topics"], 4)
         self.assertEqual(snapshot_first["questions"], 4)
         self.assertEqual(snapshot_first["orders"], 1)
+
+        python_course = Course.objects.get(slug="python-co-ban-video-youtube")
+        self.assertEqual(python_course.sections.count(), 5)
+        python_lessons = list(
+            Lesson.objects.filter(section__course=python_course).order_by("section__order", "order")
+        )
+        self.assertEqual(len(python_lessons), 31)
+        self.assertIn("end=103", python_lessons[0].video_url)
+        self.assertIn("start=419&end=910", python_lessons[3].video_url)
+        self.assertIn("start=11236", python_lessons[-1].video_url)
+        self.assertNotIn("end=", python_lessons[-1].video_url)
 
         student_an = User.objects.get(email="hv.an@learnhub.local")
         self.assertEqual(student_an.role, User.Role.STUDENT)
@@ -236,3 +255,51 @@ class SeedDemoCommandTests(TestCase):
         self.assertIn("Tiến sĩ", gv_python.instructor_profile.degree)
         self.assertIn("AWS", gv_python.instructor_profile.certificates)
         self.assertFalse(hasattr(gv_python, "student_profile"))
+
+
+class YouTubeChapterSplitterTests(TestCase):
+    def test_parse_youtube_chapters_sorts_deduplicates_and_computes_ranges(self):
+        raw = """
+        [04:04] Bài 3 - Viết chương trình đầu tiên
+        00:00 - Bài 1 - Giới thiệu
+        01:43 - Bài 2 - Cài đặt
+        01:43 - Trùng mốc sẽ bỏ qua
+        Dòng không phải timestamp sẽ bỏ qua
+        """
+        parsed = parse_youtube_chapters(raw)
+        self.assertEqual(len(parsed), 3)
+        self.assertEqual(parsed[0]["start_seconds"], 0)
+        self.assertEqual(parsed[0]["end_seconds"], 103)
+        self.assertEqual(parsed[0]["time_range"], "00:00 – 01:43")
+        self.assertEqual(parsed[1]["start_seconds"], 103)
+        self.assertEqual(parsed[1]["end_seconds"], 244)
+        self.assertIsNone(parsed[2]["end_seconds"])
+        self.assertEqual(parsed[2]["end_label"], "Hết")
+
+    def test_split_python_basic_video_creates_5_sections_and_31_lessons(self):
+        sections = split_youtube_video_into_sections(
+            PYTHON_BASIC_YOUTUBE_URL,
+            PYTHON_BASIC_YOUTUBE_CHAPTERS,
+            section_groups=PYTHON_BASIC_SECTION_GROUPS,
+            preview_count=3,
+        )
+        self.assertEqual(len(sections), 5)
+        flat = [lesson for sec in sections for lesson in sec["lessons"]]
+        self.assertEqual(len(flat), 31)
+        self.assertEqual(flat[0]["title"], "Giới thiệu về Python")
+        self.assertEqual(flat[0]["embed_url"], "https://www.youtube.com/embed/cZQ6m3W4OU4?end=103&rel=0")
+        self.assertEqual(flat[3]["title"], "Biến và Kiểu dữ liệu")
+        self.assertEqual(
+            flat[3]["embed_url"],
+            "https://www.youtube.com/embed/cZQ6m3W4OU4?start=419&end=910&rel=0",
+        )
+        self.assertEqual(flat[3]["watch_url"], "https://www.youtube.com/watch?v=cZQ6m3W4OU4&t=419s")
+        self.assertEqual(flat[-1]["title"], "Ứng dụng thi trắc nghiệm")
+        self.assertEqual(flat[-1]["embed_url"], "https://www.youtube.com/embed/cZQ6m3W4OU4?start=11236&rel=0")
+
+    def test_split_rejects_untrusted_non_youtube_url(self):
+        self.assertEqual(build_youtube_embed_url("https://evil.example/watch?v=cZQ6m3W4OU4"), "")
+        self.assertEqual(
+            split_youtube_video_into_sections("javascript:alert(1)", "00:00 - Demo"),
+            [],
+        )

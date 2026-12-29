@@ -78,8 +78,26 @@ class UiDiscoveryPagesTests(TestCase):
         recorded_response = self.client.get(reverse("ui:course_detail", args=[1]))
         self.assertEqual(recorded_response.status_code, 200)
         self.assertContains(recorded_response, "Video có sẵn")
-        self.assertContains(recorded_response, "https://www.youtube.com/embed/cZQ6m3W4OU4")
+        self.assertContains(recorded_response, "https://www.youtube.com/embed/cZQ6m3W4OU4?end=103&amp;rel=0")
         self.assertContains(recorded_response, 'referrerpolicy="strict-origin-when-cross-origin"')
+        self.assertEqual(recorded_response.context["total_split_lessons"], 31)
+        self.assertEqual(recorded_response.context["active_lesson"]["index"], 1)
+
+        lesson4_response = self.client.get(reverse("ui:course_detail", args=[1]), {"lesson": "4"})
+        self.assertEqual(lesson4_response.status_code, 200)
+        self.assertEqual(lesson4_response.context["active_lesson"]["index"], 4)
+        self.assertContains(lesson4_response, "Biến và Kiểu dữ liệu")
+        self.assertContains(lesson4_response, "https://www.youtube.com/embed/cZQ6m3W4OU4?start=419&amp;end=910&amp;rel=0")
+
+        lesson31_response = self.client.get(reverse("ui:course_detail", args=[1]), {"lesson": "31"})
+        self.assertEqual(lesson31_response.status_code, 200)
+        self.assertEqual(lesson31_response.context["active_lesson"]["index"], 31)
+        self.assertContains(lesson31_response, "Ứng dụng thi trắc nghiệm")
+        self.assertContains(lesson31_response, "https://www.youtube.com/embed/cZQ6m3W4OU4?start=11236&amp;rel=0")
+
+        invalid_lesson_response = self.client.get(reverse("ui:course_detail", args=[1]), {"lesson": "999"})
+        self.assertEqual(invalid_lesson_response.status_code, 200)
+        self.assertEqual(invalid_lesson_response.context["active_lesson"]["index"], 1)
 
         live_anon = self.client.get(reverse("ui:course_detail", args=[2]))
         self.assertEqual(live_anon.status_code, 200)

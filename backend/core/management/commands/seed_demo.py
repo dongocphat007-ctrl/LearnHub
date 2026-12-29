@@ -25,6 +25,12 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import Department, InstructorProfile, Position, StudentProfile
+from core.youtube import (
+    PYTHON_BASIC_SECTION_GROUPS,
+    PYTHON_BASIC_YOUTUBE_CHAPTERS,
+    PYTHON_BASIC_YOUTUBE_URL,
+    split_youtube_video_into_sections,
+)
 from courses.models import Category, Choice, Course, Lesson, Question, Quiz, Section, Topic
 from notifications.models import Notification
 from notifications.services import create_notification
@@ -434,9 +440,59 @@ class Command(BaseCommand):
                     defaults={"is_correct": is_correct},
                 )
 
+        course_python_yt, _ = Course.objects.update_or_create(
+            slug="python-co-ban-video-youtube",
+            defaults={
+                "category": cat_backend,
+                "instructor": users["gv_python"],
+                "title": "Python Cơ Bản Từ Đầu (Video có sẵn — Tự chia 31 bài YouTube)",
+                "short_description": (
+                    "Khóa học video YouTube có sẵn (cZQ6m3W4OU4) được tự động chia thành "
+                    "5 chương và 31 bài học theo đúng mốc thời gian."
+                ),
+                "description": (
+                    "Học Python từ con số 0 qua video bài giảng YouTube được tự động tách thành "
+                    "31 bài học ngắn có mốc start/end rõ ràng: biến, chuỗi, list, hàm, vòng lặp, "
+                    "xử lý file, OOP và dự án thi trắc nghiệm."
+                ),
+                "price": Decimal("549000"),
+                "level": Course.Level.BEGINNER,
+                "status": Course.Status.PUBLISHED,
+            },
+        )
+        python_sections = split_youtube_video_into_sections(
+            PYTHON_BASIC_YOUTUBE_URL,
+            PYTHON_BASIC_YOUTUBE_CHAPTERS,
+            section_groups=PYTHON_BASIC_SECTION_GROUPS,
+            preview_count=3,
+        )
+        for sec_data in python_sections:
+            section_obj, _ = Section.objects.update_or_create(
+                course=course_python_yt,
+                order=sec_data["number"],
+                defaults={"title": sec_data["title"]},
+            )
+            for lesson_order, lesson_data in enumerate(sec_data["lessons"], start=1):
+                Lesson.objects.update_or_create(
+                    section=section_obj,
+                    order=lesson_order,
+                    defaults={
+                        "title": f"[Video có sẵn] Bài {lesson_data['index']}: {lesson_data['title']}",
+                        "lesson_type": Lesson.LessonType.VIDEO,
+                        "video_url": lesson_data["embed_url"],
+                        "content": (
+                            f"Đoạn video YouTube ({lesson_data['time_range']}, "
+                            f"thời lượng {lesson_data['duration_label']}). "
+                            f"Xem gốc: {lesson_data['watch_url']}"
+                        ),
+                        "duration_minutes": lesson_data["duration_minutes"],
+                        "is_preview": lesson_data["is_preview"],
+                    },
+                )
+
         # Đảm bảo biến lesson_preview được tham chiếu rõ ràng cho người bảo trì
         _ = lesson_preview
-        return {"django": course_django, "sql": course_sql}
+        return {"django": course_django, "sql": course_sql, "python_yt": course_python_yt}
 
     def _seed_orders(self, users: dict[str, User], courses: dict[str, Course]) -> None:
         now = timezone.now()

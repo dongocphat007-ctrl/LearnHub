@@ -1,9 +1,15 @@
-from urllib.parse import parse_qs, urlparse
-import re
-
 from django.core.paginator import Paginator
 from django.http import Http404
 from django.shortcuts import render
+
+from core.youtube import (
+    PYTHON_BASIC_SECTION_GROUPS,
+    PYTHON_BASIC_YOUTUBE_CHAPTERS,
+    PYTHON_BASIC_YOUTUBE_URL,
+    build_youtube_embed_url,
+    extract_youtube_video_id,
+    split_youtube_video_into_sections,
+)
 
 
 DELIVERY_MODE_RECORDED = "recorded_youtube"
@@ -14,43 +20,12 @@ DELIVERY_MODE_CHOICES = [
     (DELIVERY_MODE_LIVE, "Học trực tiếp (Google Meet)"),
 ]
 
-YOUTUBE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
-YOUTUBE_ALLOWED_HOSTS = {
-    "youtu.be",
-    "www.youtu.be",
-    "youtube.com",
-    "www.youtube.com",
-    "m.youtube.com",
-    "youtube-nocookie.com",
-    "www.youtube-nocookie.com",
-}
-
-
-def extract_youtube_video_id(url: str) -> str:
-    """Trích xuất mã video YouTube (11 ký tự) từ link youtu.be hoặc youtube.com."""
-    if not url:
-        return ""
-    parsed = urlparse(url.strip())
-    host = (parsed.hostname or "").lower()
-    if parsed.scheme not in {"http", "https"} or host not in YOUTUBE_ALLOWED_HOSTS:
-        return ""
-
-    path_parts = [part for part in parsed.path.split("/") if part]
-    video_id = ""
-    if host.endswith("youtu.be") and path_parts:
-        video_id = path_parts[0]
-    elif path_parts and path_parts[0] == "watch":
-        video_id = parse_qs(parsed.query).get("v", [""])[0]
-    elif len(path_parts) >= 2 and path_parts[0] in {"embed", "shorts", "live"}:
-        video_id = path_parts[1]
-
-    return video_id if YOUTUBE_VIDEO_ID_RE.match(video_id) else ""
-
-
-def build_youtube_embed_url(url: str) -> str:
-    """Chuẩn hóa link YouTube sang URL nhúng iframe an toàn."""
-    video_id = extract_youtube_video_id(url)
-    return f"https://www.youtube.com/embed/{video_id}" if video_id else ""
+PYTHON_COURSE_SECTIONS = split_youtube_video_into_sections(
+    PYTHON_BASIC_YOUTUBE_URL,
+    PYTHON_BASIC_YOUTUBE_CHAPTERS,
+    section_groups=PYTHON_BASIC_SECTION_GROUPS,
+    preview_count=3,
+)
 
 
 COURSES = [
@@ -62,22 +37,23 @@ COURSES = [
         "delivery_mode": DELIVERY_MODE_RECORDED,
         "delivery_label": "Video có sẵn",
         "delivery_platform": "YouTube",
-        "youtube_url": "https://youtu.be/cZQ6m3W4OU4",
+        "youtube_url": PYTHON_BASIC_YOUTUBE_URL,
         "youtube_embed_url": "",
         "meet_url": "",
         "live_schedule": "",
         "instructor": "Nguyễn Minh Anh",
         "title": "Giảng viên thỉnh giảng · Kỹ sư phần mềm 8 năm kinh nghiệm",
         "price": 549000,
-        "lessons": 32,
-        "hours": 12,
+        "lessons": sum(sec["lesson_count"] for sec in PYTHON_COURSE_SECTIONS),
+        "hours": 4,
         "rating": "4.9",
         "students": 1840,
         "progress": 38,
         "image": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1000&q=85",
-        "description": "Khóa học video bài giảng YouTube có sẵn: nắm vững Python qua bài tập thực tế và dự án hoàn chỉnh, học mọi lúc mọi nơi.",
+        "description": "Khóa học video bài giảng YouTube có sẵn (tự động chia 31 bài học theo mốc thời gian): nắm vững Python từ cài đặt đến dự án trắc nghiệm OOP.",
         "accent": "blue",
-        "chapters": ["Làm quen với Python", "Kiểu dữ liệu và cấu trúc điều khiển", "Hàm, module và xử lý lỗi", "Xây dựng ứng dụng quản lý chi tiêu"],
+        "chapters": [sec["title"] for sec in PYTHON_COURSE_SECTIONS],
+        "sections": PYTHON_COURSE_SECTIONS,
     },
     {
         "id": 2,
@@ -209,6 +185,11 @@ for course in COURSES:
     course["price_display"] = f"{course['price']:,}".replace(",", ".")
     if course.get("youtube_url") and not course.get("youtube_embed_url"):
         course["youtube_embed_url"] = build_youtube_embed_url(course["youtube_url"])
+    sections = course.get("sections") or []
+    flat_lessons = [lesson for section in sections for lesson in section["lessons"]]
+    course["flat_lessons"] = flat_lessons
+    if flat_lessons:
+        course["lessons"] = len(flat_lessons)
 
 
 def home(request):
@@ -272,4 +253,41 @@ def course_detail(request, course_id):
     course = next((item for item in COURSES if item["id"] == course_id), None)
     if course is None:
         raise Http404("Khóa học không tồn tại.")
-    return render(request, "courses/course_detail.html", {"course": course})
+
+    flat_lessons = course.get("flat_lessons") or []
+    active_lesson = None
+    prev_lesson = None
+    next_lesson = None
+    active_section_number = 1
+
+    if flat_lessons:
+        raw_index = request.GET.get("lesson", "").strip()
+        try:
+            requested_index = int(raw_index)
+        except (TypeError, ValueError):
+            requested_index = 1
+        if requested_index < 1 or requested_index > len(flat_lessons):
+            requested_index = 1
+
+        active_lesson = flat_lessons[requested_index - 1]
+        if requested_index > 1:
+            prev_lesson = flat_lessons[requested_index - 2]
+        if requested_index < len(flat_lessons):
+            next_lesson = flat_lessons[requested_index]
+        for section in course.get("sections") or []:
+            if any(lesson["index"] == active_lesson["index"] for lesson in section["lessons"]):
+                active_section_number = section["number"]
+                break
+
+    return render(
+        request,
+        "courses/course_detail.html",
+        {
+            "course": course,
+            "active_lesson": active_lesson,
+            "prev_lesson": prev_lesson,
+            "next_lesson": next_lesson,
+            "active_section_number": active_section_number,
+            "total_split_lessons": len(flat_lessons),
+        },
+    )
