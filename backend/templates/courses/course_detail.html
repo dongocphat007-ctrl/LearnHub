@@ -126,8 +126,89 @@
               </a>
             </div>
           </div>
-          <div class="lh-video-stage">
-            <iframe id="lh-youtube-player" src="{% if active_lesson %}{{ active_lesson.embed_url }}{% else %}{{ course.youtube_embed_url }}{% endif %}" title="Video bài giảng {% if active_lesson %}{{ active_lesson.title }}{% else %}{{ course.name }}{% endif %}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          <div id="lh-player-shell" class="lh-player-shell" data-course-id="{{ course.id }}" {% if active_lesson %}data-video-id="{{ active_lesson.video_id }}"{% endif %}>
+            <div class="lh-video-stage">
+              <iframe id="lh-youtube-player"
+                      src="{% if active_lesson %}{{ active_lesson.player_embed_url }}{% else %}{{ course.youtube_embed_url }}{% endif %}"
+                      title="Video bài giảng {% if active_lesson %}{{ active_lesson.title }}{% else %}{{ course.name }}{% endif %}"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allowfullscreen></iframe>
+              {% if active_lesson %}
+                <div id="lh-video-click-shield" class="lh-video-click-shield" title="Bấm để phát / tạm dừng · Bấm đúp để toàn màn hình"></div>
+                <div id="lh-segment-end-overlay" class="lh-segment-end-overlay" aria-live="polite">
+                  <div class="w-12 h-12 rounded-full bg-success/20 border border-success/40 flex items-center justify-center text-success text-xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                  </div>
+                  <div class="space-y-1 max-w-md">
+                    <div id="lh-end-title" class="text-base font-bold text-white">Đã hoàn thành đoạn bài học!</div>
+                    <div id="lh-end-subtitle" class="text-xs text-slate-300"></div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <button type="button" id="lh-replay-lesson-btn" class="lh-ctrl-btn">
+                      <i class="fa-solid fa-rotate-left"></i>Xem lại bài này
+                    </button>
+                    <button type="button" id="lh-advance-now-btn" class="lh-ctrl-btn is-primary">
+                      <span>Qua bài tiếp theo</span><i class="fa-solid fa-forward-step"></i>
+                    </button>
+                    <button type="button" id="lh-cancel-autonext-btn" class="lh-ctrl-btn hidden">
+                      Hủy tự chuyển
+                    </button>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+
+            {% if active_lesson %}
+              <div id="lh-player-controls" class="lh-player-controls">
+                <div class="lh-scrubber-wrap">
+                  <input id="lh-lesson-scrubber"
+                         type="range"
+                         class="lh-scrubber"
+                         min="0"
+                         max="{{ active_lesson.duration_seconds|default:600 }}"
+                         step="0.5"
+                         value="0"
+                         aria-label="Thanh tua trong phạm vi bài học hiện tại">
+                </div>
+                <div class="lh-ctrl-row">
+                  <div class="lh-ctrl-group">
+                    <button type="button" id="lh-play-pause-btn" class="lh-ctrl-btn is-primary" title="Phát / Tạm dừng (Phím Space)">
+                      <i id="lh-play-pause-icon" class="fa-solid fa-play"></i>
+                      <span id="lh-play-pause-text">Phát bài</span>
+                    </button>
+                    <button type="button" id="lh-seek-back-btn" class="lh-ctrl-btn" title="Tua lùi 10 giây trong bài">
+                      <i class="fa-solid fa-rotate-left"></i><span>-10s</span>
+                    </button>
+                    <button type="button" id="lh-seek-fwd-btn" class="lh-ctrl-btn" title="Tua tới 10 giây trong bài">
+                      <span>+10s</span><i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                    <span class="lh-ctrl-time" title="Thời lượng riêng của bài học hiện tại">
+                      <span id="lh-seg-elapsed">00:00</span> <small>/</small> <span id="lh-seg-total">{{ active_lesson.duration_label }}</span>
+                    </span>
+                  </div>
+                  <div class="lh-ctrl-group">
+                    <label class="lh-ctrl-autonext" title="Tự động chuyển sang bài tiếp theo khi hết đoạn video của bài này">
+                      <input type="checkbox" id="lh-autonext-checkbox" checked>
+                      <span>Tự qua bài</span>
+                    </label>
+                    <select id="lh-speed-select" class="lh-ctrl-select" aria-label="Tốc độ phát">
+                      <option value="0.75">0.75x</option>
+                      <option value="1" selected>1x</option>
+                      <option value="1.25">1.25x</option>
+                      <option value="1.5">1.5x</option>
+                      <option value="2">2x</option>
+                    </select>
+                    <button type="button" id="lh-mute-btn" class="lh-ctrl-btn" title="Bật / Tắt tiếng (Phím M)">
+                      <i id="lh-mute-icon" class="fa-solid fa-volume-high"></i>
+                    </button>
+                    <button type="button" id="lh-fullscreen-btn" class="lh-ctrl-btn" title="Toàn màn hình (Phím F)">
+                      <i class="fa-solid fa-expand"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
           </div>
           {% if active_lesson %}
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -206,7 +287,12 @@
                        data-lesson-title="{{ lesson.title }}"
                        data-lesson-range="{{ lesson.time_range }}"
                        data-lesson-duration="{{ lesson.duration_label }}"
+                       data-video-id="{{ lesson.video_id }}"
+                       data-start-seconds="{{ lesson.start_seconds }}"
+                       data-end-seconds="{{ lesson.end_seconds|default:'' }}"
+                       data-duration-seconds="{{ lesson.duration_seconds|default:'' }}"
                        data-embed-url="{{ lesson.autoplay_embed_url }}"
+                       data-player-embed-url="{{ lesson.player_embed_url }}"
                        data-watch-url="{{ lesson.watch_url }}"
                        class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg border text-xs transition-colors {% if active_lesson and active_lesson.index == lesson.index %}bg-primary-subtle border-primary/40 text-primary font-semibold{% else %}bg-surface border-border-subtle/70 text-secondary hover:border-primary/40 hover:bg-surface-elevated{% endif %}">
                       <span class="flex items-center gap-2.5 min-w-0">
@@ -218,6 +304,7 @@
                         </span>
                       </span>
                       <span class="flex items-center gap-2 shrink-0 text-[11px]">
+                        <span data-lesson-done class="hidden px-1.5 py-0.5 rounded bg-success-subtle text-success border border-success-border text-[10px] font-bold">✓ Đã xem</span>
                         <span data-lesson-badge class="{% if active_lesson and active_lesson.index == lesson.index %}inline-flex{% else %}hidden{% endif %} px-1.5 py-0.5 rounded bg-primary text-white text-[10px] font-bold">Đang phát</span>
                         <span class="font-mono text-muted">{{ lesson.time_range }}</span>
                         <span class="hidden sm:inline text-muted">· {{ lesson.duration_label }}</span>
@@ -273,8 +360,8 @@
         <span class="side-icon">✦</span>
         <h3>Học theo nhịp của bạn</h3>
         <p>Lưu lại tiến độ và tiếp tục bài học khi bạn sẵn sàng.</p>
-        <div class="sample-progress-label"><span>Tiến độ học viên mẫu</span><strong>{{ course.progress }}%</strong></div>
-        <div class="progress-track"><span style="width: {{ course.progress }}%"></span></div>
+        <div class="sample-progress-label"><span id="lh-progress-caption">Tiến độ học viên mẫu</span><strong id="lh-progress-percent">{{ course.progress }}%</strong></div>
+        <div class="progress-track"><span id="lh-progress-bar" style="width: {{ course.progress }}%"></span></div>
       </div>
       <div class="detail-side-card side-help">
         <h3>Cần hỗ trợ?</h3>
@@ -299,7 +386,28 @@
     }
 
     var lessonLinks = Array.prototype.slice.call(document.querySelectorAll('[data-lesson-item]'));
-    var player = document.getElementById('lh-youtube-player');
+    var playerFrame = document.getElementById('lh-youtube-player');
+    var playerShell = document.getElementById('lh-player-shell');
+    var clickShield = document.getElementById('lh-video-click-shield');
+    var endOverlay = document.getElementById('lh-segment-end-overlay');
+    var endTitle = document.getElementById('lh-end-title');
+    var endSubtitle = document.getElementById('lh-end-subtitle');
+    var replayBtn = document.getElementById('lh-replay-lesson-btn');
+    var advanceNowBtn = document.getElementById('lh-advance-now-btn');
+    var cancelAutoBtn = document.getElementById('lh-cancel-autonext-btn');
+    var scrubber = document.getElementById('lh-lesson-scrubber');
+    var playPauseBtn = document.getElementById('lh-play-pause-btn');
+    var playPauseIcon = document.getElementById('lh-play-pause-icon');
+    var playPauseText = document.getElementById('lh-play-pause-text');
+    var seekBackBtn = document.getElementById('lh-seek-back-btn');
+    var seekFwdBtn = document.getElementById('lh-seek-fwd-btn');
+    var segElapsedEl = document.getElementById('lh-seg-elapsed');
+    var segTotalEl = document.getElementById('lh-seg-total');
+    var autoNextCheckbox = document.getElementById('lh-autonext-checkbox');
+    var speedSelect = document.getElementById('lh-speed-select');
+    var muteBtn = document.getElementById('lh-mute-btn');
+    var muteIcon = document.getElementById('lh-mute-icon');
+    var fullscreenBtn = document.getElementById('lh-fullscreen-btn');
     var heading = document.getElementById('lh-active-lesson-heading');
     var rangeEl = document.getElementById('lh-active-lesson-range');
     var durationEl = document.getElementById('lh-active-lesson-duration');
@@ -307,28 +415,204 @@
     var prevBtn = document.getElementById('lh-prev-lesson-btn');
     var nextBtn = document.getElementById('lh-next-lesson-btn');
     var previewSection = document.getElementById('video-preview');
-    if (!lessonLinks.length || !player) return;
+    var progressCaption = document.getElementById('lh-progress-caption');
+    var progressPercent = document.getElementById('lh-progress-percent');
+    var progressBar = document.getElementById('lh-progress-bar');
+    if (!lessonLinks.length || !playerFrame) return;
 
     var total = lessonLinks.length;
+    var courseId = playerShell ? playerShell.dataset.courseId : '1';
+    var storageKey = 'lh_completed_lessons_' + courseId;
     var activeClasses = ['bg-primary-subtle', 'border-primary/40', 'text-primary', 'font-semibold'];
     var inactiveClasses = ['bg-surface', 'border-border-subtle/70', 'text-secondary'];
 
-    function selectLesson(index, shouldScroll) {
-      var target = lessonLinks.find(function (el) {
-        return Number(el.dataset.lessonIndex) === Number(index);
+    var lessons = lessonLinks.map(function (el) {
+      return {
+        el: el,
+        index: Number(el.dataset.lessonIndex),
+        title: el.dataset.lessonTitle || '',
+        range: el.dataset.lessonRange || '',
+        durationLabel: el.dataset.lessonDuration || '',
+        videoId: el.dataset.videoId || '',
+        startSec: Number(el.dataset.startSeconds || 0),
+        endSec: el.dataset.endSeconds !== '' ? Number(el.dataset.endSeconds) : null,
+        durationSec: el.dataset.durationSeconds !== '' ? Number(el.dataset.durationSeconds) : null,
+        fallbackEmbedUrl: el.dataset.embedUrl || '',
+        watchUrl: el.dataset.watchUrl || ''
+      };
+    });
+
+    function getLessonByIndex(idx) {
+      return lessons.find(function (item) { return item.index === Number(idx); }) || lessons[0];
+    }
+
+    var currentLesson = getLessonByIndex({{ active_lesson.index|default:1 }});
+    var ytPlayer = null;
+    var ytReady = false;
+    var isScrubbing = false;
+    var segmentCompletedLock = false;
+    var autoNextTimer = null;
+    var completedSet = new Set();
+
+    try {
+      var savedDone = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(savedDone)) {
+        savedDone.forEach(function (n) { completedSet.add(Number(n)); });
+      }
+    } catch (e) {}
+
+    function fmtTime(sec) {
+      var safe = Math.max(0, Math.floor(Number(sec) || 0));
+      var h = Math.floor(safe / 3600);
+      var m = Math.floor((safe % 3600) / 60);
+      var s = safe % 60;
+      var mm = (m < 10 ? '0' : '') + m;
+      var ss = (s < 10 ? '0' : '') + s;
+      return h > 0 ? (h + ':' + mm + ':' + ss) : (mm + ':' + ss);
+    }
+
+    function getEffectiveEndSec(lesson) {
+      if (lesson.endSec !== null && lesson.endSec > lesson.startSec) {
+        return lesson.endSec;
+      }
+      if (ytReady && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+        var totalVideo = Number(ytPlayer.getDuration() || 0);
+        if (totalVideo > lesson.startSec + 1) {
+          return Math.floor(totalVideo);
+        }
+      }
+      return null;
+    }
+
+    function getSegmentDuration(lesson) {
+      var effEnd = getEffectiveEndSec(lesson);
+      if (effEnd !== null && effEnd > lesson.startSec) {
+        return effEnd - lesson.startSec;
+      }
+      return lesson.durationSec || 600;
+    }
+
+    function paintScrubber(elapsed, segDur) {
+      if (!scrubber) return;
+      var maxVal = Math.max(1, segDur);
+      var clamped = Math.max(0, Math.min(elapsed, maxVal));
+      scrubber.max = String(maxVal);
+      if (!isScrubbing) scrubber.value = String(clamped);
+      var pct = Math.max(0, Math.min(100, (clamped / maxVal) * 100));
+      scrubber.style.background = 'linear-gradient(to right, #3b82f6 0%, #3b82f6 ' + pct + '%, rgba(148, 163, 184, 0.32) ' + pct + '%, rgba(148, 163, 184, 0.32) 100%)';
+      if (segElapsedEl) segElapsedEl.textContent = fmtTime(clamped);
+      if (segTotalEl) {
+        var effEnd = getEffectiveEndSec(currentLesson);
+        segTotalEl.textContent = effEnd !== null ? fmtTime(maxVal) : currentLesson.durationLabel;
+      }
+    }
+
+    function syncPlayButton(isPlaying) {
+      if (playPauseIcon) {
+        playPauseIcon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      }
+      if (playPauseText) {
+        playPauseText.textContent = isPlaying ? 'Tạm dừng' : 'Phát bài';
+      }
+      if (clickShield) {
+        clickShield.classList.toggle('is-active', isPlaying);
+      }
+    }
+
+    function renderCompletedBadges() {
+      lessons.forEach(function (item) {
+        var doneBadge = item.el.querySelector('[data-lesson-done]');
+        if (!doneBadge) return;
+        var isDone = completedSet.has(item.index);
+        doneBadge.classList.toggle('inline-flex', isDone);
+        doneBadge.classList.toggle('hidden', !isDone);
       });
-      if (!target) return;
+      if (completedSet.size > 0 && progressPercent && progressBar && progressCaption) {
+        var pct = Math.round((completedSet.size / total) * 100);
+        progressCaption.textContent = 'Đã hoàn thành ' + completedSet.size + '/' + total + ' bài';
+        progressPercent.textContent = pct + '%';
+        progressBar.style.width = pct + '%';
+      }
+    }
 
-      var idx = Number(target.dataset.lessonIndex);
-      player.src = target.dataset.embedUrl;
-      player.title = 'Video bài giảng ' + target.dataset.lessonTitle;
-      if (heading) heading.textContent = 'Bài ' + idx + '/' + total + ': ' + target.dataset.lessonTitle;
-      if (rangeEl) rangeEl.textContent = target.dataset.lessonRange;
-      if (durationEl) durationEl.textContent = target.dataset.lessonDuration;
-      if (watchLink) watchLink.href = target.dataset.watchUrl;
+    function markLessonCompleted(lessonIndex) {
+      completedSet.add(Number(lessonIndex));
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(Array.from(completedSet)));
+      } catch (e) {}
+      renderCompletedBadges();
+    }
 
-      lessonLinks.forEach(function (el) {
-        var isCurrent = Number(el.dataset.lessonIndex) === idx;
+    function clearAutoNext() {
+      if (autoNextTimer) {
+        clearInterval(autoNextTimer);
+        autoNextTimer = null;
+      }
+      if (cancelAutoBtn) cancelAutoBtn.classList.add('hidden');
+    }
+
+    function hideEndOverlay() {
+      clearAutoNext();
+      segmentCompletedLock = false;
+      if (endOverlay) endOverlay.classList.remove('is-visible');
+    }
+
+    function handleSegmentCompleted() {
+      if (segmentCompletedLock) return;
+      segmentCompletedLock = true;
+      if (ytReady && ytPlayer) {
+        try { ytPlayer.pauseVideo(); } catch (e) {}
+      }
+      syncPlayButton(false);
+      markLessonCompleted(currentLesson.index);
+      var segDur = getSegmentDuration(currentLesson);
+      paintScrubber(segDur, segDur);
+
+      var hasNext = currentLesson.index < total;
+      var nextLesson = hasNext ? getLessonByIndex(currentLesson.index + 1) : null;
+      if (endTitle) {
+        endTitle.textContent = 'Đã hoàn thành Bài ' + currentLesson.index + ': ' + currentLesson.title;
+      }
+      if (advanceNowBtn) {
+        advanceNowBtn.classList.toggle('hidden', !hasNext);
+      }
+      if (endOverlay) endOverlay.classList.add('is-visible');
+
+      if (hasNext && autoNextCheckbox && autoNextCheckbox.checked) {
+        var remaining = 3;
+        if (endSubtitle) {
+          endSubtitle.textContent = 'Tự chuyển sang Bài ' + nextLesson.index + ' (' + nextLesson.title + ') sau ' + remaining + ' giây...';
+        }
+        if (cancelAutoBtn) cancelAutoBtn.classList.remove('hidden');
+        autoNextTimer = setInterval(function () {
+          remaining -= 1;
+          if (remaining <= 0) {
+            clearAutoNext();
+            selectLesson(nextLesson.index, false, true);
+            return;
+          }
+          if (endSubtitle) {
+            endSubtitle.textContent = 'Tự chuyển sang Bài ' + nextLesson.index + ' (' + nextLesson.title + ') sau ' + remaining + ' giây...';
+          }
+        }, 1000);
+      } else if (endSubtitle) {
+        endSubtitle.textContent = hasNext
+          ? 'Bài tiếp theo: Bài ' + nextLesson.index + ' — ' + nextLesson.title
+          : 'Chúc mừng! Bạn đã học xong toàn bộ ' + total + ' bài trong video khóa học này.';
+      }
+    }
+
+    function updateLessonUI(lesson) {
+      var idx = lesson.index;
+      if (heading) heading.textContent = 'Bài ' + idx + '/' + total + ': ' + lesson.title;
+      if (rangeEl) rangeEl.textContent = lesson.range;
+      if (durationEl) durationEl.textContent = lesson.durationLabel;
+      if (watchLink) watchLink.href = lesson.watchUrl;
+      playerFrame.title = 'Video bài giảng ' + lesson.title;
+
+      lessons.forEach(function (item) {
+        var isCurrent = item.index === idx;
+        var el = item.el;
         var icon = el.querySelector('[data-lesson-icon]');
         var badge = el.querySelector('[data-lesson-badge]');
         activeClasses.forEach(function (c) { el.classList.toggle(c, isCurrent); });
@@ -365,9 +649,41 @@
         nextBtn.classList.toggle('pointer-events-none', !hasNext);
       }
 
+      paintScrubber(0, getSegmentDuration(lesson));
+    }
+
+    function loadLessonIntoPlayer(lesson, autoPlay) {
+      hideEndOverlay();
+      if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+        var payload = {
+          videoId: lesson.videoId,
+          startSeconds: lesson.startSec
+        };
+        if (lesson.endSec !== null) {
+          payload.endSeconds = lesson.endSec;
+        }
+        if (autoPlay) {
+          ytPlayer.loadVideoById(payload);
+        } else {
+          ytPlayer.cueVideoById(payload);
+        }
+        return;
+      }
+      if (lesson.fallbackEmbedUrl) {
+        playerFrame.src = lesson.fallbackEmbedUrl;
+      }
+    }
+
+    function selectLesson(index, shouldScroll, autoPlay) {
+      var target = getLessonByIndex(index);
+      if (!target) return;
+      currentLesson = target;
+      updateLessonUI(target);
+      loadLessonIntoPlayer(target, autoPlay !== false);
+
       try {
         var url = new URL(window.location.href);
-        url.searchParams.set('lesson', String(idx));
+        url.searchParams.set('lesson', String(target.index));
         url.hash = 'video-preview';
         window.history.replaceState({}, '', url.toString());
       } catch (e) {}
@@ -377,11 +693,134 @@
       }
     }
 
-    lessonLinks.forEach(function (el) {
-      el.addEventListener('click', function (ev) {
+    function togglePlayPause() {
+      if (!ytReady || !ytPlayer) return;
+      if (segmentCompletedLock) {
+        loadLessonIntoPlayer(currentLesson, true);
+        return;
+      }
+      var state = ytPlayer.getPlayerState();
+      if (state === window.YT.PlayerState.PLAYING) {
+        ytPlayer.pauseVideo();
+      } else {
+        var cur = Number(ytPlayer.getCurrentTime() || 0);
+        var effEnd = getEffectiveEndSec(currentLesson);
+        if (cur < currentLesson.startSec || (effEnd !== null && cur >= effEnd - 0.4)) {
+          ytPlayer.seekTo(currentLesson.startSec, true);
+        }
+        ytPlayer.playVideo();
+      }
+    }
+
+    function seekRelative(deltaSeconds) {
+      if (!ytReady || !ytPlayer) return;
+      hideEndOverlay();
+      var segDur = getSegmentDuration(currentLesson);
+      var currentRel = Math.max(0, Number(ytPlayer.getCurrentTime() || currentLesson.startSec) - currentLesson.startSec);
+      var nextRel = Math.max(0, Math.min(segDur - 0.5, currentRel + deltaSeconds));
+      ytPlayer.seekTo(currentLesson.startSec + nextRel, true);
+      paintScrubber(nextRel, segDur);
+    }
+
+    if (playPauseBtn) playPauseBtn.addEventListener('click', togglePlayPause);
+    if (clickShield) {
+      clickShield.addEventListener('click', togglePlayPause);
+      clickShield.addEventListener('dblclick', function () {
+        if (fullscreenBtn) fullscreenBtn.click();
+      });
+    }
+    if (seekBackBtn) seekBackBtn.addEventListener('click', function () { seekRelative(-10); });
+    if (seekFwdBtn) seekFwdBtn.addEventListener('click', function () { seekRelative(10); });
+    if (replayBtn) replayBtn.addEventListener('click', function () { loadLessonIntoPlayer(currentLesson, true); });
+    if (advanceNowBtn) {
+      advanceNowBtn.addEventListener('click', function () {
+        if (currentLesson.index < total) selectLesson(currentLesson.index + 1, false, true);
+      });
+    }
+    if (cancelAutoBtn) {
+      cancelAutoBtn.addEventListener('click', function () {
+        clearAutoNext();
+        if (endSubtitle) endSubtitle.textContent = 'Đã hủy tự chuyển bài. Bạn có thể xem lại hoặc chọn bài khác bất kỳ lúc nào.';
+      });
+    }
+
+    if (scrubber) {
+      scrubber.addEventListener('input', function () {
+        isScrubbing = true;
+        var val = Number(scrubber.value || 0);
+        paintScrubber(val, getSegmentDuration(currentLesson));
+      });
+      scrubber.addEventListener('change', function () {
+        var val = Number(scrubber.value || 0);
+        var wasCompleted = segmentCompletedLock;
+        isScrubbing = false;
+        hideEndOverlay();
+        if (ytReady && ytPlayer) {
+          var targetSec = currentLesson.startSec + val;
+          if (wasCompleted && typeof ytPlayer.loadVideoById === 'function') {
+            var payload = { videoId: currentLesson.videoId, startSeconds: Math.floor(targetSec) };
+            if (currentLesson.endSec !== null) payload.endSeconds = currentLesson.endSec;
+            ytPlayer.loadVideoById(payload);
+          } else {
+            ytPlayer.seekTo(targetSec, true);
+            ytPlayer.playVideo();
+          }
+        }
+      });
+    }
+
+    if (speedSelect) {
+      speedSelect.addEventListener('change', function () {
+        if (ytReady && ytPlayer && typeof ytPlayer.setPlaybackRate === 'function') {
+          ytPlayer.setPlaybackRate(Number(speedSelect.value || 1));
+        }
+      });
+    }
+
+    if (muteBtn) {
+      muteBtn.addEventListener('click', function () {
+        if (!ytReady || !ytPlayer) return;
+        if (ytPlayer.isMuted()) {
+          ytPlayer.unMute();
+          if (muteIcon) muteIcon.className = 'fa-solid fa-volume-high';
+        } else {
+          ytPlayer.mute();
+          if (muteIcon) muteIcon.className = 'fa-solid fa-volume-xmark';
+        }
+      });
+    }
+
+    if (fullscreenBtn && playerShell) {
+      fullscreenBtn.addEventListener('click', function () {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(function () {});
+        } else if (playerShell.requestFullscreen) {
+          playerShell.requestFullscreen().catch(function () {});
+        }
+      });
+    }
+
+    document.addEventListener('keydown', function (ev) {
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (!ytReady) return;
+      if (ev.code === 'Space' && playerShell && playerShell.matches(':hover')) {
+        ev.preventDefault();
+        togglePlayPause();
+      } else if (ev.key === 'ArrowLeft' && playerShell && playerShell.matches(':hover')) {
+        ev.preventDefault();
+        seekRelative(-5);
+      } else if (ev.key === 'ArrowRight' && playerShell && playerShell.matches(':hover')) {
+        ev.preventDefault();
+        seekRelative(5);
+      }
+    });
+
+    lessons.forEach(function (item) {
+      item.el.addEventListener('click', function (ev) {
         if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
         ev.preventDefault();
-        selectLesson(el.dataset.lessonIndex, true);
+        selectLesson(item.index, true, true);
       });
     });
 
@@ -390,9 +829,115 @@
       btn.addEventListener('click', function (ev) {
         if (!btn.dataset.targetLesson) return;
         ev.preventDefault();
-        selectLesson(btn.dataset.targetLesson, false);
+        selectLesson(Number(btn.dataset.targetLesson), false, true);
       });
     });
+
+    setInterval(function () {
+      if (!ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+      var state = ytPlayer.getPlayerState();
+      if (state !== window.YT.PlayerState.PLAYING) return;
+
+      var now = Number(ytPlayer.getCurrentTime() || 0);
+      var effEnd = getEffectiveEndSec(currentLesson);
+
+      if (now < currentLesson.startSec - 0.75) {
+        ytPlayer.seekTo(currentLesson.startSec, true);
+        return;
+      }
+      if (effEnd !== null && now >= effEnd - 0.25) {
+        handleSegmentCompleted();
+        return;
+      }
+      paintScrubber(now - currentLesson.startSec, getSegmentDuration(currentLesson));
+    }, 200);
+
+    function initYouTubeApiPlayer() {
+      if (!window.YT || !window.YT.Player || ytPlayer) return;
+      var stage = playerFrame ? playerFrame.parentNode : null;
+      if (!stage) return;
+
+      // Thay iframe SSR bằng mount node sạch để tránh race condition onReady và truyền đúng origin
+      var mountEl = document.createElement('div');
+      mountEl.id = 'lh-yt-mount';
+      stage.insertBefore(mountEl, playerFrame);
+      playerFrame.remove();
+
+      var playerVars = {
+        start: currentLesson.startSec,
+        controls: 0,
+        rel: 0,
+        modestbranding: 1,
+        iv_load_policy: 3,
+        playsinline: 1,
+        fs: 0,
+        disablekb: 1,
+        enablejsapi: 1
+      };
+      if (currentLesson.endSec !== null) {
+        playerVars.end = currentLesson.endSec;
+      }
+      if (window.location && window.location.origin && window.location.origin.indexOf('http') === 0) {
+        playerVars.origin = window.location.origin;
+      }
+
+      ytPlayer = new window.YT.Player('lh-yt-mount', {
+        width: '100%',
+        height: '100%',
+        videoId: currentLesson.videoId,
+        playerVars: playerVars,
+        events: {
+          onReady: function () {
+            ytReady = true;
+            var newIframe = typeof ytPlayer.getIframe === 'function' ? ytPlayer.getIframe() : null;
+            if (newIframe) {
+              playerFrame = newIframe;
+              newIframe.title = 'Video bài giảng ' + currentLesson.title;
+            }
+            paintScrubber(0, getSegmentDuration(currentLesson));
+          },
+          onStateChange: function (ev) {
+            if (!window.YT) return;
+            if (ev.data === window.YT.PlayerState.PLAYING) {
+              hideEndOverlay();
+              syncPlayButton(true);
+            } else if (ev.data === window.YT.PlayerState.PAUSED) {
+              syncPlayButton(false);
+            } else if (ev.data === window.YT.PlayerState.ENDED) {
+              handleSegmentCompleted();
+            }
+          },
+          onError: function () {
+            ytReady = false;
+          }
+        }
+      });
+    }
+
+    var previousReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (typeof previousReady === 'function') previousReady();
+      initYouTubeApiPlayer();
+    };
+
+    if (window.YT && window.YT.Player) {
+      initYouTubeApiPlayer();
+    } else {
+      var tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      document.head.appendChild(tag);
+    }
+
+    // Fallback: nếu sau 5 giây YouTube JSAPI không tải được (mất mạng/chặn script), bật lại controls gốc
+    setTimeout(function () {
+      if (!ytReady && currentLesson && currentLesson.fallbackEmbedUrl) {
+        playerFrame.src = currentLesson.fallbackEmbedUrl.replace('&autoplay=1', '').replace('autoplay=1&', '');
+      }
+    }, 5000);
+
+    renderCompletedBadges();
+    paintScrubber(0, getSegmentDuration(currentLesson));
   })();
 </script>
 {% endif %}

@@ -293,6 +293,9 @@ class YouTubeChapterSplitterTests(TestCase):
             flat[3]["embed_url"],
             "https://www.youtube.com/embed/cZQ6m3W4OU4?start=419&end=910&rel=0",
         )
+        self.assertIn("enablejsapi=1", flat[3]["player_embed_url"])
+        self.assertIn("controls=0", flat[3]["player_embed_url"])
+        self.assertEqual(flat[3]["video_id"], "cZQ6m3W4OU4")
         self.assertEqual(flat[3]["watch_url"], "https://www.youtube.com/watch?v=cZQ6m3W4OU4&t=419s")
         self.assertEqual(flat[-1]["title"], "Ứng dụng thi trắc nghiệm")
         self.assertEqual(flat[-1]["embed_url"], "https://www.youtube.com/embed/cZQ6m3W4OU4?start=11236&rel=0")

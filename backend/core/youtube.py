@@ -135,8 +135,9 @@ def build_youtube_embed_url(
     start_seconds: int | None = None,
     end_seconds: int | None = None,
     autoplay: bool = False,
+    segmented_controls: bool = False,
 ) -> str:
-    """Tạo URL nhúng iframe YouTube an toàn có hỗ trợ đoạn start/end."""
+    """Tạo URL nhúng iframe YouTube an toàn có hỗ trợ đoạn start/end và chế độ JSAPI."""
     video_id = extract_youtube_video_id(url)
     if not video_id:
         return ""
@@ -151,6 +152,16 @@ def build_youtube_embed_url(
         params["end"] = int(end_seconds)
     if autoplay:
         params["autoplay"] = 1
+    if segmented_controls:
+        params["enablejsapi"] = 1
+        params["controls"] = 0
+        params["modestbranding"] = 1
+        params["iv_load_policy"] = 3
+        params["playsinline"] = 1
+        params["fs"] = 0
+        params["disablekb"] = 1
+        params["rel"] = 0
+        return f"https://www.youtube.com/embed/{video_id}?{urlencode(params)}"
     if params:
         params["rel"] = 0
         return f"https://www.youtube.com/embed/{video_id}?{urlencode(params)}"
@@ -253,10 +264,17 @@ def split_youtube_video_into_sections(
         enriched_lessons.append(
             {
                 **lesson,
+                "video_id": video_id,
                 "embed_url": build_youtube_embed_url(
                     youtube_url,
                     start_seconds=start_sec,
                     end_seconds=end_sec,
+                ),
+                "player_embed_url": build_youtube_embed_url(
+                    youtube_url,
+                    start_seconds=start_sec,
+                    end_seconds=end_sec,
+                    segmented_controls=True,
                 ),
                 "autoplay_embed_url": build_youtube_embed_url(
                     youtube_url,
