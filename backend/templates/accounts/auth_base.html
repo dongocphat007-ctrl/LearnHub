@@ -4,38 +4,135 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}LearnHub{% endblock %}</title>
+  <title>{% block title %}LearnHub — Đăng nhập{% endblock %}</title>
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('learnhub-theme');
+        var saved = localStorage.getItem('tlbm_theme') || localStorage.getItem('learnhub-theme');
         if (saved === 'dark' || saved === 'light') {
           document.documentElement.setAttribute('data-theme', saved);
         }
+        document.documentElement.setAttribute('data-ui-style', 'modern');
       } catch (e) {}
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
 </head>
-<body class="min-h-screen w-full flex flex-col items-center justify-start md:justify-center pt-8 pb-8 px-3 sm:px-4 md:p-6 bg-app bg-auth-backdrop relative font-sans">
-  <main class="login-card-container w-full max-w-4xl bg-surface rounded-2xl overflow-hidden shadow-lg flex flex-col md:flex-row relative border border-border-subtle animate-fade-in">
-    <aside class="w-full md:w-[45%] bg-surface-elevated relative flex flex-col justify-between p-5 sm:p-6 md:p-8 overflow-hidden min-h-[180px] md:min-h-[440px] md:border-r md:border-border-subtle" aria-label="LearnHub">
-      <div class="flex items-center gap-2.5">
-        <span class="w-10 h-10 rounded-lg bg-primary text-white flex items-center justify-center font-extrabold text-xl" aria-hidden="true">L</span>
+<body class="min-h-screen w-full flex flex-col items-center justify-start md:justify-center pt-14 pb-8 px-3 sm:px-4 md:p-6 bg-app bg-auth-backdrop relative overflow-y-auto font-sans text-main">
+  <!-- Nút quay lại Trang chủ (giống LoginPage.tsx gốc) -->
+  <a href="{% url 'ui:home' %}" class="absolute top-3 left-3 sm:top-4 sm:left-4 bg-surface-elevated/80 backdrop-blur-md border border-border-subtle px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold text-main hover:bg-surface transition-fast flex items-center gap-2 z-20 shadow-sm">
+    <i class="fa-solid fa-arrow-left"></i>
+    <span>Về trang chủ</span>
+  </a>
+
+  <!-- Nút đổi Theme Sáng / Tối 1 chạm (giống ThemeSelector.tsx gốc) -->
+  <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20">
+    <button id="auth-theme-toggle" type="button" class="relative w-9 h-9 rounded-lg border border-warning-border bg-warning-subtle hover:border-warning flex items-center justify-center transition-all duration-fast cursor-pointer shadow-sm" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+      <i id="auth-theme-icon" class="fa-solid fa-sun text-warning-text text-base"></i>
+      <span id="auth-theme-dot" class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-warning-text"></span>
+    </button>
+  </div>
+
+  <!-- Thẻ đăng nhập 2 cột liền mạch giống hệt LoginPage.tsx + LoginBanner.tsx -->
+  <main class="login-card-container w-full max-w-4xl bg-surface rounded-2xl overflow-hidden shadow-lg flex flex-col md:flex-row relative z-10 md:my-auto border border-border-subtle animate-fade-in">
+    <!-- Nửa trái: LoginBanner.tsx chuẩn LearnHub -->
+    <div class="w-full md:w-[45%] bg-surface-elevated relative flex flex-col justify-between p-5 sm:p-6 md:p-8 select-none overflow-hidden min-h-[260px] md:min-h-[460px]">
+      <!-- 1. Tiêu đề thương hiệu phân hệ -->
+      <div class="flex items-center gap-2.5 z-10">
+        <div class="w-10 h-10 rounded-lg bg-surface border border-subtle flex items-center justify-center shadow-sm p-1.5 shrink-0">
+          <svg viewBox="0 0 40 40" class="w-full h-full" aria-hidden="true">
+            <rect width="40" height="40" rx="9" fill="#2563eb" />
+            <path d="M7 14c5-2 9-1 13 2v15c-4-3-8-4-13-2zm26 0c-5-2-9-1-13 2v15c4-3 8-4 13-2z" fill="#fff" />
+            <path d="M20 16v15" stroke="#bfdbfe" stroke-width="2" />
+          </svg>
+        </div>
         <div>
           <div class="text-sm font-extrabold text-main leading-tight">LearnHub</div>
-          <div class="text-xs font-bold text-primary">Cổng học tập</div>
+          <div class="text-[11px] font-bold text-primary tracking-wide">Đào tạo trực tuyến thương mại</div>
         </div>
       </div>
-      <div class="my-auto py-4">
-        <h2 class="text-2xl font-extrabold text-main tracking-tight">Không gian học tập của bạn</h2>
-        <p class="mt-2 text-sm text-secondary">Quản lý tài khoản và bắt đầu cùng LearnHub.</p>
+
+      <!-- 2. Hình ảnh trung tâm: Banner thương hiệu LearnHub (public/learnhub-banner.svg) -->
+      <div class="my-auto py-3 sm:py-4 flex flex-col items-center justify-center text-center z-10 w-full">
+        <div class="w-full overflow-hidden rounded-md border border-border-subtle shadow-sm">
+          <img src="{% static 'accounts/learnhub-banner.svg' %}" alt="Minh họa học tập LearnHub" class="w-full h-auto object-cover block">
+        </div>
       </div>
-      <div class="border-t border-border-subtle pt-3 text-xs text-muted">LearnHub</div>
-    </aside>
-    <section class="w-full md:w-[55%] bg-surface relative flex flex-col justify-center p-5 sm:p-6 md:p-8">
+
+      <!-- 3. Footer cam kết bảo mật -->
+      <div class="flex items-center justify-between text-[11px] text-muted border-t border-border-subtle pt-3 z-10">
+        <span class="flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-primary"></i>
+          <span>Kết nối bảo mật LearnHub</span>
+        </span>
+        <span class="font-semibold text-secondary">v2.0</span>
+      </div>
+    </div>
+
+    <!-- Nửa phải: Form đăng nhập / đăng ký / đặt lại mật khẩu -->
+    <div class="w-full md:w-[55%] bg-surface relative flex flex-col justify-center p-5 sm:p-6 md:p-8">
       {% block content %}{% endblock %}
-    </section>
+    </div>
   </main>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var btn = document.getElementById('auth-theme-toggle');
+      var icon = document.getElementById('auth-theme-icon');
+      var dot = document.getElementById('auth-theme-dot');
+
+      function syncTheme() {
+        var dark = html.getAttribute('data-theme') === 'dark';
+        if (btn) {
+          btn.className = dark
+            ? 'relative w-9 h-9 rounded-lg border border-info-border bg-info-subtle hover:border-info flex items-center justify-center transition-all duration-fast cursor-pointer shadow-sm'
+            : 'relative w-9 h-9 rounded-lg border border-warning-border bg-warning-subtle hover:border-warning flex items-center justify-center transition-all duration-fast cursor-pointer shadow-sm';
+        }
+        if (icon) {
+          icon.className = dark
+            ? 'fa-solid fa-moon text-info text-base'
+            : 'fa-solid fa-sun text-warning-text text-base';
+        }
+        if (dot) {
+          dot.className = dark
+            ? 'absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-info'
+            : 'absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-warning-text';
+        }
+      }
+      syncTheme();
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          html.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('tlbm_theme', next);
+            localStorage.setItem('learnhub-theme', next);
+          } catch (e) {}
+          syncTheme();
+        });
+      }
+
+      // Hỗ trợ nút con mắt ẩn/hiện mật khẩu cho mọi input[type="password"] có nút toggle
+      document.querySelectorAll('[data-password-toggle]').forEach(function (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          var targetId = toggleBtn.getAttribute('data-password-toggle');
+          var input = document.getElementById(targetId);
+          var ic = toggleBtn.querySelector('i');
+          if (!input) return;
+          var showing = input.type === 'text';
+          input.type = showing ? 'password' : 'text';
+          if (ic) {
+            ic.className = showing ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
