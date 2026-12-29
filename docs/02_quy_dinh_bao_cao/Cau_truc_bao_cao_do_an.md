@@ -1,6 +1,6 @@
 # Quy định cấu trúc báo cáo đồ án LearnHub
 
-Bốn thành viên viết phần module theo cùng một cấu trúc; nhóm trưởng hợp nhất. Mô tả đúng những gì đã làm, gắn nội dung với REQ và có bằng chứng. Không trình bày chức năng chưa triển khai như kết quả hoàn thành.
+Bốn thành viên hiện hành (**Phát, Nhi, Trang, Giang Anh** theo `DEC-008` & `DEC-010`) viết phần module của mình theo cùng một cấu trúc (trong đó Phát phụ trách cả hai cụm `accounts/chatbot/notifications/core/ops` và `orders/payments`); Giang Anh chủ trì phối hợp Trang và nhóm trưởng hợp nhất. Mô tả đúng những gì đã làm, gắn nội dung với REQ và có bằng chứng. Không trình bày chức năng chưa triển khai như kết quả hoàn thành.
 
 ## Phần đầu
 

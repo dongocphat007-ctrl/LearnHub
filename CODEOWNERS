@@ -1,12 +1,19 @@
 # Default owner for LearnHub root and shared files
 * @dongocphat007-ctrl
 
-# Module ownership per AGENTS.md and Ma_tran_phan_cong.md
+# Module ownership per AGENTS.md and Ma_tran_phan_cong.md (updated per DEC-008 & DEC-010)
+# Note: Replace Giang Anh's apps with @<giang-anh-github> once GitHub handle is added to repo collaborators
 /backend/accounts/ @dongocphat007-ctrl
 /backend/templates/accounts/ @dongocphat007-ctrl
+/backend/core/ @dongocphat007-ctrl
+/backend/notifications/ @dongocphat007-ctrl
+/backend/chatbot/ @dongocphat007-ctrl
+/backend/orders/ @dongocphat007-ctrl
+/backend/payments/ @dongocphat007-ctrl
+/backend/templates/orders/ @dongocphat007-ctrl
+/backend/templates/payments/ @dongocphat007-ctrl
 /backend/courses/ @nhi150807-blip
-/backend/orders/ @sidehieu03-collab
-/backend/payments/ @sidehieu03-collab
+/backend/learning/ @tranghuynhitwork-prog
 /backend/ui/ @tranghuynhitwork-prog
 /backend/templates/ @tranghuynhitwork-prog
 /static/ @tranghuynhitwork-prog
