@@ -108,6 +108,6 @@ erDiagram
 - `COURSE.instructor`: FK tới `settings.AUTH_USER_MODEL` (`accounts.User`, đăng nhập bằng `email`, `username = None`).
 
 ## Contract & đầu nối sang module khác
-- `orders.CartItem` và `orders.OrderItem` (Hiếu): Tuần 2 chuyển `course_id` sang `ForeignKey("courses.Course", on_delete=models.PROTECT)`.
+- `orders.CartItem` và `orders.OrderItem` (Phát — tiếp quản từ Hiếu theo `DEC-010`): Tuần 2 chuyển `course_id` sang `ForeignKey("courses.Course", on_delete=models.PROTECT)`.
 - `learning.Enrollment` và `learning.Progress` (Trang): FK sang `courses.Course` và `courses.Lesson`.
 - `QuizAttempt` và `AttemptAnswer` (`REQ-RADAR-02`, Trang): thuộc app của Trang, **không tạo trong `courses`**; FK sang `courses.Quiz`, `courses.Question`, `courses.Choice`.
