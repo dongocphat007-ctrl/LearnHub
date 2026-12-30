@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Lịch sử đơn hàng | LearnHub{% endblock %}
+{% block page_heading %}Lịch sử đơn hàng{% endblock %}
+{% block page_subheading %}Theo dõi trạng thái thanh toán và hóa đơn khóa học của bạn{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="space-y-1">
+      <h1 class="text-2xl font-extrabold text-main tracking-tight">Lịch sử đơn hàng của bạn</h1>
+      <p class="text-xs sm:text-sm text-secondary">Các đơn chờ thanh toán quá 30 phút sẽ tự động chuyển sang trạng thái hết hạn.</p>
+    </div>
+    <a href="{% url 'orders:cart' %}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover text-xs font-bold text-main transition-colors">
+      <i class="fa-solid fa-cart-shopping text-primary"></i>
+      <span>Giỏ hàng</span>
+    </a>
+  </div>
+
+  {% if orders %}
+    <div class="space-y-4">
+      {% for order in orders %}
+        <article class="bg-surface border border-border-subtle rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-subtle">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong class="text-sm font-extrabold text-main">
+                Mã đơn: <code class="font-mono text-primary">{{ order.order_code }}</code>
+              </strong>
+              {% if order.status == "paid" %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-success-subtle border border-success-border text-success">
+                  {{ order.get_status_display }}
+                </span>
+              {% elif order.status == "pending" %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-warning-subtle border border-warning-border text-warning-text">
+                  {{ order.get_status_display }}
+                </span>
+              {% elif order.status == "needs_reconciliation" %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-info-subtle border border-info-border text-info">
+                  {{ order.get_status_display }}
+                </span>
+              {% else %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-danger-subtle border border-danger-border text-danger">
+                  {{ order.get_status_display }}
+                </span>
+              {% endif %}
+            </div>
+            <span class="text-xs text-muted">Tạo lúc: {{ order.created_at|date:"d/m/Y H:i" }}</span>
+          </div>
+
+          <ul class="space-y-1.5">
+            {% for item in order.items.all %}
+              <li class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <span class="text-main font-medium">{{ item.course_title_snapshot }}</span>
+                <span class="text-secondary font-semibold">{{ item.unit_price_snapshot }} VND</span>
+              </li>
+            {% endfor %}
+          </ul>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
+            <div class="text-sm font-extrabold text-main">
+              Tổng thanh toán: <span class="text-primary">{{ order.total_amount }} VND</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="{% url 'orders:order_detail' order_code=order.order_code %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-subtle bg-surface-elevated hover:bg-surface-hover text-xs font-bold text-main transition-colors">
+                <i class="fa-solid fa-eye text-secondary"></i>
+                <span>Chi tiết</span>
+              </a>
+              {% if order.status == "pending" and order.total_amount > 0 %}
+                <a href="{% url 'payments:order_payment' order_code=order.order_code %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs transition-colors">
+                  <i class="fa-solid fa-qrcode"></i>
+                  <span>Thanh toán QR</span>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-surface border border-border-subtle rounded-2xl p-8 text-center shadow-sm space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-primary-subtle text-primary mx-auto flex items-center justify-center text-xl">
+        <i class="fa-solid fa-receipt"></i>
+      </div>
+      <div class="space-y-1">
+        <h2 class="text-base font-extrabold text-main">Bạn chưa có đơn hàng nào</h2>
+        <p class="text-xs sm:text-sm text-secondary">Khi bạn đặt mua khóa học, toàn bộ lịch sử đơn hàng và trạng thái thanh toán sẽ hiển thị tại đây.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <a href="{% url 'orders:cart' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span>Xem giỏ hàng</span>
+        </a>
+        <a href="{% url 'ui:course_list' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border-subtle bg-surface-elevated hover:bg-surface-hover text-xs sm:text-sm font-bold text-main transition-colors">
+          <i class="fa-solid fa-compass"></i>
+          <span>Khám phá khóa học</span>
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

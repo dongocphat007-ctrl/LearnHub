@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Giỏ hàng | LearnHub{% endblock %}
+{% block page_heading %}Giỏ hàng của bạn{% endblock %}
+{% block page_subheading %}Kiểm tra các khóa học trước khi tạo đơn hàng thanh toán{% endblock %}
+
+{% block extra_head %}
+<style>
+  .lh-cart-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .lh-cart-layout {
+      grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="space-y-1">
+      <h1 class="text-2xl font-extrabold text-main tracking-tight">Giỏ hàng của bạn</h1>
+      <p class="text-xs sm:text-sm text-secondary">
+        {% if item_rows %}
+          Bạn đang có <strong class="text-main">{{ item_rows|length }}</strong> khóa học trong giỏ hàng.
+        {% else %}
+          Chưa có khóa học nào trong giỏ hàng.
+        {% endif %}
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'orders:order_history' %}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover text-xs font-bold text-main transition-colors">
+        <i class="fa-solid fa-receipt text-secondary"></i>
+        <span>Lịch sử đơn hàng</span>
+      </a>
+      {% if item_rows %}
+        <form method="post" action="{% url 'orders:cart_clear' %}">
+          {% csrf_token %}
+          <button type="submit" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-danger-border bg-danger-subtle text-danger hover:bg-danger hover:text-white text-xs font-bold transition-colors cursor-pointer">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Xóa toàn bộ</span>
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if item_rows %}
+    <div class="lh-cart-layout">
+      <section class="space-y-3" aria-label="Danh sách khóa học trong giỏ hàng">
+        {% for row in item_rows %}
+          <article class="bg-surface border border-border-subtle rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="min-w-0 space-y-1">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Khóa học trực tuyến</span>
+              </div>
+              <h2 class="text-base font-extrabold text-main">{{ row.course.title }}</h2>
+              <p class="text-sm font-bold text-primary">
+                {% if row.unit_price == 0 %}
+                  Miễn phí (0 VND)
+                {% else %}
+                  {{ row.unit_price }} VND
+                {% endif %}
+              </p>
+            </div>
+            <form method="post" action="{% url 'orders:cart_remove' course_id=row.course.pk %}" class="shrink-0">
+              {% csrf_token %}
+              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-danger-border bg-danger-subtle text-danger hover:bg-danger hover:text-white text-xs font-bold transition-colors cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+                <span>Xóa</span>
+              </button>
+            </form>
+          </article>
+        {% endfor %}
+      </section>
+
+      <aside class="bg-surface border border-border-subtle rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="border-b border-border-subtle pb-3 space-y-1">
+          <h2 class="text-base font-extrabold text-main">Tóm tắt thanh toán</h2>
+          <p class="text-xs text-muted">Giá khóa học sẽ được cố định (snapshot) ngay khi tạo đơn hàng.</p>
+        </div>
+
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center justify-between text-secondary">
+            <span>Số lượng khóa học</span>
+            <strong class="text-main">{{ item_rows|length }}</strong>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-border-subtle">
+            <span class="font-bold text-main">Tổng thanh toán</span>
+            <strong class="text-xl font-extrabold text-primary">{{ total_amount }} VND</strong>
+          </div>
+        </div>
+
+        <form method="post" class="space-y-2">
+          {% csrf_token %}
+          <button type="submit" name="action" value="checkout" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow-md transition-colors cursor-pointer">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>{% if total_amount == 0 %}Nhận khóa học miễn phí{% else %}Đặt hàng ngay{% endif %}</span>
+          </button>
+        </form>
+
+        <p class="text-[11px] text-muted text-center">
+          {% if total_amount == 0 %}
+            Đơn hàng 0 VND sẽ được xác nhận và kích hoạt học ngay lập tức.
+          {% else %}
+            Hỗ trợ thanh toán chuyển khoản nhanh qua VietQR (SePay), hạn thanh toán 30 phút.
+          {% endif %}
+        </p>
+      </aside>
+    </div>
+  {% else %}
+    <div class="bg-surface border border-border-subtle rounded-2xl p-8 text-center shadow-sm space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-primary-subtle text-primary mx-auto flex items-center justify-center text-xl">
+        <i class="fa-solid fa-cart-shopping"></i>
+      </div>
+      <div class="space-y-1">
+        <h2 class="text-base font-extrabold text-main">Giỏ hàng của bạn đang trống</h2>
+        <p class="text-xs sm:text-sm text-secondary">Hãy khám phá danh mục khóa học để thêm vào giỏ hàng và bắt đầu lộ trình học tập.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <a href="{% url 'ui:course_list' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+          <i class="fa-solid fa-compass"></i>
+          <span>Khám phá khóa học</span>
+        </a>
+        <a href="{% url 'orders:order_history' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border-subtle bg-surface-elevated hover:bg-surface-hover text-xs sm:text-sm font-bold text-main transition-colors">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Xem đơn hàng đã đặt</span>
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

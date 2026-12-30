@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Thanh toán đơn {{ order.order_code }} | LearnHub{% endblock %}
+{% block page_heading %}Thanh toán VietQR{% endblock %}
+{% block page_subheading %}Đơn hàng {{ order.order_code }} · Chuyển khoản ngân hàng tự động qua SePay{% endblock %}
+
+{% block extra_head %}
+<style>
+  .lh-pay-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .lh-pay-layout {
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+    }
+  }
+  .lh-qr-frame {
+    background: #ffffff;
+    padding: 0.75rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border-subtle);
+    display: inline-block;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="space-y-1">
+      <h1 class="text-2xl font-extrabold text-main tracking-tight">
+        Thanh toán đơn hàng <code class="font-mono text-primary">{{ order.order_code }}</code>
+      </h1>
+      <p class="text-xs sm:text-sm text-secondary">
+        Trạng thái hiện tại:
+        <strong id="payment-status-label" data-status="{{ order.status }}" class="font-extrabold text-main">{{ order.get_status_display }}</strong>
+      </p>
+    </div>
+    <a href="{% url 'orders:order_detail' order_code=order.order_code %}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover text-xs font-bold text-main transition-colors">
+      <i class="fa-solid fa-file-invoice text-secondary"></i>
+      <span>Chi tiết đơn hàng</span>
+    </a>
+  </div>
+
+  <article class="bg-surface border border-border-subtle rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-subtle">
+      <h2 class="text-base font-extrabold text-main flex items-center gap-2">
+        <i class="fa-solid fa-qrcode text-primary"></i>
+        <span>Chuyển khoản ngân hàng (VietQR)</span>
+      </h2>
+      {% if order.status == "pending" %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-warning-subtle border border-warning-border text-warning-text">
+          <i class="fa-solid fa-clock"></i>
+          <span>Chờ thanh toán</span>
+        </span>
+      {% elif order.status == "paid" %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-success-subtle border border-success-border text-success">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Đã thanh toán</span>
+        </span>
+      {% elif order.status == "needs_reconciliation" %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-info-subtle border border-info-border text-info">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Cần đối soát</span>
+        </span>
+      {% else %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-danger-subtle border border-danger-border text-danger">
+          <i class="fa-solid fa-circle-xmark"></i>
+          <span>{{ order.get_status_display }}</span>
+        </span>
+      {% endif %}
+    </div>
+
+    {% if order.status == "pending" and qr_url %}
+      <div class="lh-pay-layout">
+        <div class="text-center space-y-3">
+          <div class="lh-qr-frame shadow-xs">
+            <img src="{{ qr_url }}" alt="Mã VietQR thanh toán {{ order.order_code }}" style="max-width: 240px; width: 100%; border-radius: 0.5rem;">
+          </div>
+          <p class="text-xs text-muted">Mở ứng dụng ngân hàng và quét mã QR để điền sẵn số tiền &amp; nội dung chuyển khoản.</p>
+        </div>
+
+        <div class="space-y-3">
+          <dl class="space-y-2.5 text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-surface-elevated border border-border-subtle">
+              <dt class="text-xs font-bold text-secondary">Ngân hàng</dt>
+              <dd class="font-bold text-main">{{ bank_name }}</dd>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-surface-elevated border border-border-subtle">
+              <dt class="text-xs font-bold text-secondary">Số tài khoản</dt>
+              <dd class="flex items-center gap-2">
+                <code class="font-mono font-extrabold text-main">{{ account_number }}</code>
+                <button type="button" data-copy="{{ account_number }}" class="lh-copy-btn px-2 py-1 rounded-md border border-border-subtle bg-surface hover:bg-surface-hover text-[11px] font-bold text-primary cursor-pointer">Sao chép</button>
+              </dd>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-surface-elevated border border-border-subtle">
+              <dt class="text-xs font-bold text-secondary">Chủ tài khoản</dt>
+              <dd class="font-bold text-main">{{ account_name }}</dd>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-danger-subtle border border-danger-border">
+              <dt class="text-xs font-bold text-danger">Số tiền chính xác</dt>
+              <dd class="text-base font-extrabold text-danger">{{ order.total_amount }} VND</dd>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-primary-subtle border border-primary-border">
+              <dt class="text-xs font-bold text-primary">Nội dung chuyển khoản</dt>
+              <dd class="flex items-center gap-2">
+                <code class="font-mono text-base font-extrabold text-primary">{{ order.order_code }}</code>
+                <button type="button" data-copy="{{ order.order_code }}" class="lh-copy-btn px-2 py-1 rounded-md border border-primary-border bg-surface hover:bg-surface-hover text-[11px] font-bold text-primary cursor-pointer">Sao chép</button>
+              </dd>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-surface-elevated border border-border-subtle">
+              <dt class="text-xs font-bold text-secondary">Hết hạn lúc</dt>
+              <dd class="font-semibold text-main">{{ order.expires_at|date:"d/m/Y H:i" }}</dd>
+            </div>
+          </dl>
+
+          <div class="p-3.5 rounded-xl bg-info-subtle border border-info-border text-info text-xs font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Hệ thống đang tự động kiểm tra trạng thái thanh toán mỗi 5 giây...</span>
+          </div>
+        </div>
+      </div>
+    {% elif order.status == "paid" %}
+      <div class="p-4 rounded-xl bg-success-subtle border border-success-border text-success space-y-3">
+        <div class="flex items-center gap-2.5 text-sm font-bold">
+          <i class="fa-solid fa-circle-check text-base"></i>
+          <span>Đơn hàng đã được thanh toán thành công{% if order.paid_at %} lúc {{ order.paid_at|date:"d/m/Y H:i" }}{% endif %}.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="{% url 'orders:order_detail' order_code=order.order_code %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-colors">
+            <span>Xem chi tiết đơn hàng</span>
+          </a>
+          <a href="{% url 'orders:order_history' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border-subtle bg-surface text-main hover:bg-surface-hover text-xs font-bold transition-colors">
+            <span>Lịch sử đơn hàng</span>
+          </a>
+        </div>
+      </div>
+    {% elif order.status == "needs_reconciliation" %}
+      <div class="p-4 rounded-xl bg-info-subtle border border-info-border text-info text-sm font-semibold space-y-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Đơn hàng đang ở trạng thái <strong>{{ order.get_status_display }}</strong>.</span>
+        </div>
+        <p class="text-xs text-secondary">Giao dịch chuyển khoản có sai lệch số tiền hoặc thời gian thanh toán và đang chờ Admin đối soát thủ công.</p>
+      </div>
+    {% else %}
+      <div class="p-4 rounded-xl bg-danger-subtle border border-danger-border text-danger space-y-3">
+        <div class="flex items-center gap-2 text-sm font-bold">
+          <i class="fa-solid fa-circle-xmark"></i>
+          <span>Đơn hàng đang ở trạng thái <strong>{{ order.get_status_display }}</strong>.</span>
+        </div>
+        <a href="{% url 'orders:cart' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-colors">
+          <span>Quay lại giỏ hàng</span>
+        </a>
+      </div>
+    {% endif %}
+  </article>
+</div>
+
+{% if order.status == "pending" and qr_url %}
+<script>
+  (function () {
+    const statusUrl = "{% url 'payments:order_payment_status' order_code=order.order_code %}";
+    const statusLabel = document.getElementById("payment-status-label");
+
+    document.querySelectorAll(".lh-copy-btn").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        const value = btn.getAttribute("data-copy") || "";
+        if (!value || !navigator.clipboard) return;
+        try {
+          await navigator.clipboard.writeText(value);
+          const original = btn.textContent;
+          btn.textContent = "Đã sao chép";
+          setTimeout(function () {
+            btn.textContent = original;
+          }, 1500);
+        } catch (_err) {}
+      });
+    });
+
+    async function pollStatus() {
+      try {
+        const res = await fetch(statusUrl, { credentials: "same-origin" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (statusLabel && data.status_display) {
+          statusLabel.textContent = data.status_display;
+          statusLabel.dataset.status = data.status;
+        }
+        if (data.status !== "pending") {
+          window.location.reload();
+        }
+      } catch (_err) {}
+    }
+    setInterval(pollStatus, 5000);
+  })();
+</script>
+{% endif %}
+{% endblock %}
