@@ -15,7 +15,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "core.apps.CoreConfig",
     "accounts.apps.AccountsConfig",
+    "notifications.apps.NotificationsConfig",
     "courses.apps.CoursesConfig",
     "orders.apps.OrdersConfig",
     "payments.apps.PaymentsConfig",
@@ -38,6 +40,7 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        "notifications.context_processors.unread_notifications_count",
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"
@@ -63,6 +66,40 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"
+PASSWORD_RESET_TIMEOUT = int(os.getenv("PASSWORD_RESET_TIMEOUT", "1800"))
+
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend",
+)
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@learnhub.local")
+
+GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "")
+GOOGLE_OAUTH_CLIENT_SECRET = os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "")
+GOOGLE_OAUTH_REDIRECT_URI = os.getenv(
+    "GOOGLE_OAUTH_REDIRECT_URI",
+    "http://127.0.0.1:8000/accounts/google/callback/",
+)
+
+AI_PROVIDER = os.getenv("AI_PROVIDER", "fallback")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+AI_DAILY_QUOTA = int(os.getenv("AI_DAILY_QUOTA", "20"))
+AI_REQUEST_TIMEOUT = int(os.getenv("AI_REQUEST_TIMEOUT", "15"))
+
+# SePay + VietQR & Học bổng .edu.vn (DEC-001 / REQ-PAY-01..05 / REQ-ORDER-04)
+SEPAY_BANK_NAME = os.getenv("SEPAY_BANK_NAME", "MBBank")
+SEPAY_ACCOUNT_NUMBER = os.getenv("SEPAY_ACCOUNT_NUMBER", "0000000000")
+SEPAY_ACCOUNT_NAME = os.getenv("SEPAY_ACCOUNT_NAME", "LEARNHUB DEMO")
+SEPAY_WEBHOOK_API_KEY = os.getenv("SEPAY_WEBHOOK_API_KEY", "")
+EDU_SCHOLARSHIP_DISCOUNT_PERCENT = int(os.getenv("EDU_SCHOLARSHIP_DISCOUNT_PERCENT", "10"))
+EDU_SCHOLARSHIP_MAX_DISCOUNT = int(os.getenv("EDU_SCHOLARSHIP_MAX_DISCOUNT", "200000"))
 

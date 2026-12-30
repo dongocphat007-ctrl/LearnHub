@@ -33,8 +33,26 @@
     <div class="course-grid">
       {% for course in featured_courses %}
       <article class="course-card">
-        <a class="course-cover cover-{{ course.accent }}" href="{% url 'ui:course_detail' course.id %}"><img src="{{ course.image }}" alt="Ảnh minh họa khóa {{ course.name }}" loading="lazy"><span class="course-category">{{ course.category }}</span><span class="cover-arrow" aria-hidden="true">↗</span></a>
-        <div class="course-card-body"><div class="course-rating"><span>★</span> {{ course.rating }} <span class="rating-count">({{ course.students }} học viên)</span></div><h3><a href="{% url 'ui:course_detail' course.id %}">{{ course.name }}</a></h3><p class="course-instructor">{{ course.instructor }}</p><div class="course-meta"><span>▤ {{ course.lessons }} bài học</span><span>◷ {{ course.hours }} giờ</span></div><div class="course-card-bottom"><strong>{{ course.price_display }} ₫</strong><a href="{% url 'ui:course_detail' course.id %}" aria-label="Xem khóa {{ course.name }}">Chi tiết <span>→</span></a></div></div>
+        <a class="course-cover cover-{{ course.accent }}" href="{% url 'ui:course_detail' course.id %}">
+          <img src="{{ course.image }}" alt="Ảnh minh họa khóa {{ course.name }}" loading="lazy">
+          <span class="course-category">{{ course.category }}</span>
+          {% if course.delivery_mode == 'live_meet' %}
+            <span class="absolute z-10 top-3 right-3 px-2.5 py-1 rounded-md bg-success text-white text-[11px] font-bold shadow-sm flex items-center gap-1"><i class="fa-solid fa-video"></i>Học trực tiếp</span>
+          {% else %}
+            <span class="absolute z-10 top-3 right-3 px-2.5 py-1 rounded-md bg-danger text-white text-[11px] font-bold shadow-sm flex items-center gap-1"><i class="fa-brands fa-youtube"></i>Video có sẵn</span>
+          {% endif %}
+          <span class="cover-arrow" aria-hidden="true">↗</span>
+        </a>
+        <div class="course-card-body">
+          <div class="course-rating flex items-center justify-between gap-2">
+            <span><span>★</span> {{ course.rating }} <span class="rating-count">({{ course.students }} học viên)</span></span>
+            <span class="text-[11px] font-bold {% if course.delivery_mode == 'live_meet' %}text-success{% else %}text-primary{% endif %}">{{ course.delivery_platform }}</span>
+          </div>
+          <h3><a href="{% url 'ui:course_detail' course.id %}">{{ course.name }}</a></h3>
+          <p class="course-instructor">{{ course.instructor }}</p>
+          <div class="course-meta"><span>▤ {{ course.lessons }} bài học</span><span>◷ {{ course.hours }} giờ</span></div>
+          <div class="course-card-bottom"><strong>{{ course.price_display }} ₫</strong><a href="{% url 'ui:course_detail' course.id %}" aria-label="Xem khóa {{ course.name }}">Chi tiết <span>→</span></a></div>
+        </div>
       </article>
       {% empty %}
       <p class="empty-state">Hiện chưa có khóa học nổi bật nào.</p>

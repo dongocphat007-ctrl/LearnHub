@@ -2,6 +2,9 @@
 {% block title %}Đăng ký thành công | LearnHub{% endblock %}
 {% block content %}
   <h1 class="text-2xl font-extrabold text-main tracking-tight mb-2">Đăng ký thành công</h1>
-  <p class="text-sm text-secondary mb-4">Tài khoản LearnHub của bạn đã được tạo.</p>
-  <a class="py-2.5 px-4 rounded-md bg-primary hover:bg-primary-hover text-white text-sm font-bold text-center shadow-md transition-normal" href="{% url 'accounts:register' %}">Tạo tài khoản khác</a>
+  <p class="text-sm text-secondary mb-4">Tài khoản Học viên LearnHub của bạn đã được tạo. Bạn có thể đăng nhập ngay để cập nhật phòng ban, chức vụ và bắt đầu học.</p>
+  <div class="flex flex-col sm:flex-row gap-2">
+    <a class="py-2.5 px-4 rounded-md bg-primary hover:bg-primary-hover text-white text-sm font-bold text-center shadow-md transition-normal" href="{% url 'accounts:login' %}">Đăng nhập ngay</a>
+    <a class="py-2.5 px-4 rounded-md border border-border-subtle bg-surface-elevated text-main text-sm font-bold text-center transition-normal" href="{% url 'ui:home' %}">Về trang chủ</a>
+  </div>
 {% endblock %}

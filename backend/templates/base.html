@@ -1,60 +1,497 @@
 {% load static %}
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f1f4f9">
-  <title>{% block title %}LearnHub — Học điều mới, mở lối tương lai{% endblock %}</title>
+  <title>{% block title %}LearnHub — Đào tạo trực tuyến thương mại{% endblock %}</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('tlbm_theme') || localStorage.getItem('learnhub-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+        document.documentElement.setAttribute('data-ui-style', 'modern');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/learnhub.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="{% static 'accounts/auth.css' %}?v=20261229d">
+  <link rel="stylesheet" href="{% static 'css/learnhub.css' %}?v=20261229d">
   {% block extra_head %}{% endblock %}
+  <style>
+    .lh-sidebar-wrap { width: 248px; transition: width 160ms ease, transform 200ms ease; }
+    .lh-sidebar-wrap.is-collapsed { width: 72px; }
+    .lh-sidebar-wrap .lh-rail-view { display: none; }
+    .lh-sidebar-wrap.is-collapsed .lh-expanded-view { display: none; }
+    .lh-sidebar-wrap.is-collapsed .lh-rail-view { display: flex; }
+    .lh-header-brand { display: none; }
+    .lh-shell-collapsed .lh-header-brand { display: flex; }
+    @media (max-width: 1023px) {
+      .lh-sidebar-wrap {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        width: 260px !important;
+        transform: translateX(-100%);
+      }
+      .lh-sidebar-wrap.is-collapsed .lh-expanded-view { display: flex; }
+      .lh-sidebar-wrap.is-collapsed .lh-rail-view { display: none; }
+      .lh-sidebar-wrap.is-mobile-open { transform: translateX(0); }
+      .lh-header-brand { display: flex !important; }
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen bg-app text-main font-sans antialiased">
   <a class="skip-link" href="#main-content">Đến nội dung chính</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="{% url 'ui:home' %}" aria-label="LearnHub — Trang chủ">
-        <span class="brand-mark" aria-hidden="true">L</span>
-        <span>learn<span class="brand-accent">hub</span><small>HỌC ĐỂ TIẾN XA</small></span>
-      </a>
-      <nav class="main-nav" aria-label="Điều hướng chính">
-        <a href="{% url 'ui:home' %}" class="{% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">Trang chủ</a>
-        <a href="{% url 'ui:course_list' %}" class="{% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' %}is-active{% endif %}">Khóa học</a>
-        <a href="{% url 'ui:course_list' %}#categories">Danh mục</a>
-      </nav>
-      <div class="header-actions">
-        {% if request.user.is_authenticated %}
-          <span class="text-link header-login">{{ request.user.get_full_name|default:request.user.email }}</span>
-        {% else %}
-          <a class="text-link header-login" href="{% url 'accounts:register' %}">Đăng ký / Đăng nhập</a>
+
+  <!-- Mobile drawer backdrop -->
+  <div id="lh-sidebar-backdrop" class="fixed inset-0 bg-backdrop z-40 hidden lg:hidden" aria-hidden="true"></div>
+
+  <div id="lh-app-shell" class="min-h-screen flex bg-app text-main">
+    <!-- LEFT SIDEBAR (Chuẩn 1-1 AppSidebar.tsx: Collapsed Icon Rail 72px ↔ Expanded 248px + Pin + Card Accordion cho Admin) -->
+    <div id="lh-sidebar-wrap" class="lh-sidebar-wrap shrink-0 bg-sidebar border-r border-border-subtle select-none">
+
+      <!-- 1. COLLAPSED ICON RAIL (72px — rê chuột tự bung như AppSidebar.tsx gốc) -->
+      <aside class="lh-rail-view w-full h-screen sticky top-0 flex-col items-center justify-between py-3 px-1.5 overflow-hidden" aria-label="Thanh điều hướng thu gọn">
+        <div class="w-10 h-10 flex items-center justify-center shrink-0">
+          <button type="button" id="lh-rail-expand-btn" class="w-10 h-10 rounded-xl flex items-center justify-center text-secondary hover:text-main hover:bg-surface-hover transition-colors cursor-pointer" title="Mở rộng menu điều hướng" aria-label="Mở rộng menu điều hướng">
+            <i class="fa-solid fa-bars text-base"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 w-full flex flex-col justify-center items-center gap-4 my-2">
+          <a href="{% url 'ui:home' %}" title="Trang chủ" aria-label="Trang chủ" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 {% if request.resolver_match.url_name == 'home' %}bg-primary text-white shadow-md scale-105{% else %}text-main hover:bg-surface-hover hover:text-primary{% endif %}">
+            <i class="fa-solid fa-house text-base"></i>
+          </a>
+
+          <a href="{% url 'ui:course_list' %}" title="Khóa học" aria-label="Khóa học" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' %}bg-primary text-white shadow-md scale-105{% else %}text-main hover:bg-surface-hover hover:text-primary{% endif %}">
+            <i class="fa-solid fa-graduation-cap text-base"></i>
+          </a>
+
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'notifications:list' %}" title="Thông báo" aria-label="Thông báo" class="relative w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 {% if request.resolver_match.app_name == 'notifications' %}bg-primary text-white shadow-md scale-105{% else %}text-main hover:bg-surface-hover hover:text-primary{% endif %}">
+              <i class="fa-solid fa-bell text-base"></i>
+              {% if unread_notifications_count %}
+                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center shadow-xs {% if request.resolver_match.app_name == 'notifications' %}bg-white text-primary{% else %}bg-primary text-white{% endif %}">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </a>
+
+            <a href="{% url 'accounts:profile' %}" title="Hồ sơ cá nhân" aria-label="Hồ sơ cá nhân" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 {% if request.resolver_match.url_name == 'profile' %}bg-primary text-white shadow-md scale-105{% else %}text-main hover:bg-surface-hover hover:text-primary{% endif %}">
+              <i class="fa-solid fa-user-circle text-base"></i>
+            </a>
+          {% endif %}
+
+          {% if request.user.is_authenticated and request.user.is_admin_role %}
+            <a href="{% url 'accounts:admin_user_list' %}" title="Quản trị & Phân quyền" aria-label="Quản trị & Phân quyền" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 {% if request.resolver_match.url_name == 'admin_user_list' %}bg-primary text-white shadow-md scale-105{% else %}text-main hover:bg-surface-hover hover:text-primary{% endif %}">
+              <i class="fa-solid fa-shield-halved text-base"></i>
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="w-full flex flex-col items-center justify-center pt-2.5 border-t border-border-subtle">
+          <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-surface border border-border-subtle text-muted">v2.0</span>
+        </div>
+      </aside>
+
+      <!-- 2. EXPANDED SIDEBAR (248px — giống hệt AppSidebar.tsx gốc) -->
+      <aside class="lh-expanded-view w-full h-screen sticky top-0 flex flex-col bg-sidebar overflow-hidden" aria-label="Thanh điều hướng mở rộng">
+        <!-- Header Sidebar: Logo LearnHub + Nút Ghim (thumbtack) & Thu gọn (chevron-left) -->
+        <div class="h-16 px-3.5 border-b border-border-subtle flex items-center justify-between shrink-0 bg-sidebar">
+          <a href="{% url 'ui:home' %}" class="flex items-center gap-2.5 px-1 min-w-0 transition-transform hover:scale-[1.02]">
+            <div class="w-9 h-9 rounded-lg bg-surface border border-subtle flex items-center justify-center shadow-xs p-1 shrink-0">
+              <svg viewBox="0 0 40 40" class="w-full h-full" aria-hidden="true">
+                <rect width="40" height="40" rx="9" fill="#2563eb" />
+                <path d="M7 14c5-2 9-1 13 2v15c-4-3-8-4-13-2zm26 0c-5-2-9-1-13 2v15c4-3 8-4 13-2z" fill="#fff" />
+                <path d="M20 16v15" stroke="#bfdbfe" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-main leading-tight truncate">LearnHub</div>
+              <div class="text-[10px] font-bold text-primary leading-tight truncate">Đào tạo trực tuyến</div>
+            </div>
+          </a>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="lh-pin-btn" type="button" class="hidden lg:flex w-7 h-7 rounded-lg border border-border-subtle bg-surface text-muted hover:text-main hover:bg-surface-hover items-center justify-center text-xs cursor-pointer transition-all duration-200" title="Ghim cố định thanh điều hướng" aria-label="Ghim thanh điều hướng">
+              <i class="fa-solid fa-thumbtack text-[11px]"></i>
+            </button>
+            <button id="lh-collapse-btn" type="button" class="w-7 h-7 rounded-lg bg-surface border border-border-subtle text-muted hover:text-main hover:bg-surface-hover flex items-center justify-center text-xs cursor-pointer transition-colors" title="Thu gọn về dải biểu tượng" aria-label="Thu gọn menu">
+              <i class="fa-solid fa-chevron-left text-[11px]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Danh sách phân hệ LearnHub (không chứa chức năng Quản lý văn bản) -->
+        <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-1.5" aria-label="Menu LearnHub">
+          <a href="{% url 'ui:home' %}" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'home' %}bg-primary text-white font-bold shadow-md{% else %}text-main hover:bg-surface-hover hover:text-primary font-semibold{% endif %}">
+            <i class="fa-solid fa-house text-base w-5 text-center"></i>
+            <span class="text-sm truncate flex-1">Trang chủ</span>
+          </a>
+
+          <a href="{% url 'ui:course_list' %}" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' %}bg-primary text-white font-bold shadow-md{% else %}text-main hover:bg-surface-hover hover:text-primary font-semibold{% endif %}">
+            <i class="fa-solid fa-graduation-cap text-base w-5 text-center"></i>
+            <span class="text-sm truncate flex-1">Khóa học</span>
+          </a>
+
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'notifications:list' %}" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl transition-all duration-200 {% if request.resolver_match.app_name == 'notifications' %}bg-primary text-white font-bold shadow-md{% else %}text-main hover:bg-surface-hover hover:text-primary font-semibold{% endif %}">
+              <i class="fa-solid fa-bell text-base w-5 text-center"></i>
+              <span class="text-sm truncate flex-1">Thông báo</span>
+              {% if unread_notifications_count %}
+                <span class="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {% if request.resolver_match.app_name == 'notifications' %}bg-white/20 text-white{% else %}bg-primary text-white{% endif %}">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </a>
+
+            <a href="{% url 'accounts:profile' %}" class="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'profile' %}bg-primary text-white font-bold shadow-md{% else %}text-main hover:bg-surface-hover hover:text-primary font-semibold{% endif %}">
+              <i class="fa-solid fa-user-circle text-base w-5 text-center"></i>
+              <span class="text-sm truncate flex-1">Hồ sơ cá nhân</span>
+            </a>
+          {% endif %}
+
+          {% if request.user.is_authenticated and request.user.is_admin_role %}
+            <!-- Thẻ nổi phân hệ Quản trị & Phân quyền (giống thẻ accordion trong AppSidebar.tsx gốc) -->
+            <div class="pt-1.5">
+              <div class="bg-surface rounded-2xl border border-primary-border shadow-sm p-2 space-y-1 transition-all duration-200">
+                <button id="lh-admin-accordion-btn" type="button" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left cursor-pointer hover:bg-primary-subtle transition-colors">
+                  <i class="fa-solid fa-shield-halved text-base w-5 text-center text-primary"></i>
+                  <span class="text-sm font-bold text-primary truncate flex-1">Quản trị &amp; Phân quyền</span>
+                  <i id="lh-admin-accordion-chevron" class="fa-solid fa-chevron-up text-xs text-primary"></i>
+                </button>
+                <div id="lh-admin-accordion-body" class="space-y-0.5 pt-0.5">
+                  <a href="{% url 'accounts:admin_user_list' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition-all {% if request.resolver_match.url_name == 'admin_user_list' %}bg-primary-subtle text-primary font-bold{% else %}text-main hover:bg-surface-hover hover:text-primary font-medium{% endif %}">
+                    <i class="fa-solid fa-users-gear w-4 text-center"></i>
+                    <span class="truncate">Phân quyền &amp; Tài khoản</span>
+                  </a>
+                  <a href="{% url 'accounts:admin_user_list' %}#org-directory" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-main hover:bg-surface-hover hover:text-primary font-medium transition-all">
+                    <i class="fa-solid fa-sitemap w-4 text-center"></i>
+                    <span class="truncate">Phòng ban &amp; Chức vụ</span>
+                  </a>
+                  <a href="/admin/" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-main hover:bg-surface-hover hover:text-primary font-medium transition-all">
+                    <i class="fa-solid fa-sliders w-4 text-center"></i>
+                    <span class="truncate">Django Admin</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </nav>
+
+        <!-- Nút Đăng xuất nhanh ở chân Sidebar (khi đã đăng nhập) + Phiên bản -->
+        <div class="px-3 py-2.5 border-t border-border-subtle space-y-2">
+          {% if request.user.is_authenticated %}
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-danger-border bg-danger-subtle text-danger hover:bg-danger hover:text-white text-xs font-bold transition-colors cursor-pointer">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Đăng xuất</span>
+              </button>
+            </form>
+          {% endif %}
+          <div class="flex items-center justify-between text-[11px] text-muted px-1">
+            <span>LearnHub Portal</span>
+            <span class="font-mono font-bold px-1.5 py-0.5 rounded bg-surface border border-border-subtle">v2.0</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- RIGHT WORKSPACE COLUMN (AppHeader + Main + AppFooter) -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+      <!-- TOP HEADER (Giống hệt AppHeader.tsx gốc) -->
+      <header class="h-16 px-4 bg-header border-b border-border-subtle flex items-center justify-between shrink-0 sticky top-0 z-30 backdrop-blur-md transition-colors duration-normal">
+        <!-- Left: Hamburger mobile + Logo (chỉ hiện khi Sidebar thu gọn để chống trùng logo như AppHeader.tsx) -->
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <button id="lh-mobile-open" type="button" class="lg:hidden w-9 h-9 rounded-xl flex items-center justify-center text-secondary hover:text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0" aria-label="Mở menu điều hướng">
+            <i class="fa-solid fa-bars text-base"></i>
+          </button>
+
+          <a href="{% url 'ui:home' %}" class="lh-header-brand items-center gap-2 shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-surface border border-subtle flex items-center justify-center shadow-xs p-1">
+              <svg viewBox="0 0 40 40" class="w-full h-full" aria-hidden="true">
+                <rect width="40" height="40" rx="9" fill="#2563eb" />
+                <path d="M7 14c5-2 9-1 13 2v15c-4-3-8-4-13-2zm26 0c-5-2-9-1-13 2v15c4-3 8-4 13-2z" fill="#fff" />
+                <path d="M20 16v15" stroke="#bfdbfe" stroke-width="2" />
+              </svg>
+            </div>
+            <span class="text-sm font-extrabold text-main">LearnHub</span>
+          </a>
+
+          <div class="hidden sm:block min-w-0 pl-1">
+            <div class="text-sm font-bold text-main truncate">{% block page_heading %}LearnHub{% endblock %}</div>
+            <div class="text-[11px] text-muted truncate">{% block page_subheading %}Đào tạo trực tuyến thương mại{% endblock %}</div>
+          </div>
+        </div>
+
+        <!-- Right: Bell, ThemeSelector (1 chạm Sáng/Tối), UserDropdown -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'notifications:list' %}" class="relative w-9 h-9 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover flex items-center justify-center text-secondary hover:text-primary transition-colors" title="Thông báo" aria-label="Thông báo">
+              <i class="fa-solid fa-bell text-sm"></i>
+              {% if unread_notifications_count %}
+                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold flex items-center justify-center">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </a>
+          {% endif %}
+
+          <!-- ThemeSelector.tsx 1-chạm Sáng / Tối -->
+          <button id="lh-theme-toggle" type="button" class="relative w-9 h-9 rounded-lg border border-warning-border bg-warning-subtle hover:border-warning flex items-center justify-center transition-all duration-fast cursor-pointer" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+            <i id="lh-theme-icon" class="fa-solid fa-sun text-warning-text text-base"></i>
+            <span id="lh-theme-dot" class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-warning-text"></span>
+          </button>
+
+          {% if request.user.is_authenticated %}
+            <div class="flex items-center gap-2">
+              <!-- UserDropdown -->
+              <div class="relative">
+                <button id="lh-user-menu-btn" type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg border border-border-subtle bg-surface hover:bg-surface-hover transition-colors cursor-pointer" aria-expanded="false" aria-haspopup="true">
+                  <span class="w-7 h-7 rounded-md bg-primary text-white text-xs font-extrabold flex items-center justify-center uppercase">{{ request.user.email|slice:":1" }}</span>
+                  <div class="hidden md:block text-left leading-tight max-w-[170px]">
+                    <div class="text-xs font-bold text-main truncate">{{ request.user.get_full_name|default:request.user.email }}</div>
+                    <div class="text-[10px] text-muted truncate">{{ request.user.get_role_display }}</div>
+                  </div>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-muted"></i>
+                </button>
+
+                <div id="lh-user-dropdown" class="hidden absolute right-0 mt-2 w-60 rounded-xl border border-border-subtle bg-surface-elevated shadow-lg p-1.5 z-50">
+                  <div class="px-3 py-2 border-b border-border-subtle mb-1">
+                    <div class="text-xs font-bold text-main truncate">{{ request.user.get_full_name|default:request.user.email }}</div>
+                    <div class="text-[11px] text-secondary truncate">{{ request.user.email }}</div>
+                    <div class="text-[11px] font-semibold text-primary mt-0.5">{{ request.user.get_role_display }}</div>
+                  </div>
+                  <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-main hover:bg-surface-hover">
+                    <i class="fa-solid fa-user-circle w-4 text-center text-secondary"></i>
+                    <span>Hồ sơ cá nhân</span>
+                  </a>
+                  <a href="{% url 'notifications:list' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-main hover:bg-surface-hover">
+                    <i class="fa-solid fa-bell w-4 text-center text-secondary"></i>
+                    <span>Thông báo{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</span>
+                  </a>
+                  {% if request.user.is_admin_role %}
+                    <a href="{% url 'accounts:admin_user_list' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-primary hover:bg-surface-hover">
+                      <i class="fa-solid fa-shield-halved w-4 text-center"></i>
+                      <span>Phân quyền &amp; Tài khoản</span>
+                    </a>
+                  {% endif %}
+                  <form method="post" action="{% url 'accounts:logout' %}" class="mt-1 pt-1 border-t border-border-subtle">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full flex items-center gap-2 text-left px-3 py-2 rounded-lg text-xs font-bold text-danger hover:bg-danger-subtle cursor-pointer">
+                      <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                      <span>Đăng xuất</span>
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Nút Đăng xuất trực tiếp 1-chạm trên Header -->
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="px-3 py-2 rounded-lg border border-danger-border bg-danger-subtle text-danger hover:bg-danger hover:text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer" title="Đăng xuất">
+                  <i class="fa-solid fa-right-from-bracket"></i>
+                  <span class="hidden sm:inline">Đăng xuất</span>
+                </button>
+              </form>
+            </div>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>Đăng nhập</span>
+            </a>
+          {% endif %}
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main id="main-content" class="flex-1 min-w-0 bg-app">
+        {% if messages %}
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 space-y-2">
+            {% for message in messages %}
+              <div class="text-xs sm:text-sm px-4 py-3 rounded-xl border border-border-subtle bg-surface text-main shadow-xs flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-primary"></i>
+                <span>{{ message }}</span>
+              </div>
+            {% endfor %}
+          </div>
         {% endif %}
-        <a class="button button-primary button-small" href="{% url 'ui:course_list' %}">Khám phá ngay <span aria-hidden="true">↗</span></a>
-      </div>
-      <a class="mobile-menu" href="{% url 'ui:course_list' %}" aria-label="Mở danh sách khóa học">☰</a>
-    </div>
-  </header>
+        {% block content %}{% endblock %}
+      </main>
 
-  <main id="main-content">
-    {% block content %}{% endblock %}
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-main">
-      <div class="footer-brand-block">
-        <a class="brand footer-brand" href="{% url 'ui:home' %}">
-          <span class="brand-mark" aria-hidden="true">L</span>
-          <span>learn<span class="brand-accent">hub</span><small>HỌC ĐỂ TIẾN XA</small></span>
-        </a>
-        <p>Nền tảng học trực tuyến giúp bạn phát triển kỹ năng và tự tin bước tới mục tiêu mới.</p>
-      </div>
-      <div class="footer-column"><h2>Khám phá</h2><a href="{% url 'ui:course_list' %}">Tất cả khóa học</a><a href="{% url 'ui:course_list' %}?category=Lập%20trình">Lập trình</a><a href="{% url 'ui:course_list' %}?category=Thiết%20kế">Thiết kế</a></div>
-      <div class="footer-column"><h2>LearnHub</h2><a href="{% url 'ui:home' %}#about">Về chúng tôi</a><a href="{% url 'ui:home' %}#instructors">Trở thành giảng viên</a><a href="{% url 'ui:home' %}#help">Trung tâm trợ giúp</a></div>
-      <div class="footer-column footer-contact"><h2>Kết nối</h2><a href="mailto:hello@learnhub.vn">hello@learnhub.vn</a><span>Học tập linh hoạt, mỗi ngày</span><div class="social-links" aria-label="Mạng xã hội"><a href="{% url 'ui:home' %}" aria-label="Facebook">f</a><a href="{% url 'ui:home' %}" aria-label="LinkedIn">in</a><a href="{% url 'ui:home' %}" aria-label="YouTube">▶</a></div></div>
+      <!-- FOOTER (Giống hệt AppFooter.tsx gốc) -->
+      <footer class="app-footer px-6 py-3 border-t border-border-subtle bg-surface text-xs text-muted flex flex-wrap justify-between items-center gap-3 select-none">
+        <div class="flex items-center gap-2.5">
+          <div class="w-6 h-6 rounded-md bg-surface border border-subtle flex items-center justify-center p-0.5">
+            <svg viewBox="0 0 40 40" class="w-full h-full" aria-hidden="true">
+              <rect width="40" height="40" rx="9" fill="#2563eb" />
+              <path d="M7 14c5-2 9-1 13 2v15c-4-3-8-4-13-2zm26 0c-5-2-9-1-13 2v15c4-3 8-4 13-2z" fill="#fff" />
+            </svg>
+          </div>
+          <strong class="text-main">LearnHub — Hệ thống đào tạo trực tuyến thương mại</strong>
+        </div>
+        <div>© {% now "Y" %} LearnHub · v2.0</div>
+      </footer>
     </div>
-    <div class="container footer-bottom"><span>© {% now "Y" %} LearnHub. Học điều mới, mở lối tương lai.</span><div><a href="{% url 'ui:home' %}">Điều khoản</a><a href="{% url 'ui:home' %}">Quyền riêng tư</a></div></div>
-  </footer>
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var shell = document.getElementById('lh-app-shell');
+      var sidebarWrap = document.getElementById('lh-sidebar-wrap');
+      var backdrop = document.getElementById('lh-sidebar-backdrop');
+      var collapseBtn = document.getElementById('lh-collapse-btn');
+      var railExpandBtn = document.getElementById('lh-rail-expand-btn');
+      var pinBtn = document.getElementById('lh-pin-btn');
+      var mobileOpen = document.getElementById('lh-mobile-open');
+      var themeBtn = document.getElementById('lh-theme-toggle');
+      var themeIcon = document.getElementById('lh-theme-icon');
+      var themeDot = document.getElementById('lh-theme-dot');
+      var userBtn = document.getElementById('lh-user-menu-btn');
+      var userDropdown = document.getElementById('lh-user-dropdown');
+      var adminAccBtn = document.getElementById('lh-admin-accordion-btn');
+      var adminAccBody = document.getElementById('lh-admin-accordion-body');
+      var adminAccChevron = document.getElementById('lh-admin-accordion-chevron');
+
+      var isPinned = false;
+      try { isPinned = localStorage.getItem('lh_sidebar_pinned') === '1'; } catch (e) {}
+      var isCollapsed = false;
+      try { isCollapsed = !isPinned && localStorage.getItem('lh_sidebar_collapsed') === '1'; } catch (e) {}
+
+      function applySidebarState() {
+        if (!sidebarWrap || !shell) return;
+        sidebarWrap.classList.toggle('is-collapsed', isCollapsed);
+        shell.classList.toggle('lh-shell-collapsed', isCollapsed);
+        if (pinBtn) {
+          pinBtn.className = isPinned
+            ? 'hidden lg:flex w-7 h-7 rounded-lg border border-primary-border bg-primary-subtle text-primary rotate-45 items-center justify-center text-xs cursor-pointer transition-all duration-200'
+            : 'hidden lg:flex w-7 h-7 rounded-lg border border-border-subtle bg-surface text-muted hover:text-main hover:bg-surface-hover items-center justify-center text-xs cursor-pointer transition-all duration-200';
+        }
+      }
+      applySidebarState();
+
+      // Rê chuột vào Icon Rail tự mở rộng, rời chuột tự thu gọn khi chưa ghim (y hệt AppSidebar.tsx gốc)
+      if (sidebarWrap) {
+        sidebarWrap.addEventListener('mouseenter', function () {
+          if (window.innerWidth >= 1024 && isCollapsed && !isPinned) {
+            sidebarWrap.classList.remove('is-collapsed');
+            shell.classList.remove('lh-shell-collapsed');
+          }
+        });
+        sidebarWrap.addEventListener('mouseleave', function () {
+          if (window.innerWidth >= 1024 && isCollapsed && !isPinned) {
+            sidebarWrap.classList.add('is-collapsed');
+            shell.classList.add('lh-shell-collapsed');
+          }
+        });
+      }
+
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          if (window.innerWidth < 1024) {
+            sidebarWrap.classList.remove('is-mobile-open');
+            backdrop.classList.add('hidden');
+            return;
+          }
+          isPinned = false;
+          isCollapsed = true;
+          try {
+            localStorage.setItem('lh_sidebar_pinned', '0');
+            localStorage.setItem('lh_sidebar_collapsed', '1');
+          } catch (e) {}
+          applySidebarState();
+        });
+      }
+
+      if (railExpandBtn) {
+        railExpandBtn.addEventListener('click', function () {
+          isCollapsed = false;
+          try { localStorage.setItem('lh_sidebar_collapsed', '0'); } catch (e) {}
+          applySidebarState();
+        });
+      }
+
+      if (pinBtn) {
+        pinBtn.addEventListener('click', function () {
+          isPinned = !isPinned;
+          if (isPinned) isCollapsed = false;
+          try {
+            localStorage.setItem('lh_sidebar_pinned', isPinned ? '1' : '0');
+            localStorage.setItem('lh_sidebar_collapsed', isCollapsed ? '1' : '0');
+          } catch (e) {}
+          applySidebarState();
+        });
+      }
+
+      if (mobileOpen && sidebarWrap && backdrop) {
+        mobileOpen.addEventListener('click', function () {
+          sidebarWrap.classList.add('is-mobile-open');
+          backdrop.classList.remove('hidden');
+        });
+        backdrop.addEventListener('click', function () {
+          sidebarWrap.classList.remove('is-mobile-open');
+          backdrop.classList.add('hidden');
+        });
+      }
+
+      if (adminAccBtn && adminAccBody && adminAccChevron) {
+        adminAccBtn.addEventListener('click', function () {
+          var hidden = adminAccBody.classList.toggle('hidden');
+          adminAccChevron.className = hidden
+            ? 'fa-solid fa-chevron-down text-xs text-primary'
+            : 'fa-solid fa-chevron-up text-xs text-primary';
+        });
+      }
+
+      function syncThemeUI() {
+        var dark = html.getAttribute('data-theme') === 'dark';
+        if (themeBtn) {
+          themeBtn.className = dark
+            ? 'relative w-9 h-9 rounded-lg border border-info-border bg-info-subtle hover:border-info flex items-center justify-center transition-all duration-fast cursor-pointer'
+            : 'relative w-9 h-9 rounded-lg border border-warning-border bg-warning-subtle hover:border-warning flex items-center justify-center transition-all duration-fast cursor-pointer';
+        }
+        if (themeIcon) {
+          themeIcon.className = dark
+            ? 'fa-solid fa-moon text-info text-base'
+            : 'fa-solid fa-sun text-warning-text text-base';
+        }
+        if (themeDot) {
+          themeDot.className = dark
+            ? 'absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-info'
+            : 'absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-warning-text';
+        }
+      }
+      syncThemeUI();
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          html.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('tlbm_theme', next);
+            localStorage.setItem('learnhub-theme', next);
+          } catch (e) {}
+          syncThemeUI();
+        });
+      }
+
+      if (userBtn && userDropdown) {
+        userBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var hidden = userDropdown.classList.toggle('hidden');
+          userBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+        });
+        document.addEventListener('click', function () {
+          userDropdown.classList.add('hidden');
+          userBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
