@@ -8,6 +8,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("notifications/", include("notifications.urls")),
+    path("orders/", include("orders.urls")),
+    path("payments/", include("payments.urls")),
 ]
 
 if settings.DEBUG:

@@ -25,6 +25,8 @@ class Payment(models.Model):
     order = models.ForeignKey(
         "orders.Order",
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="payments",
         verbose_name="đơn hàng",
     )
@@ -86,7 +88,8 @@ class Payment(models.Model):
         ]
 
     def __str__(self):
-        return f"Payment<{self.pk}> {self.order.order_code} ({self.status})"
+        order_label = self.order.order_code if self.order_id else "UNMATCHED"
+        return f"Payment<{self.pk}> {order_label} ({self.status})"
 
 
 class PaymentReconciliationLog(models.Model):

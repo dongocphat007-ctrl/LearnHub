@@ -43,9 +43,12 @@ class CartItem(models.Model):
         related_name="items",
         verbose_name="giỏ hàng",
     )
-    # TODO(T2-dependency: Nhi/courses): chuyển sang ForeignKey("courses.Course", on_delete=models.PROTECT)
-    # sau khi app `courses` được merge vào nhánh develop.
-    course_id = models.BigIntegerField("ID khóa học", db_index=True)
+    course = models.ForeignKey(
+        "courses.Course",
+        on_delete=models.PROTECT,
+        related_name="cart_items",
+        verbose_name="khóa học",
+    )
     added_at = models.DateTimeField("thêm lúc", auto_now_add=True)
 
     class Meta:
@@ -53,12 +56,8 @@ class CartItem(models.Model):
         verbose_name_plural = "mục giỏ hàng"
         constraints = [
             models.UniqueConstraint(
-                fields=["cart", "course_id"],
+                fields=["cart", "course"],
                 name="uniq_cart_item_cart_course",
-            ),
-            models.CheckConstraint(
-                condition=Q(course_id__gt=0),
-                name="chk_cart_item_course_id_positive",
             ),
         ]
 
@@ -213,9 +212,12 @@ class OrderItem(models.Model):
         related_name="items",
         verbose_name="đơn hàng",
     )
-    # TODO(T2-dependency: Nhi/courses): chuyển sang ForeignKey("courses.Course", on_delete=models.PROTECT)
-    # sau khi app `courses` được merge vào nhánh develop.
-    course_id = models.BigIntegerField("ID khóa học", db_index=True)
+    course = models.ForeignKey(
+        "courses.Course",
+        on_delete=models.PROTECT,
+        related_name="order_items",
+        verbose_name="khóa học",
+    )
     course_title_snapshot = models.CharField("tên khóa học (snapshot)", max_length=255)
     original_price_snapshot = models.DecimalField(
         "giá gốc snapshot (VND)",
@@ -234,12 +236,8 @@ class OrderItem(models.Model):
         verbose_name_plural = "chi tiết đơn hàng"
         constraints = [
             models.UniqueConstraint(
-                fields=["order", "course_id"],
+                fields=["order", "course"],
                 name="uniq_order_item_order_course",
-            ),
-            models.CheckConstraint(
-                condition=Q(course_id__gt=0),
-                name="chk_order_item_course_id_positive",
             ),
             models.CheckConstraint(
                 condition=Q(original_price_snapshot__gte=0),
