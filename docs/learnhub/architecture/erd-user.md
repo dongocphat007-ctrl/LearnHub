@@ -77,7 +77,7 @@ erDiagram
   - Tạo 4 bảng hồ sơ `Department`, `Position`, `StudentProfile`, `InstructorProfile` trong `backend/accounts/`.
   - `is_staff`/`is_superuser` là cờ quyền truy cập Django Admin, tách biệt với `role` nghiệp vụ.
 
-## 3. Bảng nhắc nhanh chống làm lộn cho cả 4 thành viên
+## 3. Bảng nhắc nhanh chống làm lộn cho cả 4 thành viên (Phát, Nhi, Trang, Giang Anh)
 
 | Vai trò | Là ai? | Thông tin bắt buộc hiển thị / lưu | Tuyệt đối KHÔNG làm lộn |
 |---|---|---|---|

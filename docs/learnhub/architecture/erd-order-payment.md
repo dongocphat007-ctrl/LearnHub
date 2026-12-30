@@ -1,6 +1,6 @@
 # ERD cho Cart, Order, Payment & Wallet — LearnHub
 
-> **Owner:** Nguyễn Phan Minh Hiếu (`orders`, `payments`)
+> **Owner hiện hành:** Đỗ Ngọc Phát (`orders`, `payments` — tiếp quản từ Nguyễn Phan Minh Hiếu ngày `29/12/2026` theo `DEC-010`; nền tảng Tuần 1 do Hiếu khởi tạo)
 > **Phạm vi REQ:** `REQ-ORDER-01`–`07`, `REQ-PAY-01`–`06`, `08`–`10` (và contract `refund_to_wallet(order)` cho `REQ-PAY-07` của Trang)
 > **Cập nhật:** Tuần 1 (khởi tạo khung P1 + chuẩn bị mở rộng P2/P3)
 
@@ -164,7 +164,7 @@ erDiagram
    - App `payments`: `Payment`, `PaymentReconciliationLog`, `Wallet`, `WalletTopUp`, `WalletTransaction`.
 2. **Dependency `courses.Course` ở Tuần 1:**
    - Theo `Ma_tran_phan_cong.md`, Nhi bàn giao `courses.Course` vào **cuối Tuần 2**.
-   - Trong migration khởi đầu Tuần 1, `CartItem.course_id` và `OrderItem.course_id` tạm dùng `BigIntegerField` (kèm `UniqueConstraint(fields=["cart", "course_id"])` cho `CartItem`). Sau khi app `courses` được merge, Hiếu sẽ tạo migration chuyển sang `ForeignKey("courses.Course", on_delete=models.PROTECT)`.
+   - Trong migration khởi đầu Tuần 1, `CartItem.course_id` và `OrderItem.course_id` tạm dùng `BigIntegerField` (kèm `UniqueConstraint(fields=["cart", "course_id"])` cho `CartItem`). Sau khi app `courses` được merge, Phát (tiếp quản `orders` theo `DEC-010`) tạo migration `orders.0002_*` chuyển sang `ForeignKey("courses.Course", on_delete=models.PROTECT)`.
 3. **Đơn vị tiền tệ (VND):**
    - Dùng `DecimalField(max_digits=12, decimal_places=0)` thay vì `FloatField` để tránh sai số dấu phẩy động và giữ nhất quán với PostgreSQL `NUMERIC(12, 0)`.
 4. **Snapshot giá (`REQ-ORDER-02`):**
@@ -175,5 +175,5 @@ erDiagram
    - `Wallet.balance`: có DB `CheckConstraint(balance >= 0)` đảm bảo số dư không bao giờ âm (`REQ-PAY-06`).
    - `WalletTransaction.idempotency_key`: `unique=True` để mọi thao tác nạp/trừ/hoàn tiền chỉ ghi nhận đúng một lần.
 6. **Contract liên module cần chốt:**
-   - `order_paid` signal (Hiếu bàn giao T5): phát sau khi `Order` chuyển `paid` trong `transaction.on_commit(...)` để `learning` (Trang) cấp quyền và `notifications` (Phát) gửi thông báo.
-   - `refund_to_wallet(order)` (Hiếu bàn giao trước 14/02): hoàn tiền vào ví kèm `WalletTransaction(transaction_type="refund")` với `idempotency_key=f"refund:order:{order.pk}"` để mỗi đơn hoàn tối đa một lần (`REQ-PAY-07`).
+   - `order_paid` signal (Phát bàn giao cuối T2 — `03/01`): phát sau khi `Order` chuyển `paid` trong `transaction.on_commit(...)` để `learning` (Trang) cấp quyền, `lecturer` (Giang Anh) ghi 70% thu nhập và `notifications` (Phát) gửi thông báo.
+   - `refund_to_wallet(order)` (Phát bàn giao cuối T3 — `10/01`): hoàn tiền vào ví kèm `WalletTransaction(transaction_type="refund")` với `idempotency_key=f"refund:order:{order.pk}"` để mỗi đơn hoàn tối đa một lần (`REQ-PAY-07`).

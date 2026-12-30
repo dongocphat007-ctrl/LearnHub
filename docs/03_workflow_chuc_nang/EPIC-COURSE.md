@@ -52,7 +52,7 @@
 ### REQ-COURSE-06 — Should/P2
 
 - **Actor/mục tiêu:** Là Học viên, tôi muốn đặt câu hỏi dưới mỗi bài học để được giảng viên giải đáp.
-- **Owner / lịch:** Nhi / T3 (04/01–10/01)
+- **Owner / lịch:** Giang Anh *(app `community` theo `DEC-008`)* / T3 (04/01–10/01)
 - **Điều kiện nghiệm thu:** Chỉ học viên đã mua và giảng viên chủ khóa được hỏi và trả lời; giảng viên đánh dấu câu hỏi đã giải quyết; có thông báo khi có câu trả lời.
 - **Trình tự:** Actor bắt đầu hành động → validate tiền điều kiện/quyền → xử lý đúng rule trong tiêu chí → ghi dữ liệu/event một lần khi cần → trả kết quả hoặc nhánh lỗi phù hợp.
 - **Nhánh thay thế/lỗi:** thiếu quyền, dữ liệu sai/thiếu, trạng thái không cho phép; provider/AI timeout hoặc trùng request khi liên quan. Chỉ bật nhánh nào phù hợp với REQ.
